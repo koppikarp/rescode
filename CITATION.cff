@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use RESCODE in your research, please cite this software and the accompanying preprint."
+title: "A Unified Statistical Framework Audits Genome Annotations for Hidden Decoding Rules"
+authors:
+  - family-names: "Koppikar"
+    given-names: "Pratik"
+    orcid: "https://orcid.org/0000-0001-5089-5584"
+version: 0.1.0
+date-released: 2026-12-01
+license: MIT

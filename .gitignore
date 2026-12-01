@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.egg-info/
+.pytest_cache/
+.DS_Store
+results/cache/
+preprint/figures/.fignimble/
+*.aux
+*.log
+*.out
+*.toc

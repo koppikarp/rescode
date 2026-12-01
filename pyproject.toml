@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rescode"
+version = "0.1.0"
+description = "RESCODE: Residual Evolutionary Selection under Competing Decoding Grammars"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [
+  {name = "Pratik Koppikar", email = "psk34@cam.ac.uk"}
+]
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.24",
+  "scipy>=1.10",
+]
+
+[project.scripts]
+rescode = "rescode.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["rescode*"]
+
+[tool.setuptools.package-data]
+rescode = ["_fast/*.cpp", "_fast/*.so"]

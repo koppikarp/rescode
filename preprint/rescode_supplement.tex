@@ -1,0 +1,360 @@
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[letterpaper,left=0.65in,right=0.65in,top=0.72in,bottom=0.72in,headheight=19pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+
+\setmainfont{Helvetica}[
+  Scale=0.92,
+  BoldFont={Helvetica Bold},
+  ItalicFont={Helvetica Oblique},
+  BoldItalicFont={Helvetica Bold Oblique}
+]
+\setsansfont{Helvetica}[Scale=0.92]
+\setmonofont{Menlo}[Scale=0.80]
+
+\linespread{1.08}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+\definecolor{RuleGray}{HTML}{BDBDBD}
+\color{black}
+
+\titleformat{\section}
+  {\fontsize{11.5}{14}\selectfont\bfseries\color{black}}
+  {}{0pt}{}
+  [\vspace{-3pt}\textcolor{RuleGray}{\rule{\textwidth}{0.5pt}}]
+\titlespacing*{\section}{0pt}{12pt}{6pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
+\fancyhead[L]{\footnotesize\color{black}Koppikar (2026) \textbar\ Supplementary Information (RESCODE)}
+\fancyhead[R]{\footnotesize\color{black}Supplementary Information}
+\fancyfoot[C]{\footnotesize\color{black}S\thepage\ / S\pageref{LastPage}}
+
+\newcommand{\gene}[1]{\textit{#1}}
+\newcommand{\spname}[1]{\textit{#1}}
+\newcommand{\GammaZero}{\Gamma_0}
+\newcommand{\GammaCode}{\Gamma_{\mathrm{code}}}
+\newcommand{\GammaDual}{\Gamma_{\mathrm{dual}}}
+\newcommand{\GammaCis}{\Gamma_{\mathrm{cis}}}
+\newcommand{\LambdaStar}{\Lambda^{*}}
+
+\begin{document}
+
+\noindent{\fontsize{13.5}{17}\selectfont\bfseries\color{black}\raggedright
+Supplementary Information\\[3pt]
+A Unified Statistical Framework Audits Genome Annotations for Hidden Decoding Rules\par}
+\vspace{4pt}
+\noindent{\small Pratik Koppikar\textsuperscript{1,*} \;\textbar\; \textsuperscript{1}University of Cambridge, Cambridge, United Kingdom \;\textbar\; \href{mailto:psk34@cam.ac.uk}{psk34@cam.ac.uk} \;\textbar\; ORCID: \href{https://orcid.org/0000-0001-5089-5584}{0000-0001-5089-5584}\\
+Software and reproducibility suite: \texttt{rescode} (\texttt{MIT License}) \;\textbar\; Code Availability: \url{https://github.com/koppikarp/rescode}\par}
+\vspace{3pt}
+\noindent{\color{RuleGray}\rule{\textwidth}{0.7pt}}
+
+\section*{Contents}
+\begin{itemize}
+  \item \textbf{Supplementary Note S1:} Formal mathematical proofs of Theorems 1--4 and Corollary 1b, plus C++17 complexity and Pass-2 specifications.
+  \item \textbf{Supplementary Table S1:} Full synthetic benchmark (transfer-matrix vs.\ Monte Carlo runtimes, adversarial $\GammaCis$ operating points, $\GammaCode$ across $\mathrm{GC}_3$, and 80-replicate shadowing stress).
+  \item \textbf{Supplementary Table S2:} Top 18 GTDB prokaryotic $\GammaCode$ calls (all 13 \spname{Tardisphaeraceae} accessions with enrichment counts, controls, and \texttt{TANB77} frameshift) plus representative \texttt{CP117708.1} non-tryptic LC-MS/MS targets.
+  \item \textbf{Supplementary Table S3:} Complete list of all 9 INPHARED bacteriophages scoring $\Delta L_{\mathrm{code}} \ge 12\,$bits (out of 5,063 scanned).
+  \item \textbf{Supplementary Table S4:} Complete INPHARED phage (10 hits $\ge 15\,$bits) and prokaryotic (9 hits $\ge 15\,$bits) Star-MSA dual-coding hits plus Arch-1 C5-MTase vs.\ negative-control summary.
+  \item \textbf{Supplementary Table S5:} Complete census of 21 high-complexity human leads ($\mathrm{entropy} > 3.25$, $\Delta_{\mathrm{4D}} \ge 0.08$) and named negative/benchmark controls with coordinates.
+  \item \textbf{Supplementary Table S6:} Complete 3-stratum gnomAD v4.1 CMH audit across \gene{PRRC2A}, \gene{PRRC2B}, pooled \gene{PRRC2A+B}, and \gene{PRRC2C}.
+  \item \textbf{Supplementary Table S7:} Automated Frame-0-silent / alt-stop genetic switches (human NGG-PAM CBE and bacteriophage P1 \gene{dmt}).
+\end{itemize}
+
+\newpage
+\section*{Supplementary Note S1: Formal Mathematical Proofs of Theorems 1--4}
+
+\noindent\textbf{Theorem 1: Exact $O(L)$ Transfer-Matrix Stop-Codon Null Distribution}\par\vspace{2pt}
+\textbf{Statement.} Let $(a_1, \dots, a_L)$ be a Frame-0 amino-acid sequence of length $L$, with synonymous codon set $\mathcal{U}(a_i) \subseteq \{0,\dots,63\}$ ($|\mathcal{U}(a_i)| \le 6$) and site-independent background synonymous usage weights $q(c \mid a_i) \ge 0$, $\sum_{c \in \mathcal{U}(a_i)} q(c \mid a_i) = 1$. For any alternative reading frame $f \in \{+1, +2, -0, -1, -2\}$, there exists a fixed $64 \times 64$ binary stop indicator $M_f[c, c'] \in \{0,1\}$ recording whether a stop codon of table $\mathcal{C}_0$ spans $(c, c')$ in frame $f$ such that the exact null probability mass function $\Pr_{\GammaZero}[S_f = s]$ is computable in $O(L \cdot K_{\max} \cdot d_{\max}^2)$ arithmetic operations with $d_{\max} \le 6$.
+
+\par\noindent\textbf{Proof.}\enspace
+Consider any consecutive pair of Frame-0 codons $c_{i-1} = (b_1 b_2 b_3)$ and $c_i = (b_4 b_5 b_6)$. Every 3-nucleotide window overlapping the coding sequence in frame $f$ falls inside $(b_1 b_2 b_3 b_4 b_5 b_6)$: specifically, frame $+1$ inspects $(b_2 b_3 b_4)$, frame $+2$ inspects $(b_3 b_4 b_5)$, frame $-0$ inspects $\overline{(b_6)} \overline{(b_5)} \overline{(b_4)}$ (within $c_i$ alone), frame $-1$ inspects $\overline{(b_4)} \overline{(b_3)} \overline{(b_2)}$, and frame $-2$ inspects $\overline{(b_5)} \overline{(b_4)} \overline{(b_3)}$. Thus each alternative-frame triplet is a deterministic function of at most the Markov pair $(c_{i-1}, c_i)$. Defining indicator tensor $M_f[c, c'] \in \{0,1\}$ (evaluating whether the frame-$f$ triplet falls in $\{\mathrm{TAA}, \mathrm{TAG}, \mathrm{TGA}\}$), the exact distribution over joint states $(C_i = c_i, S_f(1..i) = s)$ under the synonymous product measure $\prod_{i=1}^L q(c_i \mid a_i)$ satisfies the Chapman--Kolmogorov recursion:
+\[
+  \alpha_i(c_i, s) = q(c_i \mid a_i) \sum_{c_{i-1} \in \mathcal{U}(a_{i-1})} \alpha_{i-1}\!\big(c_{i-1},\; s - M_f[c_{i-1}, c_i]\big),
+\]
+initialized at $\alpha_1(c_1, 0) = q(c_1 \mid a_1)$ (plus boundary handling for $-0$ at $i=1$) and normalized cleanly at each column by scale factor $Z_i$ in log-domain to eliminate floating-point underflow down to $\log_2 p_0 < -1000$. Summing $\alpha_L(c_L, s)$ over $c_L \in \mathcal{U}(a_L)$ yields exact $\Pr_{\GammaZero}(S_f = s)$ across $0 \le s \le K_{\max}$ in time $O(\sum_{i=2}^L |\mathcal{U}(a_{i-1})|\,|\mathcal{U}(a_i)| K_{\max})$, matching exhaustive enumeration over $\prod_i |\mathcal{U}(a_i)| \le 6^L$ assignments identically. \hfill$\diamond$\par
+
+\noindent\textbf{Corollary 1b: Exact Constrained-Length Prefix-Sum Kadane Segmentation}\par\vspace{2pt}
+Given per-column composite log-likelihood ratios $x_1, \dots, x_L$ with prefix sums $P_t = \sum_{u < t} x_u$,
+\[
+  \max_{L_{\min} \le b - a \le L_{\max}} \sum_{t=a}^{b-1} x_t
+  = \max_b \left( P_b - \min_{b - L_{\max} \le a \le b - L_{\min}} P_a \right).
+\]
+Maintaining a monotone deque over sliding index window $[b - L_{\max}, b - L_{\min}]$ computes the global optimum in strictly $O(L)$ time and $O(L)$ space, eliminating greedy boundary drift. \hfill$\diamond$
+
+\noindent\textbf{Theorem 2: Forward--Backward Conditioned Cross-Frame Shadowing}\par\vspace{2pt}
+\textbf{Statement.} Conditioning on an observed primary alternative-frame stop count $S_{f_1} = s_1$, the expected number of stop codons generated passively in any distinct frame $f_2 \neq f_1$ under $\GammaZero$ equals Eq.~(5)--(6) in the main text.
+
+\par\noindent\textbf{Proof.}\enspace
+Under $\GammaZero$, any synonymous realization $\mathbf{c} = (c_1, \dots, c_L)$ has conditional probability $\Pr_{\GammaZero}(\mathbf{c} \mid S_{f_1} = s_1) = \mathbf{1}[S_{f_1}(\mathbf{c}) = s_1] \prod_{i=1}^L q(c_i \mid a_i) / Z_{f_1}(s_1)$. By linearity of expectation over positions $i = 2, \dots, L$,
+\[
+  \mathbf{E}_{\GammaZero}\!\big[S_{f_2}(I) \mid S_{f_1} = s_1\big]
+  = \sum_{i=2}^L \sum_{c \in \mathcal{U}(a_{i-1})} \sum_{c' \in \mathcal{U}(a_i)} M_{f_2}[c, c'] \, \Pr_{\GammaZero}\!\big(C_{i-1}=c, C_i=c' \mid S_{f_1}=s_1\big).
+\]
+Because $S_{f_1}(\mathbf{c}) = \sum_{j=2}^L M_{f_1}[c_{j-1}, c_j]$ decomposes additively across prefixes $1..i-1$, boundary $(i-1,i)$, and suffixes $i..L$, the marginal event $\{C_{i-1}=c, C_i=c', S_{f_1}=s_1\}$ partitions across $u + m + v = s_1$ into conditionally independent prefix and suffix lattice paths:
+\[
+  \Pr_{\GammaZero}\!\big(C_{i-1}=c, C_i=c', S_{f_1}=s_1\big)
+  = \sum_{\substack{u,v \ge 0 \\ u + M_{f_1}[c,c'] + v = s_1}} \alpha_{i-1}(c, u) \, q(c' \mid a_i) \, \beta_i(c', v),
+\]
+where $\beta_i(c', v)$ satisfies the reverse Chapman--Kolmogorov recursion from $\beta_L(c_L, 0) = 1$. In \texttt{tests/test\_rescode\_core.py}, Theorem~2 matches $1.2\times 10^5$ conditional Monte Carlo realizations to within $0.004$ stops/locus. \hfill$\diamond$\par
+
+\noindent\textbf{Theorem 3: Phase-Symmetry Breaking Against $\GammaCis$}\par\vspace{2pt}
+\textbf{Statement.} Under any protein-free cis-nucleotide constraint $\GammaCis$ that reduces positional substitution rates uniformly across synonymous sites without preferring specific reading-frame peptides, conditioned on Frame-0 amino-acid substitution $(a_u \to a_v)$, observed alternative-frame amino-acid conservation $\mathrm{nsr}_{4\mathrm{D}}^{(f)}(c_u, c_v)$ has zero positive excess relative to the genetic-code-exact conditional mean $p_{\mathrm{neut}}^{(f)}(a_u, a_v)$ (Eq.~7) and exhibits symmetric behavior relative to competing non-overlapping frames $f' \neq f$.
+
+\par\noindent\textbf{Proof.}\enspace
+Let $W$ denote a local RNA secondary structure or splicing enhancer restricting base substitutions purely through nucleotide stability without translating frame $f$. Given $a_u \neq a_v$, any synonymous transition preserving $W$ is chosen independently of $\mathcal{C}_0(f\text{-triplet})$. Because \texttt{nsr\_4d[f, c, c']} averages over the exact nucleotide-weight-matched synonymous pool $(\mathcal{U}(a_u), \mathcal{U}(a_v))$ weighted by $q(\cdot \mid a_u)q(\cdot \mid a_v)$, the expected neutral conservation equals Eq.~(7). In contrast, under $\GammaDual(f)$, purifying selection on the frame-$f$ protein filters out substitutions that alter the frame-$f$ amino acid, driving $\mathrm{obs\_pres}(f) > p_{\mathrm{neut}}^{(f)}$ asymmetrically relative to frames $f' \neq f$. Penalizing both $\Delta\mathcal{L}_{\mathrm{phase}}^{\mathrm{excl}}(f)$ and $\Delta\mathcal{L}_{\mathrm{stop}}^{\mathrm{excl}}(f)$ against $\GammaCis$ proves why $\LambdaStar \ge 15\,\mathrm{bits}$ achieves $0.33\%$ $\GammaCis$ FPR ($0.00\%$ at $20\,\mathrm{bits}$) in Table~1. \hfill$\diamond$\par
+
+\noindent\textbf{Theorem 4: Exact 3-Stratum Noncentral Hypergeometric Convolution}\par\vspace{2pt}
+\textbf{Statement.} Within mutational strata $m \in \{\mathrm{CpG\text{-}Ti}$, $\mathrm{non\text{-}CpG\text{-}Ti}$, $\mathrm{Tv}\}$, under common odds ratio $\psi$ comparing polymorphic nonsense vs.\ non-nonsense sites across Frame-0-synonymous positions, the exact total observed nonsense count $T = \sum_{m=1}^3 A_{1,m}$ follows the 3-fold discrete convolution Eq.~(8) over fixed marginals $(n_{1,m}, n_{0,m}, M_m)$.
+
+\par\noindent\textbf{Proof.}\enspace
+Conditioned on the fixed stratum table margins $(n_{1,m}, n_{0,m}, M_m)$, each stratum follows Fisher's noncentral hypergeometric distribution $f_{\mathrm{FNH}}(t_m \mid n_{1,m}, n_{0,m}, M_m, \psi) \propto \binom{n_{1,m}}{t_m}\binom{n_{0,m}}{M_m - t_m}\psi^{t_m}$. Because distinct sites belong to disjoint nucleotide mutation classes across human polymorphism, strata are independent conditional on their totals, so $\sum_{m=1}^3 A_{1,m}$ has exact probability mass equal to the discrete polynomial product (Fourier/direct convolution) of the three exact finite-support PMFs. Exact $P$-values $P(\psi=1) = \sum_{t \le t_{\mathrm{obs}}} \Pr_1(T=t)$ and profile-likelihood confidence bounds on $\hat{\psi}_{\mathrm{MLE}}$ require zero asymptotic chi-square approximation even at $t_{\mathrm{obs}} = 1$. \hfill$\diamond$\par
+
+\newpage
+\section*{Supplementary Table S1: Full Synthetic Calibration and Shadowing Stress}
+{\scriptsize\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}llllrrrr@{}}
+\toprule
+\textbf{Benchmark / Mode} & \textbf{Condition / Target} & \textbf{Metric / $\mathrm{GC}_3$} & \textbf{Class / Outcome} & \textbf{Val. 1} & \textbf{Val. 2} & \textbf{Val. 3} & \textbf{Notes} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Benchmark / Mode} & \textbf{Condition / Target} & \textbf{Metric / $\mathrm{GC}_3$} & \textbf{Class / Outcome} & \textbf{Val. 1} & \textbf{Val. 2} & \textbf{Val. 3} & \textbf{Notes} \\
+\midrule
+\endhead
+TM vs.\ MC ($10^5$) & $40\,\mathrm{aa}$ & $0.191\,$ms vs.\ $78.80\,$ms & $p_0=0.2339$ & $411.6\times$ & --- & --- & MC $p_0=0.2309$ \\
+TM vs.\ MC ($10^5$) & $80\,\mathrm{aa}$ & $0.331\,$ms vs.\ $155.34\,$ms & $p_0=3.23\times 10^{-3}$ & $468.7\times$ & --- & --- & MC $p_0=3.16\times 10^{-3}$ \\
+TM vs.\ MC ($10^5$) & $120\,\mathrm{aa}$ & $0.476\,$ms vs.\ $231.41\,$ms & $p_0=9.49\times 10^{-5}$ & $486.7\times$ & --- & --- & MC $10^3$ gives $0.002$ \\
+\midrule
+Adversarial Op. Pt. & $\LambdaStar \ge 6\,$bits & $\mathrm{FPR}_{\Gamma_0}=0.33\%$ & $\mathrm{FPR}_{\mathrm{cis}}=1.00\%$ & $\mathrm{TPR}=43.3\%$ & --- & --- & $\Lambda_0$ $\mathrm{FPR}_{\mathrm{cis}}=97.7\%$ \\
+Adversarial Op. Pt. & $\LambdaStar \ge 10\,$bits & $\mathrm{FPR}_{\Gamma_0}=0.33\%$ & $\mathrm{FPR}_{\mathrm{cis}}=0.67\%$ & $\mathrm{TPR}=34.0\%$ & --- & --- & $\Lambda_0$ $\mathrm{FPR}_{\mathrm{cis}}=93.3\%$ \\
+Adversarial Op. Pt. & $\LambdaStar \ge 15\,$bits & $\mathrm{FPR}_{\Gamma_0}=0.00\%$ & $\mathrm{FPR}_{\mathrm{cis}}=0.33\%$ & $\mathrm{TPR}=26.3\%$ & --- & --- & $\Lambda_0$ $\mathrm{FPR}_{\mathrm{cis}}=83.7\%$ \\
+Adversarial Op. Pt. & $\LambdaStar \ge 20\,$bits & $\mathrm{FPR}_{\Gamma_0}=0.00\%$ & $\mathrm{FPR}_{\mathrm{cis}}=0.00\%$ & $\mathrm{TPR}=20.0\%$ & --- & --- & $\Lambda_0$ $\mathrm{FPR}_{\mathrm{cis}}=68.3\%$ \\
+\midrule
+$\GammaCode$ Canonical & \texttt{CGA} & $0.25 / 0.50 / 0.75$ & \texttt{canonical} & $0.00\,$b & $0.00\,$b & $0.00\,$b & Zero FP across $\mathrm{GC}_3$ \\
+$\GammaCode$ Sense$\to\ast$ & \texttt{CGA} & $0.25 / 0.50 / 0.75$ & \texttt{sense\_to\_stop} & $782.70\,$b & $667.10\,$b & $498.02\,$b & Clean separation \\
+$\GammaCode$ $\ast\to$Sense & \texttt{TGA->W} & $0.25 / 0.50 / 0.75$ & \texttt{stop\_to\_sense} & $651.33\,$b & $706.00\,$b & $670.47\,$b & $205$--$225$ internal \\
+$\GammaCode$ Sense$\to$Sense & \texttt{ATA:I->M} & $0.25 / 0.50 / 0.75$ & \texttt{sense\_to\_sense} & $668.11\,$b & $521.29\,$b & $291.69\,$b & Zero std mismatches \\
+$\GammaCode$ Frameshift & \texttt{+1:CGG} & $0.25 / 0.50 / 0.75$ & \texttt{frameshift} & $1976.5\,$b & $2580.2\,$b & $3229.1\,$b & $352$--$574$ transitions \\
+\midrule
+Shadowing Stress & $80\times$ Sim $+1$ & $-0$ uncond vs cond & $\Delta L_{\mathrm{stop}}(+1)=16.61$ & Uncond $3.14$ & Cond $2.58$ & Obs $3.94$ & Raw $-0$ bits $0.05$ \\
+\bottomrule
+\end{longtable}}
+
+\newpage
+\section*{Supplementary Table S2: Top Prokaryotic Code-Shift Calls and \texttt{CP117708.1} LC-MS/MS Targets}
+{\scriptsize\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}llllrrrr@{}}
+\toprule
+\textbf{Genome Accession} & \textbf{Cohort / Role} & \textbf{Class} & \textbf{Perturbation} & \textbf{$\Delta L_{\mathrm{code}}$} & \textbf{$\mathrm{GC}_3$} & \textbf{Hits} & \textbf{C-term / Internal Enr.} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Genome Accession} & \textbf{Cohort / Role} & \textbf{Class} & \textbf{Perturbation} & \textbf{$\Delta L_{\mathrm{code}}$} & \textbf{$\mathrm{GC}_3$} & \textbf{Hits} & \textbf{C-term / Internal Enr.} \\
+\midrule
+\endhead
+\texttt{GCA\_000011445.1} & \spname{Mycoplasma mycoides} & Stop$\to$Sense & \texttt{TGA->W} & $1136.06$ & $0.100$ & $330$ & $581/753$ ($227\,$genes) \\
+\texttt{GCA\_000503875.1} & \spname{Absconditabacteria} & Stop$\to$Sense & \texttt{TGA->G} & $907.66$ & $0.221$ & $218$ & $590/926$ ($189\,$genes) \\
+\texttt{GCA\_049966815.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $652.57$ & $0.641$ & $329$ & $14/109$ ($8977\times$) \\
+\texttt{GCA\_046534355.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $608.11$ & $0.683$ & $417$ & $13/153$ ($578\times$) \\
+\texttt{GCA\_964031115.1} & \spname{Nriv7} Spiroplasma & Stop$\to$Sense & \texttt{TGA->W} & $414.64$ & $0.147$ & $260$ & $282/504$ ($185\,$genes) \\
+\texttt{GCA\_050886295.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $412.83$ & $0.664$ & $400$ & $13/142$ ($3835\times$) \\
+\texttt{GCA\_046635845.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $377.49$ & $0.612$ & $415$ & $9/150$ ($2776\times$) \\
+\texttt{GCA\_023256315.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $359.66$ & $0.603$ & $420$ & $11/144$ ($2187\times$) \\
+\texttt{GCA\_030756815.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $260.32$ & $0.612$ & $470$ & $6/148$ ($842\times$) \\
+\texttt{GCA\_049966675.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $248.69$ & $0.559$ & $390$ & $6/131$ ($2245\times$) \\
+\texttt{GCA\_011055275.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $237.99$ & $0.599$ & $308$ & $6/101$ ($3783\times$) \\
+\texttt{GCA\_049967155.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $234.25$ & $0.486$ & $423$ & $4/141$ ($1551\times$) \\
+\texttt{GCA\_049966315.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $221.09$ & $0.565$ & $396$ & $8/141$ ($2353\times$) \\
+\texttt{GCA\_049976325.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $178.90$ & $0.565$ & $385$ & $6/134$ ($1842\times$) \\
+\texttt{GCA\_049967575.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $163.29$ & $0.482$ & $411$ & $4/140$ ($926\times$) \\
+\texttt{GCA\_002507085.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $163.19$ & $0.656$ & $341$ & $5/120$ ($915\times$) \\
+\texttt{GCA\_963931085.1} & \texttt{TANB77} (\spname{UMGS1994}) & Frameshift & \texttt{+1:CGG} & $117.93$ & $0.111$ & $475$ & $29/42$ BTOP transitions \\
+\texttt{GCA\_029210625.1} & Background max outlier & Sense$\to$Stop & \texttt{CCT} & $102.72$ & $0.900$ & $1334$ & $5/478$ ($26.5\times$) \\
+\bottomrule
+\end{longtable}}
+
+\vspace{4pt}
+\noindent{\footnotesize\textbf{Representative \texttt{CP117708.1} non-tryptic CGA-terminated LC-MS/MS peptides (top 10 of 122 targets):}
+\texttt{YFTQGSGANAGSGASTGGNAAP} ($1509\,\mathrm{aa}$, $-$, $\mathrm{MH}^+=1942.8525$),
+\texttt{EISAVDMGVA} ($920\,\mathrm{aa}$, $+$, $991.4764$),
+\texttt{GPQATQ} ($793\,\mathrm{aa}$, $+$, $601.2940$),
+\texttt{SNQLHQDGSE} ($716\,\mathrm{aa}$, $+$, $1114.4760$),
+\texttt{AEEGSEK} ($668\,\mathrm{aa}$, $-$, $749.3312$),
+\texttt{GESAEAETGK} ($647\,\mathrm{aa}$, $-$, $978.4374$),
+\texttt{EHYDLR} ($620\,\mathrm{aa}$, $-$, $832.3948$),
+\texttt{EPGPMIVWVLAQ} ($609\,\mathrm{aa}$, $-$, $1339.7078$),
+\texttt{SLSGEID} ($577\,\mathrm{aa}$, $+$, $720.3410$), and
+\texttt{GWLEDGV} ($563\,\mathrm{aa}$, $-$, $775.3621\,\mathrm{Da}$).\par}
+
+\section*{Supplementary Table S3: Complete List of 9 INPHARED Phages at 12 Bits or Above}
+{\scriptsize\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}lrlrrrl@{}}
+\toprule
+\textbf{Phage Acc.} & \textbf{Length (bp)} & \textbf{Class} & \textbf{$\Delta L_{\mathrm{code}}$} & \textbf{$\mathrm{GC}_3$} & \textbf{Hits} & \textbf{Inferred Shift} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Phage Acc.} & \textbf{Length (bp)} & \textbf{Class} & \textbf{$\Delta L_{\mathrm{code}}$} & \textbf{$\mathrm{GC}_3$} & \textbf{Hits} & \textbf{Inferred Shift} \\
+\midrule
+\endhead
+\texttt{SVU28974} & $7,768$ & Stop$\to$Sense & $129.07$ & $0.145$ & $10$ & \texttt{TGA->W} ($43/43$, $10$ genes) \\
+\texttt{X51344} & $8,273$ & Stop$\to$Sense & $123.63$ & $0.138$ & $11$ & \texttt{TGA->W} ($41/41$, $10$ genes) \\
+\texttt{EF506570} & $7,870$ & Stop$\to$Sense & $93.59$ & $0.140$ & $9$ & \texttt{TGA->W} ($33/34$, $9$ genes) \\
+\texttt{CP000031.2} & $4,109,437$ & Sense$\to$Stop & $55.52$ & $0.830$ & $1,317$ & \texttt{AGA} ($7$ C-term / $113$ int) \\
+\texttt{MH745368} & $44,900$ & Stop$\to$Sense & $37.43$ & $0.531$ & $40$ & \texttt{TGA->E} ($6/40$, $23$ genes) \\
+\texttt{CP015418.1} & $4,132,586$ & Sense$\to$Stop & $36.25$ & $0.872$ & $1,386$ & \texttt{CCA} ($7$ C-term / $222$ int) \\
+\texttt{MG676225} & $115,739$ & Stop$\to$Sense & $20.65$ & $0.439$ & $18$ & \texttt{TAG->A} ($33/134$, $12$ genes) \\
+\texttt{MG676224} & $112,558$ & Stop$\to$Sense & $19.96$ & $0.442$ & $19$ & \texttt{TAG->A} ($32/133$, $12$ genes) \\
+\texttt{CP001312.1} & $3,738,958$ & Stop$\to$Sense & $12.42$ & $0.846$ & $1,397$ & \texttt{TGA->R} ($2/11$, $10$ genes) \\
+\bottomrule
+\end{longtable}}
+
+\newpage
+\section*{Supplementary Table S4: Phage and Prokaryotic Star-MSA Hits and Arch-1 Cohort}
+{\scriptsize\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}llrrrl@{}}
+\toprule
+\textbf{Family / Cohort} & \textbf{Frame (Len)} & \textbf{$\LambdaStar$ (bits)} & \textbf{$\Lambda_{\mathrm{vs}\,\Gamma_0}$} & \textbf{$\Delta_{\mathrm{4D}}$} & \textbf{Representative Swiss-Prot ($N_{\mathrm{MSA}}$)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Family / Cohort} & \textbf{Frame (Len)} & \textbf{$\LambdaStar$ (bits)} & \textbf{$\Lambda_{\mathrm{vs}\,\Gamma_0}$} & \textbf{$\Delta_{\mathrm{4D}}$} & \textbf{Representative Swiss-Prot ($N_{\mathrm{MSA}}$)} \\
+\midrule
+\endhead
+\multicolumn{6}{l}{\textit{Arch-1 C5-MTase Full MAFFT Audit (26 Arch-1 vs.\ 26 Matched Controls)}} \\
+\texttt{Arch-1 C5-MTase} & \texttt{+1} ($136\,\mathrm{aa}$, $50$--$186$) & $151.26$ & $177.86$ & $+0.203$ & Mean $0.35/5.34$ stops; $0/26$ controls \\
+\texttt{Arch-1 -0 shadow} & \texttt{-0} ($51\,\mathrm{aa}$, $115$--$166$) & $-3.02$ & $8.78$ & $+0.279$ & Median $-0$ exp $4.45 \to 3.14$ (obs $3.0$) \\
+\midrule
+\multicolumn{6}{l}{\textit{Phage Star-MSA Blind Scan (552 tested families; all 10 $\ge 15$ bits)}} \\
+\texttt{VGA} & \texttt{+2} ($111\,\mathrm{aa}$) & $84.49$ & $93.70$ & $+0.027$ & \texttt{sp|P25243|VGA\_BPAL3} ($14$) \\
+\texttt{VG28} & \texttt{-0} ($484\,\mathrm{aa}$) & $73.41$ & $210.61$ & $-0.012$ & \texttt{sp|O64222|VG28\_BPMD2} ($154$) \\
+\texttt{SPAN1\_348} & \texttt{+1} ($59\,\mathrm{aa}$) & $71.73$ & $111.10$ & $+0.397$ & \texttt{sp|P03803|SPAN1\_BPT7} ($104$, Rz/Rz1) \\
+\texttt{VG26} & \texttt{-0} ($689\,\mathrm{aa}$) & $70.35$ & $145.10$ & $-0.039$ & \texttt{sp|Q05233|VG26\_BPML5} ($25$) \\
+\texttt{VG20} & \texttt{+2} ($92\,\mathrm{aa}$) & $58.97$ & $65.23$ & $-0.042$ & \texttt{sp|Q05226|VG20\_BPML5} ($121$) \\
+\texttt{VG31\_505} & \texttt{-0} ($374\,\mathrm{aa}$) & $42.68$ & $194.91$ & $+0.045$ & \texttt{sp|Q05240|VG31\_BPML5} ($34$) \\
+\texttt{VG63} & \texttt{+2} ($88\,\mathrm{aa}$) & $34.86$ & $71.24$ & $+0.285$ & \texttt{sp|O64255|VG63\_BPMD2} ($31$) \\
+\texttt{CAPSD\_419} & \texttt{-0} ($305\,\mathrm{aa}$) & $23.91$ & $24.98$ & $+0.031$ & \texttt{sp|Q6KGI8|CAPSD\_BPFO1} ($46$) \\
+\texttt{VG06} & \texttt{-0} ($304\,\mathrm{aa}$) & $21.68$ & $213.61$ & $+0.144$ & \texttt{sp|O64202|VG06\_BPMD2} ($60$) \\
+\texttt{SPAN1\_460} & \texttt{+1} ($54\,\mathrm{aa}$) & $16.94$ & $27.06$ & $+0.186$ & \texttt{sp|P13583|SPAN1\_BPP22} ($65$, Rz/Rz1) \\
+\midrule
+\multicolumn{6}{l}{\textit{Prokaryotic Star-MSA Blind Scan (1,197 tested families; all 9 $\ge 15$ bits)}} \\
+\texttt{NIFK} & \texttt{-0} ($440\,\mathrm{aa}$) & $68.83$ & $105.87$ & $+0.155$ & \texttt{sp|P11347|NIFK\_CLOPA} ($14$) \\
+\texttt{COBT} & \texttt{-0} ($605\,\mathrm{aa}$) & $67.67$ & $131.61$ & $+0.189$ & \texttt{sp|P29934|COBT\_SINSX} ($14$) \\
+\texttt{ARGJ} & \texttt{-0} ($370\,\mathrm{aa}$) & $44.63$ & $89.34$ & $+0.148$ & \texttt{sp|Q67KC5|ARGJ\_SYMTH} ($121$) \\
+\texttt{ATPG} & \texttt{-0} ($280\,\mathrm{aa}$) & $34.24$ & $50.62$ & $+0.081$ & \texttt{sp|B8GRB9|ATPG\_THISH} ($68$) \\
+\texttt{REX} & \texttt{-0} ($195\,\mathrm{aa}$) & $26.00$ & $96.66$ & $+0.271$ & \texttt{sp|A4J7K8|REX\_DESRM} ($71$) \\
+\texttt{Y2045} & \texttt{-0} ($245\,\mathrm{aa}$) & $21.52$ & $65.46$ & $+0.182$ & \texttt{sp|P73087|Y2045\_SYNY3} ($86$) \\
+\texttt{Y1868} & \texttt{-0} ($230\,\mathrm{aa}$) & $19.97$ & $33.46$ & $+0.101$ & \texttt{sp|B5YHS2|Y1868\_THEYD} ($208$) \\
+\texttt{BFR} & \texttt{-0} ($150\,\mathrm{aa}$) & $19.47$ & $60.55$ & $+0.254$ & \texttt{sp|P22759|BFR\_AZOVI} ($36$) \\
+\texttt{GSPG} & \texttt{-0} ($130\,\mathrm{aa}$) & $18.61$ & $25.58$ & $+0.097$ & \texttt{sp|Q00514|GSPG\_PSEAE} ($65$) \\
+\bottomrule
+\end{longtable}}
+
+\section*{Supplementary Table S5: Human 100-Vertebrate High-Complexity Leads (21 Loci) and Controls}
+{\scriptsize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{1.10}
+\begin{longtable}{@{}llllrrrrrr@{}}
+\toprule
+\textbf{Gene / Control} & \textbf{Transcript ID} & \textbf{Frame} & \textbf{Codon Span} & \textbf{Len} & \textbf{$\LambdaStar$} & \textbf{$\Lambda_{\mathrm{vs}\,\Gamma_0}$} & \textbf{$\Delta_{\mathrm{4D}}$} & \textbf{Ent.} & \textbf{Ribo} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Gene / Control} & \textbf{Transcript ID} & \textbf{Frame} & \textbf{Codon Span} & \textbf{Len} & \textbf{$\LambdaStar$} & \textbf{$\Lambda_{\mathrm{vs}\,\Gamma_0}$} & \textbf{$\Delta_{\mathrm{4D}}$} & \textbf{Ent.} & \textbf{Ribo} \\
+\midrule
+\endhead
+\gene{ZNF781} & \texttt{ENST00000358582.9} & \texttt{+2} & \texttt{c.130-315} & $185$ & $288.13$ & $340.43$ & $+0.394$ & $3.88$ & $1$ \\
+\gene{ABI2} & \texttt{ENST00000295851.10} & \texttt{-0} & \texttt{c.191-377} & $186$ & $144.19$ & $179.45$ & $+0.162$ & $3.82$ & $2$ \\
+\texttt{ENSG00000286098} & \texttt{ENST00000652448.1} & \texttt{+2} & \texttt{c.374-599} & $225$ & $143.83$ & $174.99$ & $+0.172$ & $4.00$ & $0$ \\
+\gene{SVEP1} & \texttt{ENST00000374469.6} & \texttt{+2} & \texttt{c.3-182} & $179$ & $117.54$ & $209.34$ & $+0.130$ & $3.39$ & $0$ \\
+\gene{FAM174B} & \texttt{ENST00000327355.6} & \texttt{-0} & \texttt{c.0-119} & $119$ & $94.20$ & $149.31$ & $+0.284$ & $3.31$ & $1$ \\
+\gene{DAZ1} & \texttt{ENST00000405239.5} & \texttt{+1} & \texttt{c.497-701} & $204$ & $89.50$ & $126.95$ & $+0.136$ & $3.39$ & $0$ \\
+\gene{FLVCR1} & \texttt{ENST00000366971.9} & \texttt{-0} & \texttt{c.0-225} & $225$ & $83.93$ & $213.28$ & $+0.088$ & $3.71$ & $0$ \\
+\texttt{ENSG00000255835} (\gene{LFTY1}) & \texttt{ENST00000432920.2} & \texttt{+1} & \texttt{c.183-359} & $176$ & $82.45$ & $184.41$ & $+0.325$ & $3.85$ & $0$ \\
+\gene{DAZ4} & \texttt{ENST00000449750.7} & \texttt{+1} & \texttt{c.167-347} & $180$ & $79.37$ & $106.60$ & $+0.149$ & $3.39$ & $0$ \\
+\gene{ZNF844} & \texttt{ENST00000439326.8} & \texttt{+2} & \texttt{c.406-521} & $115$ & $75.93$ & $95.84$ & $+0.201$ & $3.83$ & $0$ \\
+\gene{TMTC1} & \texttt{ENST00000551659.5} & \texttt{+2} & \texttt{c.4-132} & $128$ & $75.60$ & $91.39$ & $+0.127$ & $3.72$ & $1$ \\
+\gene{CCNI} (microprotein) & \texttt{ENST00000237654.9} & \texttt{+2} & \texttt{c.272-320} & $48$ & $72.77$ & $75.22$ & $+0.137$ & $3.32$ & $2$ \\
+\gene{ADAMTS1} & \texttt{ENST00000284984.8} & \texttt{+2} & \texttt{c.6-216} & $210$ & $72.70$ & $117.79$ & $+0.132$ & $3.39$ & $0$ \\
+\gene{PRRC2B} & \texttt{ENST00000357304.8} & \texttt{+2} & \texttt{c.68-226} & $158$ & $66.48$ & $148.90$ & $+0.269$ & $4.05$ & $3$ \\
+\gene{KLHL11} & \texttt{ENST00000319121.4} & \texttt{+2} & \texttt{c.0-135} & $135$ & $64.63$ & $85.62$ & $+0.141$ & $3.43$ & $0$ \\
+\gene{AMBN} & \texttt{ENST00000322937.10} & \texttt{-2} & \texttt{c.71-254} & $183$ & $62.23$ & $76.98$ & $+0.080$ & $3.93$ & $0$ \\
+\gene{HEXD} & \texttt{ENST00000337014.10} & \texttt{+2} & \texttt{c.361-508} & $147$ & $61.13$ & $130.77$ & $+0.306$ & $3.81$ & $0$ \\
+\gene{OR5G3} & \texttt{ENST00000631283.1} & \texttt{+2} & \texttt{c.110-300} & $190$ & $60.76$ & $113.41$ & $+0.276$ & $4.00$ & $0$ \\
+\gene{LRCH2} & \texttt{ENST00000317135.13} & \texttt{-0} & \texttt{c.0-118} & $118$ & $58.74$ & $91.76$ & $+0.088$ & $3.63$ & $0$ \\
+\texttt{ENST00000611155} (\gene{XBP1}) & \texttt{ENST00000611155.4} & \texttt{+1} & \texttt{c.158-252} & $94$ & $55.23$ & $97.51$ & $+0.292$ & $3.74$ & $0$ \\
+\gene{PRRC2A} & \texttt{ENST00000454306.6} & \texttt{+2} & \texttt{c.72-214} & $142$ & $51.68$ & $111.66$ & $+0.221$ & $4.00$ & $2$ \\
+\midrule
+\gene{NOVA1} (cis ctrl) & \texttt{ENST00000539517.7} & \texttt{+1} & \texttt{c.120-165} & $45$ & $1.45$ & $7.85$ & $+0.167$ & --- & $0$ \\
+\gene{MIEF1} (ctrl) & \texttt{ENST00000325301.7} & \texttt{-0} & \texttt{c.130-215} & $85$ & $1.23$ & $2.60$ & $+0.052$ & --- & $2$ \\
+\gene{GRIA2} (editing ctrl) & \texttt{ENST00000296526.12} & \texttt{-2} & \texttt{c.808-854} & $46$ & $0.12$ & $2.68$ & $+0.083$ & --- & $0$ \\
+\gene{LRP8} (ctrl) & \texttt{ENST00000306052.12} & \texttt{+1} & \texttt{c.880-951} & $71$ & $-0.49$ & $13.68$ & $+0.209$ & --- & $0$ \\
+\gene{TAOK3} (bias ctrl) & \texttt{ENST00000392533.8} & \texttt{-0} & \texttt{c.549-634} & $85$ & $-1.91$ & $2.00$ & $+0.023$ & --- & $1$ \\
+\gene{ATXN1} (ctrl) & \texttt{ENST00000436367.5} & \texttt{+1} & \texttt{c.512-562} & $50$ & $-3.67$ & $-3.06$ & $+0.052$ & --- & $5$ \\
+\gene{TRA2B} (cis ctrl) & \texttt{ENST00000453386.7} & \texttt{-2} & \texttt{c.212-288} & $76$ & $-3.82$ & $-1.09$ & $+0.081$ & --- & $0$ \\
+\gene{PRRC2C} paralog span & \texttt{ENST00000338920.8} & \texttt{+2} & \texttt{c.82-212} & $130$ & $-4.44$ & $1.27$ & $+0.137$ & --- & $2$ \\
+\gene{SRSF3} (cis ctrl) & \texttt{ENST00000373715.11} & \texttt{+1} & \texttt{c.78-164} & $86$ & $-5.01$ & $-5.01$ & $+0.027$ & --- & $0$ \\
+\gene{PRRC2C} (repeat -2) & \texttt{ENST00000338920.8} & \texttt{-2} & \texttt{c.1751-1821} & $70$ & $23.30$ & $32.44$ & $+0.184$ & --- & $2$ \\
+\bottomrule
+\end{longtable}}
+
+\newpage
+\section*{Supplementary Table S6: Exact 3-Stratum gnomAD v4.1 CMH Population Audit}
+{\scriptsize\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Gene / Cohort} & \textbf{Site Class} & \textbf{Test} & \textbf{Ctrl} & \textbf{$\hat{\psi}_{\mathrm{MLE}}$} & \textbf{95\% Exact CI} & \textbf{$P_{\mathrm{less}}$} & \textbf{$\ell_{\mathrm{pop}}$ (bits)} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Gene / Cohort} & \textbf{Site Class} & \textbf{Test} & \textbf{Ctrl} & \textbf{$\hat{\psi}_{\mathrm{MLE}}$} & \textbf{95\% Exact CI} & \textbf{$P_{\mathrm{less}}$} & \textbf{$\ell_{\mathrm{pop}}$ (bits)} \\
+\midrule
+\endhead
+\gene{PRRC2A} & \texttt{F0=syn}, \texttt{+2=stop} & $1 / 22$ & $54 / 271$ & $0.0429$ & $[0.0007, 0.4581]$ & $1.15\times 10^{-3}$ & $6.44$ \\
+\gene{PRRC2B} & \texttt{F0=syn}, \texttt{+2=stop} & $1 / 20$ & $65 / 290$ & $0.0602$ & $[0.0008, 0.7789]$ & $1.10\times 10^{-2}$ & $3.41$ \\
+\textbf{\gene{PRRC2A+B} pooled} & \texttt{F0=syn}, \texttt{+2=stop} & $2 / 42$ & $119 / 561$ & $0.0414$ & $[0.0032, 0.2608]$ & $9.06\times 10^{-6}$ & $12.61$ \\
+\gene{PRRC2C} ctrl & \texttt{F0=syn}, \texttt{+2=stop} & $3 / 16$ & $53 / 225$ & $0.8472$ & $[0.1465, 3.3471]$ & $5.49\times 10^{-1}$ & $0.00$ \\
+\gene{PRRC2A} & \texttt{F0=mis}, \texttt{+2=stop} & $2 / 36$ & $167 / 783$ & $0.1880$ & $[0.0212, 0.7708]$ & $6.24\times 10^{-3}$ & $3.18$ \\
+\gene{PRRC2B} & \texttt{F0=mis}, \texttt{+2=stop} & $3 / 44$ & $158 / 854$ & $0.3224$ & $[0.0618, 1.0639]$ & $3.42\times 10^{-2}$ & $0.54$ \\
+\gene{PRRC2C} & \texttt{F0=mis}, \texttt{+2=stop} & $7 / 57$ & $152 / 721$ & $0.4208$ & $[0.1531, 0.9938]$ & $2.40\times 10^{-2}$ & $0.56$ \\
+\bottomrule
+\end{longtable}}
+
+\section*{Supplementary Table S7: Automated Frame-0-Silent / Alt-Stop Genetic Switches}
+{\scriptsize\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.12}
+\begin{longtable}{@{}llllrrl@{}}
+\toprule
+\textbf{Locus} & \textbf{Edit} & \textbf{F0 Synonymous} & \textbf{Alt Nonsense} & \textbf{Usage Ratio} & \textbf{Editor Class} & \textbf{PAM / Window} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Locus} & \textbf{Edit} & \textbf{F0 Synonymous} & \textbf{Alt Nonsense} & \textbf{Usage Ratio} & \textbf{Editor Class} & \textbf{PAM / Window} \\
+\midrule
+\endhead
+\gene{PRRC2A} (\texttt{+2}) & \texttt{c.540C>T} & \texttt{D180D (GAC->GAT)} & \texttt{Q96* (CAA->TAA)} & $1.23\times$ & CBE sense & \texttt{w5:AGG} (free) \\
+\gene{PRRC2B} (\texttt{+2}) & \texttt{c.546C>T} & \texttt{D182D (GAC->GAT)} & \texttt{Q97* (CAA->TAA)} & $0.58\times$ & CBE sense & \texttt{w4:AGG} (free) \\
+\gene{ZNF781} (\texttt{+2}) & \texttt{c.489C>T} & \texttt{I163I (ATC->ATT)} & \texttt{Q33* (CAG->TAG)} & $0.78\times$ & CBE sense & \texttt{w7:TGG} (free) \\
+\gene{GLUD1} (\texttt{+2}) & \texttt{c.375C>T} & \texttt{D125D (GAC->GAT)} & \texttt{R63* (CGA->TGA)} & $0.76\times$ & CBE sense & \texttt{w7:AGG} (free) \\
+\texttt{ENSG00000286098} & \texttt{c.1509C>T} & \texttt{N503N (AAC->AAT)} & \texttt{Q129* (CAA->TAA)} & $1.62\times$ & CBE sense & \texttt{w4:TGG} (free) \\
+\gene{SVEP1} (\texttt{+2}) & \texttt{c.177C>T} & \texttt{S59S (AGC->AGT)} & \texttt{Q56* (CAG->TAG)} & $1.11\times$ & CBE sense & \texttt{w7:TGG} (free) \\
+Phage P1 \gene{dmt} & \texttt{c.306G>A} & \texttt{V102V (GTG->GTA)} & \texttt{W46* (TGG->TAG)} & $0.83\times$ & CBE antisense & Non-bystander-free \\
+Phage P1 \gene{dmt} & \texttt{c.579G>A} & \texttt{V193V (GTG->GTA)} & \texttt{W137* (TGG->TAG)} & $0.83\times$ & CBE antisense & Non-bystander-free \\
+Phage P1 \gene{dmt} & \texttt{c.351C>G} & \texttt{L117L (CTC->CTG)} & \texttt{S61* (TCA->TGA)} & $2.50\times$ & Prime edit & \texttt{PE\_only} \\
+Phage P1 \gene{dmt} & \texttt{c.363T>G} & \texttt{V121V (GTT->GTG)} & \texttt{L65* (TTA->TGA)} & $1.00\times$ & Prime edit & \texttt{PE\_only} \\
+\bottomrule
+\end{longtable}}
+
+\end{document}
