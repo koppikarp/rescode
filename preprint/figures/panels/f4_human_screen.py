@@ -82,10 +82,10 @@ def draw(fig):
     ax.tick_params(axis="y", labelsize=6.0, colors=PAL["ink"])
 
     handles = [
-        mpatches.Patch(fc=PAL["ochre"], label="Unreported normal-GC leads"),
+        mpatches.Patch(fc=PAL["ochre"], label="Novel normal-GC leads"),
         mpatches.Patch(fc=PAL["plum"], label="Mis-framed canonical isoforms"),
-        mpatches.Patch(fc=PAL["tard"], label="PRRC2A/B validation (+2)"),
-        mpatches.Patch(fc=PAL["rescode"], label="Known dual-coding"),
+        mpatches.Patch(fc=PAL["tard"], label="PRRC2A/B case study (+2)"),
+        mpatches.Patch(fc=PAL["rescode"], label="Peer-reviewed benchmarks"),
         mpatches.Patch(fc=PAL["gamma0"], label="Rejected controls / cis-RNA"),
     ]
     ax.legend(handles=handles, frameon=False, fontsize=5.8, loc="upper right", ncol=2, labelcolor=PAL["ink"])
