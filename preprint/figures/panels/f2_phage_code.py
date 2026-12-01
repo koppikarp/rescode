@@ -11,9 +11,18 @@ def draw(fig):
 
     y = np.arange(len(phages))
     vals = [r["top_mdl_bits"] for r in reversed(phages)]
-    lbls = [f"{r['id']} ({r['top_label'].split('(')[0]})".replace("->", r"$\rightarrow$") for r in reversed(phages)]
+    def _lbl(r):
+        rid = r["id"]
+        sh = r["top_label"].split("(")[0].replace("->", r"$\rightarrow$")
+        if rid == "MH745368":
+            return f"{rid} (518 fs draft)"
+        if rid.startswith("CP"):
+            return f"{rid} (host chr.)"
+        return f"{rid} ({sh})"
+    lbls = [_lbl(r) for r in reversed(phages)]
     cols = [
-        PAL["plum"] if r["top_class"] == "stop_to_sense" else PAL["ochre"]
+        PAL["gamma0"] if (r["id"] == "MH745368" or r["id"].startswith("CP"))
+        else (PAL["plum"] if r["top_class"] == "stop_to_sense" else PAL["ochre"])
         for r in reversed(phages)
     ]
 

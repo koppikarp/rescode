@@ -212,15 +212,15 @@ Shadowing Stress & $80\times$ Sim $+1$ & $-0$ uncond vs cond & $\Delta L_{\mathr
 \textbf{Phage Acc.} & \textbf{Length (bp)} & \textbf{Class} & \textbf{$\Delta L_{\mathrm{code}}$} & \textbf{$\mathrm{GC}_3$} & \textbf{Hits} & \textbf{Inferred Shift} \\
 \midrule
 \endhead
-\texttt{SVU28974} & $7,768$ & Stop$\to$Sense & $129.07$ & $0.145$ & $10$ & \texttt{TGA->W} ($43/43$, $10$ genes) \\
-\texttt{X51344} & $8,273$ & Stop$\to$Sense & $123.63$ & $0.138$ & $11$ & \texttt{TGA->W} ($41/41$, $10$ genes) \\
-\texttt{EF506570} & $7,870$ & Stop$\to$Sense & $93.59$ & $0.140$ & $9$ & \texttt{TGA->W} ($33/34$, $9$ genes) \\
-\texttt{CP000031.2} & $4,109,437$ & Sense$\to$Stop & $55.52$ & $0.830$ & $1,317$ & \texttt{AGA} ($7$ C-term / $113$ int) \\
-\texttt{MH745368} & $44,900$ & Stop$\to$Sense & $37.43$ & $0.531$ & $40$ & \texttt{TGA->E} ($6/40$, $23$ genes) \\
-\texttt{CP015418.1} & $4,132,586$ & Sense$\to$Stop & $36.25$ & $0.872$ & $1,386$ & \texttt{CCA} ($7$ C-term / $222$ int) \\
-\texttt{MG676225} & $115,739$ & Stop$\to$Sense & $20.65$ & $0.439$ & $18$ & \texttt{TAG->A} ($33/134$, $12$ genes) \\
-\texttt{MG676224} & $112,558$ & Stop$\to$Sense & $19.96$ & $0.442$ & $19$ & \texttt{TAG->A} ($32/133$, $12$ genes) \\
-\texttt{CP001312.1} & $3,738,958$ & Stop$\to$Sense & $12.42$ & $0.846$ & $1,397$ & \texttt{TGA->R} ($2/11$, $10$ genes) \\
+\texttt{SVU28974} & $7,768$ & Stop$\to$Sense & $129.07$ & $0.145$ & $10$ & \texttt{TGA->W} (known \spname{Spiroplasma} 1-C74) \\
+\texttt{X51344} & $8,273$ & Stop$\to$Sense & $123.63$ & $0.138$ & $11$ & \texttt{TGA->W} (known \spname{Spiroplasma} 1-R8A2B) \\
+\texttt{EF506570} & $7,870$ & Stop$\to$Sense & $93.59$ & $0.140$ & $9$ & \texttt{TGA->W} (known \spname{Spiroplasma} SkV1CR23x) \\
+\texttt{CP000031.2} & $4,109,437$ & Artifact & $55.52$ & $0.830$ & $1,317$ & Host chr.\ (\spname{Ruegeria pomeroyi}) \\
+\texttt{MH745368} & $44,900$ & Artifact & $37.43$ & $0.531$ & $40$ & Indel-corrupted draft ($518$ BTOP fs) \\
+\texttt{CP015418.1} & $4,132,586$ & Artifact & $36.25$ & $0.872$ & $1,386$ & Host chr.\ (\spname{Rhodovulum sulfidophilum}) \\
+\texttt{MG676225} & $115,739$ & Stop$\to$Sense & $20.65$ & $0.439$ & $18$ & \texttt{TAG} recoded (known \spname{Aeromonas} AhSzw-1) \\
+\texttt{MG676224} & $112,558$ & Stop$\to$Sense & $19.96$ & $0.442$ & $19$ & \texttt{TAG} recoded (known \spname{Aeromonas} AhSzq-1) \\
+\texttt{CP001312.1} & $3,738,958$ & Artifact & $12.42$ & $0.846$ & $1,397$ & Host chr.\ (\spname{Rhodobacter capsulatus}) \\
 \bottomrule
 \end{longtable}}
 
@@ -241,13 +241,13 @@ Shadowing Stress & $80\times$ Sim $+1$ & $-0$ uncond vs cond & $\Delta L_{\mathr
 \texttt{Arch-1 -0 shadow} & \texttt{-0} ($51\,\mathrm{aa}$, $115$--$166$) & $-3.02$ & $8.78$ & $+0.279$ & Median $-0$ exp $4.45 \to 3.14$ (obs $3.0$) \\
 \midrule
 \multicolumn{6}{l}{\textit{Phage Star-MSA Blind Scan (552 tested families; all 10 $\ge 15$ bits)}} \\
-\texttt{VGA} & \texttt{+2} ($111\,\mathrm{aa}$) & $84.49$ & $93.70$ & $+0.027$ & \texttt{sp|P25243|VGA\_BPAL3} ($14$) \\
-\texttt{VG28} & \texttt{-0} ($484\,\mathrm{aa}$) & $73.41$ & $210.61$ & $-0.012$ & \texttt{sp|O64222|VG28\_BPMD2} ($154$) \\
-\texttt{SPAN1\_348} & \texttt{+1} ($59\,\mathrm{aa}$) & $71.73$ & $111.10$ & $+0.397$ & \texttt{sp|P03803|SPAN1\_BPT7} ($104$, Rz/Rz1) \\
-\texttt{VG26} & \texttt{-0} ($689\,\mathrm{aa}$) & $70.35$ & $145.10$ & $-0.039$ & \texttt{sp|Q05233|VG26\_BPML5} ($25$) \\
-\texttt{VG20} & \texttt{+2} ($92\,\mathrm{aa}$) & $58.97$ & $65.23$ & $-0.042$ & \texttt{sp|Q05226|VG20\_BPML5} ($121$) \\
-\texttt{VG31\_505} & \texttt{-0} ($374\,\mathrm{aa}$) & $42.68$ & $194.91$ & $+0.045$ & \texttt{sp|Q05240|VG31\_BPML5} ($34$) \\
-\texttt{VG63} & \texttt{+2} ($88\,\mathrm{aa}$) & $34.86$ & $71.24$ & $+0.285$ & \texttt{sp|O64255|VG63\_BPMD2} ($31$) \\
+\texttt{VGA} (Microviridae A/B) & \texttt{+2} ($111\,\mathrm{aa}$) & $84.49$ & $93.70$ & $+0.027$ & \texttt{sp|P25243|VGA\_BPAL3} ($14$, known A/B) \\
+\texttt{VG28} (high-GC $-0$) & \texttt{-0} ($484\,\mathrm{aa}$) & $73.41$ & $210.61$ & $-0.012$ & \texttt{sp|O64222|VG28\_BPMD2} ($154$, $z=+0.22$) \\
+\texttt{SPAN1\_348} & \texttt{+1} ($59\,\mathrm{aa}$) & $71.73$ & $111.10$ & $+0.397$ & \texttt{sp|P03803|SPAN1\_BPT7} ($104$, known Rz/Rz1) \\
+\texttt{VG26} (high-GC $-0$) & \texttt{-0} ($689\,\mathrm{aa}$) & $70.35$ & $145.10$ & $-0.039$ & \texttt{sp|Q05233|VG26\_BPML5} ($25$) \\
+\texttt{VG20} (high-GC) & \texttt{+2} ($92\,\mathrm{aa}$) & $58.97$ & $65.23$ & $-0.042$ & \texttt{sp|Q05226|VG20\_BPML5} ($121$, $z=-0.71$) \\
+\texttt{VG31\_505} (high-GC $-0$) & \texttt{-0} ($374\,\mathrm{aa}$) & $42.68$ & $194.91$ & $+0.045$ & \texttt{sp|Q05240|VG31\_BPML5} ($34$) \\
+\texttt{VG63} (unreported lead) & \texttt{+2} ($88\,\mathrm{aa}$) & $34.86$ & $71.24$ & $+0.285$ & \texttt{sp|O64255|VG63\_BPMD2} ($31$, Cluster A $+2$) \\
 \texttt{CAPSD\_419} & \texttt{-0} ($305\,\mathrm{aa}$) & $23.91$ & $24.98$ & $+0.031$ & \texttt{sp|Q6KGI8|CAPSD\_BPFO1} ($46$) \\
 \texttt{VG06} & \texttt{-0} ($304\,\mathrm{aa}$) & $21.68$ & $213.61$ & $+0.144$ & \texttt{sp|O64202|VG06\_BPMD2} ($60$) \\
 \texttt{SPAN1\_460} & \texttt{+1} ($54\,\mathrm{aa}$) & $16.94$ & $27.06$ & $+0.186$ & \texttt{sp|P13583|SPAN1\_BPP22} ($65$, Rz/Rz1) \\
@@ -298,6 +298,13 @@ Shadowing Stress & $80\times$ Sim $+1$ & $-0$ uncond vs cond & $\Delta L_{\mathr
 \texttt{ENST00000611155} (\gene{XBP1}) & \texttt{ENST00000611155.4} & \texttt{+1} & \texttt{c.158-252} & $94$ & $55.23$ & $97.51$ & $+0.292$ & $3.74$ & $0$ \\
 \gene{PRRC2A} & \texttt{ENST00000454306.6} & \texttt{+2} & \texttt{c.72-214} & $142$ & $51.68$ & $111.66$ & $+0.221$ & $4.00$ & $2$ \\
 \midrule
+\multicolumn{10}{l}{\textit{Additional Normal-GC Unreported Human Microprotein Follow-Up Leads (Absent from Ensembl Isoforms \& Prior Catalogs)}} \\
+\gene{CKAP2} (\texttt{ATG}-init.\ 47\,aa) & \texttt{ENST00000258607.10} & \texttt{+1} & \texttt{c.451-499} & $48$ & $44.03$ & $50.18$ & $+0.074$ & $3.62$ & $0$ \\
+\gene{CAMK4} (87\,aa stop-to-stop) & \texttt{ENST00000282356.9} & \texttt{+2} & \texttt{c.38-87} & $49$ & $37.92$ & $42.95$ & $+0.162$ & $3.96$ & $0$ \\
+\gene{KATNAL1} & \texttt{ENST00000380615.8} & \texttt{+2} & \texttt{c.105-144} & $39$ & $33.75$ & $47.48$ & $+0.229$ & $3.30$ & $0$ \\
+\gene{S100PBP} (Exon 3, $\mathrm{GC}_3=0.37$) & \texttt{ENST00000373475.10} & \texttt{-0} & \texttt{c.168-214} & $46$ & $31.81$ & $39.27$ & $+0.085$ & $3.61$ & $0$ \\
+\gene{PLEKHA1} (Exon 12) & \texttt{ENST00000368990.7} & \texttt{+2} & \texttt{c.300-343} & $43$ & $29.63$ & $59.08$ & $+0.316$ & $3.57$ & $2$ \\
+\midrule
 \gene{NOVA1} (cis ctrl) & \texttt{ENST00000539517.7} & \texttt{+1} & \texttt{c.120-165} & $45$ & $1.45$ & $7.85$ & $+0.167$ & --- & $0$ \\
 \gene{MIEF1} (ctrl) & \texttt{ENST00000325301.7} & \texttt{-0} & \texttt{c.130-215} & $85$ & $1.23$ & $2.60$ & $+0.052$ & --- & $2$ \\
 \gene{GRIA2} (editing ctrl) & \texttt{ENST00000296526.12} & \texttt{-2} & \texttt{c.808-854} & $46$ & $0.12$ & $2.68$ & $+0.083$ & --- & $0$ \\
@@ -344,12 +351,15 @@ Shadowing Stress & $80\times$ Sim $+1$ & $-0$ uncond vs cond & $\Delta L_{\mathr
 \textbf{Locus} & \textbf{Edit} & \textbf{F0 Synonymous} & \textbf{Alt Nonsense} & \textbf{Usage Ratio} & \textbf{Editor Class} & \textbf{PAM / Window} \\
 \midrule
 \endhead
-\gene{PRRC2A} (\texttt{+2}) & \texttt{c.540C>T} & \texttt{D180D (GAC->GAT)} & \texttt{Q96* (CAA->TAA)} & $1.23\times$ & CBE sense & \texttt{w5:AGG} (free) \\
-\gene{PRRC2B} (\texttt{+2}) & \texttt{c.546C>T} & \texttt{D182D (GAC->GAT)} & \texttt{Q97* (CAA->TAA)} & $0.58\times$ & CBE sense & \texttt{w4:AGG} (free) \\
-\gene{ZNF781} (\texttt{+2}) & \texttt{c.489C>T} & \texttt{I163I (ATC->ATT)} & \texttt{Q33* (CAG->TAG)} & $0.78\times$ & CBE sense & \texttt{w7:TGG} (free) \\
-\gene{GLUD1} (\texttt{+2}) & \texttt{c.375C>T} & \texttt{D125D (GAC->GAT)} & \texttt{R63* (CGA->TGA)} & $0.76\times$ & CBE sense & \texttt{w7:AGG} (free) \\
-\texttt{ENSG00000286098} & \texttt{c.1509C>T} & \texttt{N503N (AAC->AAT)} & \texttt{Q129* (CAA->TAA)} & $1.62\times$ & CBE sense & \texttt{w4:TGG} (free) \\
-\gene{SVEP1} (\texttt{+2}) & \texttt{c.177C>T} & \texttt{S59S (AGC->AGT)} & \texttt{Q56* (CAG->TAG)} & $1.11\times$ & CBE sense & \texttt{w7:TGG} (free) \\
+\gene{PRRC2A} (\texttt{+2}) & \texttt{c.540C>T} & \texttt{D180D (GAC->GAT)} & \texttt{Q96* (CAA->TAA)} & $1.23\times$ & CBE sense & \texttt{w5:AGG} (NGG free) \\
+\gene{PRRC2B} (\texttt{+2}) & \texttt{c.546C>T} & \texttt{D182D (GAC->GAT)} & \texttt{Q97* (CAA->TAA)} & $0.58\times$ & CBE sense & \texttt{w4:AGG} (NGG free) \\
+\gene{CAMK4} (\texttt{+2}) & \texttt{c.138C>T} & \texttt{F46F (TTC->TTT)} & \texttt{R8* (CGA->TGA)} & $1.33\times$ & CBE sense & \texttt{w4:TGG} (NGG free) \\
+\gene{CAMK4} (\texttt{+2}) & \texttt{c.183C>T} & \texttt{Y61Y (TAC->TAT)} & \texttt{Q23* (CAG->TAG)} & $1.00\times$ & CBE sense & \texttt{w7:AGG} (NGG free) \\
+\gene{CCNI} (\texttt{+2}) & \texttt{c.819C>T} & \texttt{D273D (GAC->GAT)} & \texttt{Q1* (CAA->TAA)} & $2.40\times$ & CBE sense & \texttt{w8:AGA} (NG free) \\
+\gene{KATNAL1} (\texttt{+2}) & \texttt{c.339C>T} & \texttt{I113I (ATC->ATT)} & \texttt{Q8* (CAG->TAG)} & $1.62\times$ & CBE sense & \texttt{w6:AGA} (NG free) \\
+\gene{CKAP2} (\texttt{+1}) & \texttt{c.1464G>A} & \texttt{L488L (CTG->CTA)} & \texttt{W37* (TGG->TAG)} & $0.64\times$ & CBE antisense & \texttt{w4:rc(TCT)} (NG free) \\
+\gene{PLEKHA1} (\texttt{+2}) & \texttt{c.948C>T} & \texttt{T316T (ACC->ACT)} & \texttt{Q16* (CAA->TAA)} & $1.14\times$ & CBE / Prime & \texttt{PE / CBE} \\
+\gene{ZNF781} (\texttt{+2}) & \texttt{c.489C>T} & \texttt{I163I (ATC->ATT)} & \texttt{Q33* (CAG->TAG)} & $0.78\times$ & CBE sense & \texttt{w7:TGG} (NGG free) \\
 Phage P1 \gene{dmt} & \texttt{c.306G>A} & \texttt{V102V (GTG->GTA)} & \texttt{W46* (TGG->TAG)} & $0.83\times$ & CBE antisense & Non-bystander-free \\
 Phage P1 \gene{dmt} & \texttt{c.579G>A} & \texttt{V193V (GTG->GTA)} & \texttt{W137* (TGG->TAG)} & $0.83\times$ & CBE antisense & Non-bystander-free \\
 Phage P1 \gene{dmt} & \texttt{c.351C>G} & \texttt{L117L (CTC->CTG)} & \texttt{S61* (TCA->TGA)} & $2.50\times$ & Prime edit & \texttt{PE\_only} \\

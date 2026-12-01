@@ -16,9 +16,10 @@ def draw(fig):
          f"{c5_hit['len_aa']}aa, " + r"$\Delta_{\mathrm{4D}}$" + f"={c5_hit['delta_4d']:+.2f}"),
         ("C5-MTase shadow (-0)", max(c5_m0["lambda_star"], -5.0), PAL["gamma0"], "shadowed"),
     ]
-    for h in d["phage_blind_scan"]["top_40"][:6]:
-        if h["family"] in ("VGA", "SPAN1_348", "VG28", "VG63", "VG06"):
-            items.append((f"Phage {h['family']} ({h['frame']})", h["lambda_star"], PAL["plum"], f"{h['len_aa']}aa"))
+    for h in d["phage_blind_scan"]["top_40"][:7]:
+        if h["family"] in ("VGA", "SPAN1_348", "VG28", "VG63"):
+            disp = "VGA/B" if h["family"] == "VGA" else h["family"]
+            items.append((f"Phage {disp} ({h['frame']})", h["lambda_star"], PAL["plum"], f"{h['len_aa']}aa"))
     for h in d["prokaryote_blind_scan"]["top_40"][:5]:
         items.append((f"Prok {h['family']} ({h['frame']})", h["lambda_star"], PAL["rescode"], f"{h['len_aa']}aa"))
 

@@ -11,6 +11,8 @@ def draw(fig):
     nc = d["named_controls"]
     hc = d["high_complexity_d4d_leads"]
 
+    micro = d["novel_microproteins_35_49aa"]
+
     picked = []
     seen = set()
 
@@ -22,10 +24,15 @@ def draw(fig):
 
     for g in ("PRRC2B", "PRRC2A"):
         add_item(g, nc[g], "prrc2")
-    for g in ("ZNF781", "ABI2", "ENSG00000286098", "FAM174B", "TMTC1", "CCNI"):
+    for g in ("ZNF781", "ENSG00000286098"):
         for r in hc:
             if r["gene"] == g:
-                add_item(g if g != "ENSG00000286098" else "ENSG..286098", r, "novel")
+                add_item(f"{g} (iso)" if g != "ENSG00000286098" else "ENSG..286098 (iso)", r, "isoform")
+                break
+    for g in ("CCNI", "CKAP2", "CAMK4", "KATNAL1", "S100PBP", "PLEKHA1"):
+        for r in list(hc) + list(micro):
+            if r["gene"] == g:
+                add_item(g, r, "novel")
                 break
     for r in hc:
         if r.get("known_human_sprot"):
@@ -49,6 +56,7 @@ def draw(fig):
     cat_col = {
         "prrc2": PAL["tard"],
         "novel": PAL["ochre"],
+        "isoform": PAL["plum"],
         "known": PAL["rescode"],
         "ctrl": PAL["gamma0"],
     }
@@ -61,21 +69,22 @@ def draw(fig):
     for xi, (lbl, v, d4d, cat, fr, laa) in enumerate(picked):
         if v >= 0:
             y_pos = max(v + 6, 17.5 if v < 10 else v + 6)
-            ax.text(xi, y_pos, f"{v:.0f}", ha="center", va="bottom", fontsize=5.5, color=PAL["ink"],
-                    fontweight="bold" if cat in ("prrc2", "novel") else "normal")
+            ax.text(xi, y_pos, f"{v:.0f}", ha="center", va="bottom", fontsize=5.3, color=PAL["ink"],
+                    fontweight="bold" if cat in ("prrc2", "novel", "isoform") else "normal")
         else:
-            ax.text(xi, v - 6, f"{v:.1f}", ha="center", va="top", fontsize=5.5, color=PAL["ink"])
+            ax.text(xi, v - 6, f"{v:.1f}", ha="center", va="top", fontsize=5.3, color=PAL["ink"])
 
     ax.set_xticks(x)
     ax.set_xticklabels([f"{p[0]}\n({p[4]},{p[5]}aa)" for p in picked],
-                       fontsize=5.5, rotation=30, ha="right", color=PAL["ink"])
+                       fontsize=5.2, rotation=32, ha="right", color=PAL["ink"])
     ax.set_ylim(-28, 325)
     ax.set_ylabel(r"Adversarial MDL $\Lambda^*$ (bits)", fontsize=7.0, color=PAL["ink"])
     ax.tick_params(axis="y", labelsize=6.0, colors=PAL["ink"])
 
     handles = [
-        mpatches.Patch(fc=PAL["ochre"], label="Novel human leads"),
-        mpatches.Patch(fc=PAL["tard"], label="PRRC2A/B (+2)"),
+        mpatches.Patch(fc=PAL["ochre"], label="Unreported normal-GC leads"),
+        mpatches.Patch(fc=PAL["plum"], label="Mis-framed canonical isoforms"),
+        mpatches.Patch(fc=PAL["tard"], label="PRRC2A/B validation (+2)"),
         mpatches.Patch(fc=PAL["rescode"], label="Known dual-coding"),
         mpatches.Patch(fc=PAL["gamma0"], label="Rejected controls / cis-RNA"),
     ]

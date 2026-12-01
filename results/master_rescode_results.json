@@ -21202,6 +21202,343 @@
         "known_human_sprot": false,
         "shannon_entropy": 3.998
       }
-    ]
+    ],
+    "verified_novel_switches": {
+      "CCNI": [
+        {
+          "cds_nt_1based": 819,
+          "change": "c.819C>T",
+          "f0_aa_change": "D273D (GAC->GAT)",
+          "alt_aa_change": "Q1* (CAA->TAA)",
+          "ref_codon_usage": 0.294,
+          "alt_codon_usage": 0.706,
+          "codon_usage_ratio": 2.4,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": true,
+          "best_pam": "w8:AGA"
+        },
+        {
+          "cds_nt_1based": 876,
+          "change": "c.876C>T",
+          "f0_aa_change": "D292D (GAC->GAT)",
+          "alt_aa_change": "Q20* (CAA->TAA)",
+          "ref_codon_usage": 0.294,
+          "alt_codon_usage": 0.706,
+          "codon_usage_ratio": 2.4,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": true,
+          "best_pam": "w4:TGC"
+        },
+        {
+          "cds_nt_1based": 879,
+          "change": "c.879C>T",
+          "f0_aa_change": "N293N (AAC->AAT)",
+          "alt_aa_change": "Q21* (CAG->TAG)",
+          "ref_codon_usage": 0.333,
+          "alt_codon_usage": 0.667,
+          "codon_usage_ratio": 2.0,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": true,
+          "best_pam": "w7:TGC"
+        },
+        {
+          "cds_nt_1based": 882,
+          "change": "c.882C>T",
+          "f0_aa_change": "S294S (AGC->AGT)",
+          "alt_aa_change": "Q22* (CAA->TAA)",
+          "ref_codon_usage": 0.139,
+          "alt_codon_usage": 0.167,
+          "codon_usage_ratio": 1.2,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": true,
+          "best_pam": "w6:AGT"
+        },
+        {
+          "cds_nt_1based": 948,
+          "change": "c.948C>T",
+          "f0_aa_change": "C316C (TGC->TGT)",
+          "alt_aa_change": "Q44* (CAA->TAA)",
+          "ref_codon_usage": 0.182,
+          "alt_codon_usage": 0.818,
+          "codon_usage_ratio": 4.5,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        }
+      ],
+      "CKAP2": [
+        {
+          "cds_nt_1based": 1464,
+          "change": "c.1464G>A",
+          "f0_aa_change": "L488L (CTG->CTA)",
+          "alt_aa_change": "W37* (TGG->TAG)",
+          "ref_codon_usage": 0.255,
+          "alt_codon_usage": 0.164,
+          "codon_usage_ratio": 0.64,
+          "editor_class": "CBE_antisense_G>A",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": true,
+          "best_pam": "w4:rc(TCT)"
+        },
+        {
+          "cds_nt_1based": 1492,
+          "change": "c.1492C>A",
+          "f0_aa_change": "R498R (CGA->AGA)",
+          "alt_aa_change": "C47* (TGC->TGA)",
+          "ref_codon_usage": 0.108,
+          "alt_codon_usage": 0.568,
+          "codon_usage_ratio": 5.25,
+          "editor_class": "PE_only",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 1380,
+          "change": "c.1380T>G",
+          "f0_aa_change": "V460V (GTT->GTG)",
+          "alt_aa_change": "L9* (TTA->TGA)",
+          "ref_codon_usage": 0.279,
+          "alt_codon_usage": 0.395,
+          "codon_usage_ratio": 1.42,
+          "editor_class": "PE_only",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 1404,
+          "change": "c.1404T>G",
+          "f0_aa_change": "L468L (CTT->CTG)",
+          "alt_aa_change": "L17* (TTA->TGA)",
+          "ref_codon_usage": 0.2,
+          "alt_codon_usage": 0.255,
+          "codon_usage_ratio": 1.27,
+          "editor_class": "PE_only",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 1407,
+          "change": "c.1407T>A",
+          "f0_aa_change": "I469I (ATT->ATA)",
+          "alt_aa_change": "L18* (TTG->TAG)",
+          "ref_codon_usage": 0.633,
+          "alt_codon_usage": 0.233,
+          "codon_usage_ratio": 0.37,
+          "editor_class": "PE_only",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        }
+      ],
+      "CAMK4": [
+        {
+          "cds_nt_1based": 138,
+          "change": "c.138C>T",
+          "f0_aa_change": "F46F (TTC->TTT)",
+          "alt_aa_change": "R8* (CGA->TGA)",
+          "ref_codon_usage": 0.429,
+          "alt_codon_usage": 0.571,
+          "codon_usage_ratio": 1.33,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": true,
+          "ng_bystander_free": true,
+          "best_pam": "w4:TGG"
+        },
+        {
+          "cds_nt_1based": 183,
+          "change": "c.183C>T",
+          "f0_aa_change": "Y61Y (TAC->TAT)",
+          "alt_aa_change": "Q23* (CAG->TAG)",
+          "ref_codon_usage": 0.5,
+          "alt_codon_usage": 0.5,
+          "codon_usage_ratio": 1.0,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": true,
+          "ng_bystander_free": true,
+          "best_pam": "w7:AGG"
+        },
+        {
+          "cds_nt_1based": 129,
+          "change": "c.129C>T",
+          "f0_aa_change": "S43S (AGC->AGT)",
+          "alt_aa_change": "R5* (CGA->TGA)",
+          "ref_codon_usage": 0.29,
+          "alt_codon_usage": 0.129,
+          "codon_usage_ratio": 0.44,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": true,
+          "ng_bystander_free": true,
+          "best_pam": "w7:TGG"
+        },
+        {
+          "cds_nt_1based": 246,
+          "change": "c.246C>T",
+          "f0_aa_change": "D82D (GAC->GAT)",
+          "alt_aa_change": "Q44* (CAA->TAA)",
+          "ref_codon_usage": 0.269,
+          "alt_codon_usage": 0.731,
+          "codon_usage_ratio": 2.71,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": true,
+          "best_pam": "w8:AGA"
+        },
+        {
+          "cds_nt_1based": 189,
+          "change": "c.189C>T",
+          "f0_aa_change": "C63C (TGC->TGT)",
+          "alt_aa_change": "Q25* (CAA->TAA)",
+          "ref_codon_usage": 0.5,
+          "alt_codon_usage": 0.5,
+          "codon_usage_ratio": 1.0,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        }
+      ],
+      "PLEKHA1": [
+        {
+          "cds_nt_1based": 948,
+          "change": "c.948C>T",
+          "f0_aa_change": "T316T (ACC->ACT)",
+          "alt_aa_change": "Q16* (CAA->TAA)",
+          "ref_codon_usage": 0.35,
+          "alt_codon_usage": 0.4,
+          "codon_usage_ratio": 1.14,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 927,
+          "change": "c.927C>T",
+          "f0_aa_change": "S309S (TCC->TCT)",
+          "alt_aa_change": "Q9* (CAA->TAA)",
+          "ref_codon_usage": 0.077,
+          "alt_codon_usage": 0.333,
+          "codon_usage_ratio": 4.33,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 990,
+          "change": "c.990C>T",
+          "f0_aa_change": "S330S (AGC->AGT)",
+          "alt_aa_change": "Q30* (CAA->TAA)",
+          "ref_codon_usage": 0.154,
+          "alt_codon_usage": 0.205,
+          "codon_usage_ratio": 1.33,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 987,
+          "change": "c.987C>T",
+          "f0_aa_change": "R329R (CGC->CGT)",
+          "alt_aa_change": "Q29* (CAG->TAG)",
+          "ref_codon_usage": 0.125,
+          "alt_codon_usage": 0.167,
+          "codon_usage_ratio": 1.33,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 921,
+          "change": "c.921A>T",
+          "f0_aa_change": "S307S (TCA->TCT)",
+          "alt_aa_change": "R7* (AGA->TGA)",
+          "ref_codon_usage": 0.231,
+          "alt_codon_usage": 0.333,
+          "codon_usage_ratio": 1.44,
+          "editor_class": "PE_only",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        }
+      ],
+      "KATNAL1": [
+        {
+          "cds_nt_1based": 339,
+          "change": "c.339C>T",
+          "f0_aa_change": "I113I (ATC->ATT)",
+          "alt_aa_change": "Q8* (CAG->TAG)",
+          "ref_codon_usage": 0.296,
+          "alt_codon_usage": 0.481,
+          "codon_usage_ratio": 1.62,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": true,
+          "best_pam": "w6:AGA"
+        },
+        {
+          "cds_nt_1based": 321,
+          "change": "c.321C>T",
+          "f0_aa_change": "H107H (CAC->CAT)",
+          "alt_aa_change": "Q2* (CAG->TAG)",
+          "ref_codon_usage": 0.2,
+          "alt_codon_usage": 0.8,
+          "codon_usage_ratio": 4.0,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 348,
+          "change": "c.348C>T",
+          "f0_aa_change": "P116P (CCC->CCT)",
+          "alt_aa_change": "Q11* (CAA->TAA)",
+          "ref_codon_usage": 0.094,
+          "alt_codon_usage": 0.531,
+          "codon_usage_ratio": 5.67,
+          "editor_class": "CBE_sense_C>T",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 360,
+          "change": "c.360A>T",
+          "f0_aa_change": "V120V (GTA->GTT)",
+          "alt_aa_change": "K15* (AAG->TAG)",
+          "ref_codon_usage": 0.233,
+          "alt_codon_usage": 0.5,
+          "codon_usage_ratio": 2.14,
+          "editor_class": "PE_only",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        },
+        {
+          "cds_nt_1based": 429,
+          "change": "c.429A>T",
+          "f0_aa_change": "S143S (TCA->TCT)",
+          "alt_aa_change": "K38* (AAA->TAA)",
+          "ref_codon_usage": 0.125,
+          "alt_codon_usage": 0.438,
+          "codon_usage_ratio": 3.5,
+          "editor_class": "PE_only",
+          "ngg_bystander_free": false,
+          "ng_bystander_free": false,
+          "best_pam": ""
+        }
+      ]
+    }
   }
 }
