@@ -183,10 +183,13 @@ Shadowing Stress & $80\times$ Sim $+1$ & $-0$ uncond vs cond & $\Delta L_{\mathr
 \texttt{GCA\_049976325.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $178.90$ & $0.565$ & $385$ & $6/134$ ($1842\times$) \\
 \texttt{GCA\_049967575.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $163.29$ & $0.482$ & $411$ & $4/140$ ($926\times$) \\
 \texttt{GCA\_002507085.1} & \spname{Tardisphaeraceae} (\texttt{UBA168}) & Sense$\to$Stop & \texttt{CGA->*} & $163.19$ & $0.656$ & $341$ & $5/120$ ($915\times$) \\
-\texttt{GCA\_963931085.1} & \texttt{TANB77} (\spname{UMGS1994}) & Frameshift & \texttt{+1:CGG} & $117.93$ & $0.111$ & $475$ & $29/42$ BTOP transitions \\
+\texttt{GCA\_963931085.1} & \texttt{TANB77} (\spname{UMGS1994}; Xu) & Frameshift & \texttt{+1:CGG} & $117.93$ & $0.111$ & $475$ & $29/42$ BTOP transitions \\
 \texttt{GCA\_029210625.1} & Background max outlier & Sense$\to$Stop & \texttt{CCT} & $102.72$ & $0.900$ & $1334$ & $5/478$ ($26.5\times$) \\
 \bottomrule
 \end{longtable}}
+
+\vspace{4pt}
+\noindent{\footnotesize\textbf{Unit-test verification suite (\texttt{tests/test\_rescode\_core.py}, 8 tests passing in 0.59\,s):} Covers brute-force 5-frame stop parity, C++17/NumPy agreement, $10^5$-draw Monte Carlo convergence, Theorem~2 conditioned shadowing, Theorem~4 CMH convolution, Theorem~3 neutral calibration, and prefix-Kadane optimality. \textbf{TANB77 prior-art note:} Programmed \texttt{+1:CGG} frameshifting in uncultured Clostridia order \spname{TANB77} was previously reported by Ryan Xu (\texttt{@small\_LM}, \url{https://x.com/small_LM/status/2122396301539115056}); RESCODE independently recovers \texttt{GCA\_963931085.1} ($117.93\,$bits, $29/42$ transitions at \texttt{CGG}, predominantly \texttt{CGGA}/\texttt{CGGN} into glycine across \gene{uvrA}, \gene{eno}, \gene{recD2}, \gene{rsmH}, \gene{xerC}, \gene{map}, \gene{dprA}, and \gene{ampP}) and \texttt{GCA\_963931445.1} ($45.74\,$bits, $15/31$).\par}
 
 \vspace{4pt}
 \noindent{\footnotesize\textbf{Representative \texttt{CP117708.1} non-tryptic CGA-terminated LC-MS/MS peptides (top 10 of 122 targets):}
@@ -317,6 +320,8 @@ Shadowing Stress & $80\times$ Sim $+1$ & $-0$ uncond vs cond & $\Delta L_{\mathr
 \gene{PRRC2C} (repeat -2) & \texttt{ENST00000338920.8} & \texttt{-2} & \texttt{c.1751-1821} & $70$ & $23.30$ & $32.44$ & $+0.184$ & --- & $2$ \\
 \bottomrule
 \end{longtable}}
+
+\noindent{\footnotesize\textbf{Post-hoc exon, $\mathrm{GC}_3$, and literature triage notes:} Seven high-scoring Exon-1 spans (\gene{SVEP1} $\mathrm{GC}_3=0.85$, \gene{FAM174B} $0.90$, \gene{FLVCR1} $0.88$, \gene{TMTC1} $0.83$, \gene{ADAMTS1} $0.87$, \gene{KLHL11} $0.81$, \gene{LRCH2} $0.70$) lie inside promoter CpG islands relative to $0.29$--$0.56$ gene-body baselines. Two internal antisense spans cross multiple introns on spliced mRNA (\gene{ABI2} exons 6--9 overlapping antisense \gene{RAPH1}; \gene{AMBN} exons 5--12), and \gene{DAZ1}/\gene{DAZ4} represent Y-chromosome tandem repeats. Gene-level GENCODE Ribo-seq counts on these loci map to upstream $5'$ UTR uORFs rather than internal overlapping frames. All six novel normal-GC leads (\gene{CCNI}, \gene{CKAP2}, \gene{CAMK4}, \gene{KATNAL1}, \gene{S100PBP}, \gene{PLEKHA1}) are absent from all 299 Ensembl GRCh38 protein isoforms across these genes, OpenProt~2.0, GENCODE Ribo-seq catalogs, Europe PMC open-access full text, and X/Twitter prior-art searches.\par}
 
 \newpage
 \section*{Supplementary Table S6: Exact 3-Stratum gnomAD v4.1 CMH Population Audit}

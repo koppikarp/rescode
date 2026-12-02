@@ -31,7 +31,7 @@ def draw(fig):
             c = PAL["tard"]
         elif cls == "frameshift":
             lbl = f"TANB77-clade ({acc})"
-            c = PAL["ochre"]
+            c = PAL["rescode"]
         else:
             lbl = f"{acc} ({r['top_label']})"
             c = PAL["gamma0"]
