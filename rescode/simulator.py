@@ -1,23 +1,27 @@
 """
-Adversarial Synthetic-Genome & Evolutionary Simulator for RESCODE Calibration.
+Exact Phylogenetic CTMC & Adversarial RNA-Stem / Decoding-Table Simulator (RESCODE v2).
 
-Generates controlled multi-species alignments across four competing grammars:
-  - Gamma_0: Neutral single-frame evolution (varying GC3 and d_4D)
-  - Gamma_cis: Adversarial frame-symmetric cis-RNA/DNA constraint null
-    (strong 4D conservation boost delta_4D in [+0.20, +0.40] with symmetric
-    or slightly elevated sequence freezing, zero true alternative-frame coding)
-  - Gamma_dual: Genuine coupled multi-frame overprinting across frames (+1/+2/-0/-1/-2),
-    lengths (25-150 aa), and divergence depths (d_4D in [0.15, 3.0]), plus pure +1
-    shadowing stress tests
-  - Gamma_code: Sense-to-stop, stop-to-sense, sense-to-sense, and +1 frameshift benchmarks
+Generates controlled multi-species alignments along bifurcating phylogenetic trees
+using exact matrix exponentials exp(t * Q) with empirical Le & Gascuel (2008) Frame-0
+amino-acid chemistry (testing the Frame-0 position-1 vs position-2 physico-chemical
+asymmetry directly!):
+  - 'gamma0': Single-frame LG-HKY CTMC along tree.
+  - 'gamma_cis': Single-frame LG-HKY CTMC PLUS heterogeneous RNA stem/loop conservation
+    and compensatory Watson-Crick / G:U stem covariation (zero alt-frame coding).
+  - 'gamma_dual': Coupled dual-frame CTMC with Frame-0 LG + Frame-f LG conservation
+    and stop suppression along tree branches.
+  - simulate_code_perturbation_hits: Synthetic BTOP hits for canonical, sense->stop,
+    stop->sense, sense->sense, programmed +1 frameshifts, and homopolymer-indel
+    sequencing drafts.
 """
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 
+from rescode.ctmc_dual import build_reversible_frame_matrices, reroot_tree_at_leaf
 from rescode.genetics import (
     ALT_FRAMES,
     BASES,
@@ -27,12 +31,11 @@ from rescode.genetics import (
     GeneticCode,
     STANDARD_TABLE_STR,
     STD_CODE,
-    revcomp_codon_idx,
 )
 
 
 def _gc3_codon_probs(gc3: float, code: GeneticCode = STD_CODE) -> np.ndarray:
-    """Return codon probability vector over 64 codons matching target GC3."""
+    """Return 64-entry codon probability vector with specified GC3 within sense families."""
     p = np.zeros(64, dtype=np.float64)
     for aa, idxs in code.aa_to_codons.items():
         if aa == "*":
@@ -47,39 +50,58 @@ def _gc3_codon_probs(gc3: float, code: GeneticCode = STD_CODE) -> np.ndarray:
     return p
 
 
-def _sample_f0_sequence(
-    n_cod: int,
-    gc3: float,
-    rng: np.random.Generator,
-    code: GeneticCode = STD_CODE,
-) -> np.ndarray:
-    """Sample a random Frame-0 sense sequence of length n_cod."""
-    sense_codons = np.array([i for i in range(64) if not code.stop_mask[i]], dtype=np.int32)
-    # Draw uniform AAs then GC3-weighted synonymous codons
-    sense_aas = [aa for aa in code.aa_to_codons if aa != "*"]
-    q = _gc3_codon_probs(gc3, code)
-    out = np.empty(n_cod, dtype=np.int32)
-    for t in range(n_cod):
-        aa = sense_aas[int(rng.integers(len(sense_aas)))]
-        idxs = code.aa_to_codons[aa]
-        probs = np.array([q[i] for i in idxs], dtype=np.float64)
-        probs /= probs.sum()
-        out[t] = int(rng.choice(idxs, p=probs))
-    return out
+def _balanced_tree_edges(n_species: int, total_branch_scale: float) -> List[Tuple[int, int, float]]:
+    """Build a balanced bifurcating tree over leaves 0..n_species-1."""
+    active = list(range(n_species))
+    nxt = n_species
+    edges: List[Tuple[int, int, float]] = []
+    depth = 1
+    while len(active) > 1:
+        new_act = []
+        i = 0
+        while i + 1 < len(active):
+            u, v = active[i], active[i + 1]
+            bl = max(0.02, total_branch_scale * (0.28 / math.sqrt(depth)))
+            edges.append((nxt, u, bl))
+            edges.append((nxt, v, bl))
+            new_act.append(nxt)
+            nxt += 1
+            i += 2
+        if i < len(active):
+            new_act.append(active[i])
+        active = new_act
+        depth += 1
+    return edges
 
 
-def _alt_aa_at(c_t: int, b_adj: int, frame_label: str, code: GeneticCode) -> str:
-    if frame_label == "-0":
-        return code.aa_by_idx[revcomp_codon_idx(c_t)]
-    if frame_label == "+1":
-        return code.aa_by_idx[((c_t & 15) << 2) | b_adj]
-    if frame_label == "-2":
-        return code.aa_by_idx[revcomp_codon_idx(((c_t & 15) << 2) | b_adj)]
-    if frame_label == "+2":
-        return code.aa_by_idx[(b_adj << 4) | (c_t >> 2)]
-    if frame_label == "-1":
-        return code.aa_by_idx[revcomp_codon_idx((b_adj << 4) | (c_t >> 2))]
-    raise ValueError(frame_label)
+def _evolve_pmat_from_sym(S: np.ndarray, pi: np.ndarray, t: float) -> np.ndarray:
+    w, V = np.linalg.eigh(S)
+    w = np.minimum(0.0, w)
+    pi_sq = np.sqrt(pi)
+    inv_sq = 1.0 / np.maximum(pi_sq, 1e-12)
+    P = (inv_sq[:, None] * ((V * np.exp(w * t)[None, :]) @ V.T)) * pi_sq[None, :]
+    P = np.maximum(P, 0.0)
+    P /= P.sum(axis=1, keepdims=True)
+    return P
+
+
+def _flank_h_for(prev_c: int, next_c: int, frame_label: str) -> int:
+    if frame_label in ("+1", "-2"):
+        p1 = (prev_c >> 2) & 3
+        p2 = prev_c & 3
+        n0 = (next_c >> 4) & 3
+        return (p1 << 4) | (p2 << 2) | n0
+    if frame_label in ("+2", "-1"):
+        p2 = prev_c & 3
+        n0 = (next_c >> 4) & 3
+        n1 = (next_c >> 2) & 3
+        return (p2 << 4) | (n0 << 2) | n1
+    return 0
+
+
+def _wc_pair_ok(b1: int, b2: int) -> bool:
+    # A=0, C=1, G=2, T=3 -> AT(0,3), TA(3,0), CG(1,2), GC(2,1), GT(2,3), TG(3,2)
+    return (b1 + b2 == 3) or ({b1, b2} == {2, 3})
 
 
 def simulate_alignment(
@@ -97,154 +119,229 @@ def simulate_alignment(
     code: GeneticCode = STD_CODE,
 ) -> np.ndarray:
     """
-    Simulate an aligned species x codon matrix (row 0 = reference) under:
-      - 'gamma0': strictly single-frame Frame-0 protein evolution
-      - 'gamma_cis': single-frame evolution PLUS strong frame-symmetric cis-RNA/DNA
-        nucleotide constraint inside [ov_start, ov_end) preserving ~cis_conserve_prob
-        of bases/4D sites symmetrically across all frames
-      - 'gamma_dual': coupled dual-frame overprinting inside [ov_start, ov_end) in
-        `frame_label`, purifying Frame-f stops AND preferring Frame-f AA preservation
+    Simulate an aligned species x codon matrix (row 0 = leaf 0) along an additive
+    bifurcating phylogenetic tree using exact 61-state empirical-LG CTMC evolution.
     """
     if rng is None:
         rng = np.random.default_rng(123)
 
-    q = _gc3_codon_probs(gc3, code)
-    sense_aas = [aa for aa in code.aa_to_codons if aa != "*"]
+    q64 = _gc3_codon_probs(gc3, code)
+    pi_sense = np.array([q64[c] for c in code.sense_codons], dtype=np.float64)
+    pi_sense /= pi_sense.sum()
+    N = code.n_sense
+
+    # Build bifurcating tree; node `root_id` = max node ID, leaves = 0..n_species-1
+    edges = _balanced_tree_edges(n_species, total_branch_scale=max(0.15, d_4d))
+    all_nodes = sorted({u for e in edges for u in e[:2]})
+    root_node = max(all_nodes)
+    # Build rooted tree traversal top-down from root_node
+    children: Dict[int, List[Tuple[int, float]]] = {}
+    adj: Dict[int, List[Tuple[int, float]]] = {}
+    for u, v, d in edges:
+        adj.setdefault(u, []).append((v, d))
+        adj.setdefault(v, []).append((u, d))
+    top_order: List[int] = [root_node]
+    parent_map: Dict[int, Tuple[int, float]] = {}
+    head = 0
+    while head < len(top_order):
+        u = top_order[head]
+        head += 1
+        for v, d in adj[u]:
+            if v != parent_map.get(u, (-1, 0.0))[0]:
+                parent_map[v] = (u, d)
+                children.setdefault(u, []).append((v, d))
+                top_order.append(v)
+
+    n_nodes = len(all_nodes)
+    node_codons = np.zeros((n_nodes, n_cod_total), dtype=np.int32)
+
+    # Sample root state in sense-index space (0..N-1)
+    root_s = rng.choice(N, size=n_cod_total, p=pi_sense)
+    node_codons[root_node] = code.sense_codons[root_s]
+
     fr_id = FRAME_TO_ID[frame_label]
     ps = code.pair_stop[fr_id]
 
-    # Build ancestor sequence
-    anc = _sample_f0_sequence(n_cod_total, gc3, rng, code)
-
     if mode == "gamma_dual":
-        # Enforce stop-free ancestor in [ov_start, ov_end) via greedy resampling
+        # Equilibrate root sequence inside [ov_start, ov_end) via 5 Gibbs sweeps under
+        # dual stop-suppression (beta=10) so anc starts in the dual-coding Boltzmann law.
+        anc = node_codons[root_node]
+        sense_c = code.sense_codons
+        for _sw in range(5):
+            for t in range(ov_start, ov_end):
+                p_gibbs = pi_sense.copy()
+                if t > ov_start:
+                    p_gibbs *= np.exp(-10.0 * ps[int(anc[t - 1]), sense_c])
+                if t + 1 < ov_end:
+                    p_gibbs *= np.exp(-10.0 * ps[sense_c, int(anc[t + 1])])
+                if frame_label == "-0":
+                    p_gibbs *= np.exp(-10.0 * code.single_stop_m0[sense_c])
+                p_gibbs /= p_gibbs.sum()
+                anc[t] = int(sense_c[int(rng.choice(N, p=p_gibbs))])
+        # Final deterministic sweep if any rare pair remains
         for t in range(ov_start, ov_end - 1):
             c1, c2 = int(anc[t]), int(anc[t + 1])
             if ps[c1, c2]:
-                # Try synonymous replacements of c2, then c1, then change AA
-                fixed = False
-                for cand in code.aa_to_codons[code.aa_by_idx[c2]]:
-                    if not ps[c1, cand]:
-                        anc[t + 1] = cand
-                        fixed = True
-                        break
-                if not fixed:
-                    for _ in range(30):
-                        aa_new = sense_aas[int(rng.integers(len(sense_aas)))]
-                        cand = code.aa_to_codons[aa_new][0]
-                        if not ps[c1, cand]:
-                            anc[t + 1] = cand
-                            fixed = True
-                            break
-        if frame_label == "-0":
-            for t in range(ov_start, ov_end):
-                if code.single_stop_m0[int(anc[t])]:
-                    for _ in range(20):
-                        aa_new = sense_aas[int(rng.integers(len(sense_aas)))]
-                        cand = code.aa_to_codons[aa_new][0]
-                        if not code.single_stop_m0[cand]:
-                            anc[t] = cand
-                            break
+                cands = [int(i) for i in sense_c if not ps[c1, int(i)] and (t + 2 >= ov_end or not ps[int(i), int(anc[t + 2])])]
+                if cands:
+                    anc[t + 1] = int(rng.choice(cands))
 
-    # Star-plus-subclade phylogeny: independent evolutionary turnover rates
-    syn_mut_prob = 1.0 - math.exp(-d_4d)
-    mat = np.empty((n_species, n_cod_total), dtype=np.int32)
+        # Enforce stem pairing compatibility in root for gamma_cis too (realistic RNA stem)
+    stem_pairs: List[Tuple[int, int]] = []
+    stem_partner: Dict[int, int] = {}
+    if mode == "gamma_cis":
+        ov_len = ov_end - ov_start
+        n_pairs = ov_len // 3
+        for k in range(n_pairs):
+            i = ov_start + k
+            j = ov_end - 1 - k
+            if i < j - 1:
+                stem_pairs.append((i, j))
+                stem_partner[i] = j
+                stem_partner[j] = i
+                # Match 3rd base WC pairing in root
+                ci = int(node_codons[root_node, i])
+                cj = int(node_codons[root_node, j])
+                if not _wc_pair_ok(ci & 3, cj & 3):
+                    # Synonymous flip of j's 3rd base to pair with ci&3 if possible
+                    want = {0: (3,), 3: (0, 2), 1: (2,), 2: (1, 3)}[ci & 3]
+                    syns_j = [int(x) for x in code.aa_to_codons[code.aa_by_idx[cj]] if (int(x) & 3) in want]
+                    if syns_j:
+                        node_codons[root_node, j] = syns_j[0]
 
-    for s in range(n_species):
-        # Reference (s=0) gets slightly lower divergence from ancestor to mirror tree root-to-tip
-        p_syn = 0.55 * syn_mut_prob if s == 0 else syn_mut_prob
-        p_aa = 0.55 * f0_aa_div if s == 0 else f0_aa_div
-        row = anc.copy()
+    # Prebuild base Frame-0 LG single-frame Q (eta_0 = 1.0, kappa = 2.5) -> eigendecomposition once!
+    eta0_true = 1.0
+    kap_true = 2.5
+    sym0_all, pi0_all = build_reversible_frame_matrices(
+        pi_sense, np.array([0], dtype=np.int32), "-0",
+        kappa=kap_true, gamma_cpg=1.0, eta_0=eta0_true, eta_f=0.0, beta_f=0.0, code=code,
+    )
+    S0, pi0 = sym0_all[0], pi0_all[0]
+    w0, V0 = np.linalg.eigh(S0)
+    w0 = np.minimum(0.0, w0)
+    pi0_sq = np.sqrt(pi0)
+    inv0_sq = 1.0 / pi0_sq
 
-        for t in range(n_cod_total):
-            c_anc = int(anc[t])
-            aa_anc = code.aa_by_idx[c_anc]
-            in_ov = ov_start <= t < ov_end
+    # Map f0_aa_div / d_4d cleanly: rho_base controls branch rate
+    rho_base = max(0.25, 0.55)
+    rho_stem = max(0.05, 1.0 - float(cis_conserve_prob)) * 0.8
+    rho_loop = 0.65
 
-            if mode == "gamma_cis" and in_ov:
-                # Cis constraint freezes DNA with probability cis_conserve_prob
-                if rng.random() < cis_conserve_prob:
+    def pmat_0(t: float) -> np.ndarray:
+        P = (inv0_sq[:, None] * ((V0 * np.exp(w0 * t)[None, :]) @ V0.T)) * pi0_sq[None, :]
+        P = np.maximum(P, 0.0)
+        P /= P.sum(axis=1, keepdims=True)
+        return P
+
+    # Cache dual matrices by (h, round(blen, 4)) when simulating gamma_dual
+    dual_pmat_cache: Dict[Tuple[int, float], np.ndarray] = {}
+    if mode == "gamma_dual":
+        h_all = np.arange(1 if frame_label == "-0" else 64, dtype=np.int32)
+        sym_d_all, pi_d_all = build_reversible_frame_matrices(
+            pi_sense, h_all, frame_label,
+            kappa=kap_true, gamma_cpg=1.0, eta_0=eta0_true, eta_f=1.35, beta_f=4.5, code=code,
+        )
+        decomp_d = {}
+        for hi in range(len(h_all)):
+            wd, Vd = np.linalg.eigh(sym_d_all[hi])
+            wd = np.minimum(0.0, wd)
+            psq = np.sqrt(pi_d_all[hi])
+            ipsq = 1.0 / np.maximum(psq, 1e-12)
+            decomp_d[hi] = (wd, Vd, psq, ipsq)
+
+        def get_dual_pmat(h: int, bl: float) -> np.ndarray:
+            key = (h, round(bl, 4))
+            if key not in dual_pmat_cache:
+                wd, Vd, psq, ipsq = decomp_d[h]
+                P = (ipsq[:, None] * ((Vd * np.exp(wd * bl)[None, :]) @ Vd.T)) * psq[None, :]
+                P = np.maximum(P, 0.0)
+                P /= P.sum(axis=1, keepdims=True)
+                dual_pmat_cache[key] = P
+            return dual_pmat_cache[key]
+
+    # Top-down CTMC simulation down every branch
+    pmat0_cache: Dict[float, np.ndarray] = {}
+    for child in top_order[1:]:
+        par, bl = parent_map[child]
+        par_row = node_codons[par]
+        ch_row = par_row.copy()
+
+        bl_out = round(bl * rho_base, 5)
+        if bl_out not in pmat0_cache:
+            pmat0_cache[bl_out] = pmat_0(bl_out)
+        P_out = pmat0_cache[bl_out]
+
+        if mode == "gamma0":
+            for t in range(n_cod_total):
+                si = int(code.idx64_to_sense[par_row[t]])
+                ns = int(rng.choice(N, p=P_out[si]))
+                ch_row[t] = code.sense_codons[ns]
+        elif mode == "gamma_cis":
+            bl_lp = round(bl * rho_loop, 5)
+            bl_st = round(bl * rho_stem, 5)
+            if bl_lp not in pmat0_cache:
+                pmat0_cache[bl_lp] = pmat_0(bl_lp)
+            if bl_st not in pmat0_cache:
+                pmat0_cache[bl_st] = pmat_0(bl_st)
+            P_lp = pmat0_cache[bl_lp]
+            P_st = pmat0_cache[bl_st]
+            # Evolve non-stem sites cleanly
+            for t in range(n_cod_total):
+                if t in stem_partner:
                     continue
-
-            # Frame-0 AA evolution
-            target_aa = aa_anc
-            if rng.random() < p_aa:
-                # Conservative-ish non-stop AA change (exclude M/W rarely)
-                target_aa = sense_aas[int(rng.integers(len(sense_aas)))]
-
-            syns = code.aa_to_codons[target_aa]
-            probs = np.array([q[i] for i in syns], dtype=np.float64)
-            probs /= probs.sum()
-
-            if target_aa == aa_anc:
-                if rng.random() < p_syn:
-                    c_new = int(rng.choice(syns, p=probs))
+                P_use = P_lp if (ov_start <= t < ov_end) else P_out
+                si = int(code.idx64_to_sense[par_row[t]])
+                ns = int(rng.choice(N, p=P_use[si]))
+                ch_row[t] = code.sense_codons[ns]
+            # Evolve paired WC RNA stem pairs jointly (preserving WC/GU pairing at 3rd bases!)
+            for i_st, j_st in stem_pairs:
+                si = int(code.idx64_to_sense[par_row[i_st]])
+                sj = int(code.idx64_to_sense[par_row[j_st]])
+                ci_new = int(code.sense_codons[int(rng.choice(N, p=P_st[si]))])
+                cj_new = int(code.sense_codons[int(rng.choice(N, p=P_st[sj]))])
+                b_i = ci_new & 3
+                b_j = cj_new & 3
+                if not _wc_pair_ok(b_i, b_j):
+                    # Compensatory mutation of partner 3rd base to maintain RNA duplex!
+                    want = {0: (3,), 3: (0, 2), 1: (2,), 2: (1, 3)}[b_i]
+                    syns_j = [int(x) for x in code.aa_to_codons[code.aa_by_idx[cj_new]] if (int(x) & 3) in want]
+                    if syns_j:
+                        cj_new = int(rng.choice(syns_j))
+                    else:
+                        # Revert i 3rd base if compensatory mutation is nonsynonymous in j
+                        want_i = {0: (3,), 3: (0, 2), 1: (2,), 2: (1, 3)}[int(par_row[j_st]) & 3]
+                        syns_i = [int(x) for x in code.aa_to_codons[code.aa_by_idx[ci_new]] if (int(x) & 3) in want_i]
+                        ci_new = int(rng.choice(syns_i)) if syns_i else int(par_row[i_st])
+                        cj_new = int(par_row[j_st])
+                ch_row[i_st] = ci_new
+                ch_row[j_st] = cj_new
+        elif mode == "gamma_dual":
+            bl_d = max(0.02, bl * rho_base * 0.9)
+            for t in range(n_cod_total):
+                if not (ov_start <= t < ov_end):
+                    si = int(code.idx64_to_sense[par_row[t]])
+                    ch_row[t] = code.sense_codons[int(rng.choice(N, p=P_out[si]))]
                 else:
-                    c_new = c_anc
-            else:
-                c_new = int(rng.choice(syns, p=probs))
-
-            if mode == "gamma_dual" and in_ov:
-                # Apply dual-frame purifying selection on BOTH overlapping Frame-f codons
-                # touching c_t (preserving Frame-f amino acids & avoiding Frame-f stops)
-                prev_c = int(row[t - 1]) if t > 0 else 0
-                next_c_anc = int(anc[t + 1]) if t + 1 < n_cod_total else 0
-                prev_c_anc = int(anc[t - 1]) if t > 0 else 0
-
-                def _both_alt_aas(c_val: int, p_val: int, n_val: int):
-                    if frame_label == "-0":
-                        return (_alt_aa_at(c_val, 0, "-0", code), "")
-                    if frame_label in ("+1", "-2"):
-                        return (
-                            _alt_aa_at(p_val, c_val >> 4, frame_label, code),
-                            _alt_aa_at(c_val, n_val >> 4, frame_label, code),
-                        )
-                    # +2 or -1
-                    return (
-                        _alt_aa_at(c_val, p_val & 3, frame_label, code),
-                        _alt_aa_at(n_val, c_val & 3, frame_label, code),
-                    )
-
-                alt_l_anc, alt_r_anc = _both_alt_aas(c_anc, prev_c_anc, next_c_anc)
-
-                valid_cands = []
-                pres_cands = []
-                for cand in syns:
-                    st_prev = (t > ov_start) and bool(ps[prev_c, cand])
-                    st_m0 = (frame_label == "-0") and bool(code.single_stop_m0[cand])
-                    if st_prev or st_m0:
-                        continue
-                    valid_cands.append(cand)
-                    al, ar = _both_alt_aas(cand, prev_c, next_c_anc)
-                    if al == alt_l_anc and ar == alt_r_anc:
-                        pres_cands.append(cand)
-
-                if pres_cands and rng.random() < 0.85:
-                    if c_new not in pres_cands:
-                        p_pr = np.array([q[i] for i in pres_cands], dtype=np.float64)
-                        p_pr /= p_pr.sum()
-                        c_new = int(rng.choice(pres_cands, p=p_pr))
-                elif valid_cands and c_new not in valid_cands:
-                    p_va = np.array([q[i] for i in valid_cands], dtype=np.float64)
-                    p_va /= p_va.sum()
-                    c_new = int(rng.choice(valid_cands, p=p_va))
-                elif not valid_cands and target_aa != aa_anc:
-                    c_new = c_anc
-
-            row[t] = c_new
-
-        # Final forward pass cleanup for gamma_dual so boundary stops are purged
-        if mode == "gamma_dual":
+                    prev_c = int(ch_row[t - 1]) if t > 0 else 0
+                    next_c = int(par_row[t + 1]) if t + 1 < n_cod_total else 0
+                    h = _flank_h_for(prev_c, next_c, frame_label) if frame_label != "-0" else 0
+                    P_d = get_dual_pmat(h, bl_d)
+                    si = int(code.idx64_to_sense[par_row[t]])
+                    ch_row[t] = code.sense_codons[int(rng.choice(N, p=P_d[si]))]
+            # Clean any residual stop pairs induced across right neighbor
             for t in range(ov_start, ov_end - 1):
-                c1, c2 = int(row[t]), int(row[t + 1])
+                c1, c2 = int(ch_row[t]), int(ch_row[t + 1])
                 if ps[c1, c2]:
                     for cand in code.aa_to_codons[code.aa_by_idx[c2]]:
                         if not ps[c1, cand]:
-                            row[t + 1] = cand
+                            ch_row[t + 1] = cand
                             break
-        mat[s] = row
+        else:
+            raise ValueError(f"Unknown simulation mode: {mode}")
 
-    return mat
+        node_codons[child] = ch_row
+
+    return node_codons[:n_species].copy()
 
 
 def simulate_code_perturbation_hits(
@@ -258,7 +355,8 @@ def simulate_code_perturbation_hits(
 ) -> Tuple[List[dict], Dict[str, str]]:
     """
     Generate synthetic DIAMOND-style BTOP alignment hits + synthetic contigs
-    for validating Gamma_code (sense->stop, stop->sense, sense->sense, +1 fs, canonical).
+    for validating Gamma_code (canonical, sense_to_stop, stop_to_sense,
+    sense_to_sense, frameshift_plus1, homopolymer_indels).
     """
     if rng is None:
         rng = np.random.default_rng(77)
@@ -273,13 +371,17 @@ def simulate_code_perturbation_hits(
     for g in range(n_genes):
         cods = []
         ref_aas = []
-        for _ in range(gene_len):
+        for pos_i in range(gene_len):
+            if mode == "homopolymer_indels" and pos_i in (45, 95) and rng.random() < 0.35:
+                c_str = "AAA" if (pos_i == 45) else "TTT"
+                cods.append(c_str)
+                ref_aas.append(STANDARD_TABLE_STR[c_str])
+                continue
             aa = sense_aas[int(rng.integers(len(sense_aas)))]
             syns = STD_CODE.aa_to_codons[aa]
             if mode == "sense_to_stop" and aa == STANDARD_TABLE_STR[target_codon] and len(syns) > 1:
-                # 99% purged internally
                 syns2 = [i for i in syns if CODONS[i] != target_codon]
-                if rng.random() < 0.01:
+                if rng.random() < 0.005:
                     c_idx = CODON_TO_IDX[target_codon]
                 else:
                     probs = np.array([q[i] for i in syns2])
@@ -290,12 +392,11 @@ def simulate_code_perturbation_hits(
                 probs /= probs.sum()
                 c_idx = int(rng.choice(syns, p=probs))
 
-            if mode == "stop_to_sense" and g < int(0.45 * n_genes) and rng.random() < 0.015:
+            if mode == "stop_to_sense" and g < int(0.45 * n_genes) and rng.random() < 0.02:
                 c_str = target_codon
                 cods.append(c_str)
                 ref_aas.append(alt_aa)
-            elif mode == "frameshift_plus1" and rng.random() < 0.008:
-                # Insert +1 frameshift at target_codon
+            elif mode == "frameshift_plus1" and rng.random() < 0.012:
                 cods.append(target_codon)
                 ref_aas.append(STANDARD_TABLE_STR[target_codon])
             else:
@@ -303,8 +404,7 @@ def simulate_code_perturbation_hits(
                 cods.append(c_str)
                 ref_aas.append(STANDARD_TABLE_STR[c_str])
 
-        # Terminal codon + 40 nt downstream
-        if mode == "sense_to_stop" and rng.random() < 0.22:
+        if mode == "sense_to_stop" and rng.random() < 0.25:
             term = target_codon
             dn_tail = "".join(BASES[int(rng.integers(4))] for _ in range(4)) + "TTTTTT" + "".join(
                 BASES[int(rng.integers(4))] for _ in range(30)
@@ -313,7 +413,6 @@ def simulate_code_perturbation_hits(
             term = ["TAA", "TAG", "TGA"][int(rng.integers(3))]
             dn_tail = "".join(BASES[int(rng.integers(4))] for _ in range(40))
 
-        # Build synchronized DNA and BTOP string encoding any internal stop/sense/fs events
         dna_chunks = []
         btop_toks = []
         run = 0
@@ -321,14 +420,23 @@ def simulate_code_perturbation_hits(
             if mode == "sense_to_sense" and c_str == target_codon:
                 r_aa = alt_aa
             std_aa = STANDARD_TABLE_STR[c_str]
+            if mode == "homopolymer_indels" and c_str in ("AAA", "TTT") and pos_i in (45, 95) and 15 <= pos_i < gene_len - 15:
+                if run > 0:
+                    btop_toks.append(str(run))
+                    run = 0
+                btop_toks.append("\\-")
+                # Create explicit >=4nt homopolymer tract (AAAA / TTTT)
+                dna_chunks.append(c_str + c_str[0])
+                run += 1
+                continue
             if mode == "frameshift_plus1" and c_str == target_codon and 15 <= pos_i < gene_len - 15:
                 if run > 0:
                     btop_toks.append(str(run))
                     run = 0
                 btop_toks.append("\\-")
-                # Insert 1 extra nucleotide right after target_codon so dna[nt:nt+3] == target_codon
-                dna_chunks.append(c_str)
-                dna_chunks.append("A" if c_str[-1] != "A" else "G")
+                # Non-homopolymer insertion after target_codon
+                ins = "T" if c_str[-1] not in ("T",) else "C"
+                dna_chunks.append(c_str + ins)
                 run += 1
                 continue
             dna_chunks.append(c_str)

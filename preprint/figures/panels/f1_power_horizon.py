@@ -1,4 +1,4 @@
-"""Figure 1, Panel D: Empirical detection power horizon across length x divergence."""
+"""Figure 1, Panel D: v2 Empirical detection power horizon across length x divergence."""
 import json
 import numpy as np
 from style import PAL, RES_DIR
@@ -6,13 +6,11 @@ from style import PAL, RES_DIR
 
 def draw(fig):
     ax = fig.add_subplot(111)
-    d = json.loads((RES_DIR / "master_rescode_results.json").read_text())["synthetic_calibration"]
-    grid = d["power_horizon"]
-
-    lengths = sorted({r["len_aa"] for r in grid})
-    divs = sorted({r["d_4d"] for r in grid})
+    d = json.loads((RES_DIR / "v2_synthetic_calibration.json").read_text())["power_horizon"]
+    lengths = d["lengths"]
+    divs = d["d4d_grid"]
     mat = np.zeros((len(lengths), len(divs)), dtype=float)
-    lookup = {(r["len_aa"], r["d_4d"]): r["power_15bits"] for r in grid}
+    lookup = {(r["len_aa"], r["d_4d"]): r["power_15b"] for r in d["cells"]}
     for i, L in enumerate(lengths):
         for j, dv in enumerate(divs):
             mat[i, j] = lookup[(L, dv)]
@@ -29,6 +27,6 @@ def draw(fig):
         for j in range(len(divs)):
             val = mat[i, j]
             col = "white" if val >= 0.58 else PAL["ink"]
-            ax.text(j, i, f"{int(round(100*val))}", ha="center", va="center",
-                    fontsize=5.6, color=col, fontweight="bold" if val >= 0.7 else "normal")
+            ax.text(j, i, f"{int(round(100 * val))}", ha="center", va="center",
+                    fontsize=5.8, color=col, fontweight="bold" if val >= 0.7 else "normal")
     ax.set_title(r"Power (%) at $\Lambda^* \geq 15$ bits", fontsize=6.8, color=PAL["ink"], pad=3)

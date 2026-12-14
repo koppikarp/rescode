@@ -1,4 +1,4 @@
-"""Figure 4, Panel B: Exact 3-stratum gnomAD v4.1 CMH purifying selection on PRRC2A/B vs PRRC2C."""
+"""Figure 4, Panel B: Theorem 4 Exact 3-stratum gnomAD v4.1 CMH forest plot across controls and leads."""
 import json
 import numpy as np
 from style import PAL, RES_DIR
@@ -6,37 +6,51 @@ from style import PAL, RES_DIR
 
 def draw(fig):
     ax = fig.add_subplot(111)
-    d = json.loads((RES_DIR / "master_rescode_results.json").read_text())["human_100way_audit"]
-    pg = d["prrc2_popgen_and_pass2"]
-    by_g = pg["gnomad_by_gene"]
-    pooled = pg["gnomad_pooled_prrc2a_b_f0_syn"]
+    gn = json.loads((RES_DIR / "gate3c_gnomad_cohort.json").read_text())
+    by_g = {r["gene"]: r for r in gn["per_locus"]}
+    pooled = gn["pooled"]
 
     rows = [
-        ("PRRC2A+B\npooled", pooled, PAL["rescode"]),
-        ("PRRC2A\nF0=syn", by_g["PRRC2A"]["f0_syn_stop_vs_nonstop"], PAL["tard"]),
-        ("PRRC2B\nF0=syn", by_g["PRRC2B"]["f0_syn_stop_vs_nonstop"], PAL["ochre"]),
-        ("PRRC2C\nneg. ctrl", by_g["PRRC2C"]["f0_syn_stop_vs_nonstop"], PAL["gamma0"]),
+        ("Controls pooled (n=4)", pooled["controls_ac1"], PAL["rescode"],
+         f"{pooled['controls_ac1']['obs_stop']}/{pooled['controls_ac1']['poss_stop']}"),
+        ("POLG (+2, Khan 2020)", by_g["POLG"]["ac1"], PAL["rescode"],
+         f"{by_g['POLG']['ac1']['obs_test']}/{by_g['POLG']['ac1']['poss_test']}"),
+        ("PRRC2A (+2)", by_g["PRRC2A"]["ac1"], PAL["tard"],
+         f"{by_g['PRRC2A']['ac1']['obs_test']}/{by_g['PRRC2A']['ac1']['poss_test']}"),
+        ("PRRC2B (+2)", by_g["PRRC2B"]["ac1"], PAL["tard"],
+         f"{by_g['PRRC2B']['ac1']['obs_test']}/{by_g['PRRC2B']['ac1']['poss_test']}"),
+        ("HEXD (+2, small n)", by_g["HEXD"]["ac1"], PAL["rescode"],
+         f"{by_g['HEXD']['ac1']['obs_test']}/{by_g['HEXD']['ac1']['poss_test']}"),
+        ("PDGFD (+2, novel)", by_g["PDGFD"]["ac1"], PAL["ochre"],
+         f"{by_g['PDGFD']['ac1']['obs_test']}/{by_g['PDGFD']['ac1']['poss_test']}"),
+        ("C1orf167 (+1, novel)", by_g["C1orf167"]["ac1"], PAL["ochre"],
+         f"{by_g['C1orf167']['ac1']['obs_test']}/{by_g['C1orf167']['ac1']['poss_test']}"),
+        ("TMEM131 (+2, novel)", by_g["TMEM131"]["ac1"], PAL["ochre"],
+         f"{by_g['TMEM131']['ac1']['obs_test']}/{by_g['TMEM131']['ac1']['poss_test']}"),
+        ("Novel pooled (n=16)", pooled["novel_cohort_excl_camkk2_ac1"], PAL["gamma0"],
+         f"{pooled['novel_cohort_excl_camkk2_ac1']['obs_stop']}/{pooled['novel_cohort_excl_camkk2_ac1']['poss_stop']}"),
     ]
 
     y = np.arange(len(rows))
-    for yi, (lbl, rec, col) in enumerate(rows):
-        or_val = max(rec["exact_mle_or"], 0.002)
-        lo = max(rec["exact_ci_lo"], 0.001)
-        hi = min(rec["exact_ci_hi"], 4.0)
+    for yi, (lbl, rec, col, frac) in enumerate(rows):
+        raw_or = rec["exact_mle_or"] if rec["exact_mle_or"] is not None else 1.0
+        or_val = max(raw_or, 0.008)
+        lo = max(rec["exact_ci_lo"], 0.004)
+        hi = min(rec["exact_ci_hi"], 5.0)
         ax.errorbar(
             or_val, yi,
             xerr=[[max(0.0, or_val - lo)], [max(0.0, hi - or_val)]],
-            fmt="o", color=col, ecolor=col, elinewidth=1.2, capsize=3.0, ms=4.8, zorder=4
+            fmt="o", color=col, ecolor=col, elinewidth=1.1, capsize=2.6, ms=4.2, zorder=4
         )
-        txt = f"OR={rec['exact_mle_or']:.3f}, P={rec['p_exact_one_sided_less']:.1e} ({rec['mdl_pop_bits']:.1f}b)"
-        ax.text(min(hi * 1.15, 1.8), yi + 0.20, txt, va="center", fontsize=5.5, color=PAL["ink"])
+        txt = f"{frac}  OR={raw_or:.2f}, P={rec['p_exact_one_sided_less']:.2g}"
+        ax.text(6.0, yi, txt, va="center", fontsize=5.0, color=PAL["ink"])
 
     ax.axvline(1.0, ls="--", color=PAL["rule"], lw=0.8)
     ax.set_xscale("log")
-    ax.set_xlim(0.0008, 12.0)
-    ax.set_ylim(-0.6, 3.8)
+    ax.set_xlim(0.003, 220.0)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.set_yticks(y)
-    ax.set_yticklabels([r[0] for r in rows], fontsize=6.0, color=PAL["ink"])
+    ax.set_yticklabels([r[0] for r in rows], fontsize=5.2, color=PAL["ink"])
     ax.invert_yaxis()
-    ax.set_xlabel("Exact conditional MLE odds ratio (95% CI)", fontsize=6.8, color=PAL["ink"])
-    ax.tick_params(axis="x", labelsize=6.0, colors=PAL["ink"])
+    ax.set_xlabel("Exact CMH odds ratio (95% CI, AC>=1)", fontsize=6.6, color=PAL["ink"])
+    ax.tick_params(axis="x", labelsize=5.8, colors=PAL["ink"])

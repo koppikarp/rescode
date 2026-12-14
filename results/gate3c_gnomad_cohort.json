@@ -1,0 +1,1360 @@
+{
+  "per_locus": [
+    {
+      "gene": "HEXD",
+      "tx_id": "ENST00000337014.10",
+      "class": "peer_reviewed_control",
+      "frame": "+2",
+      "len_aa": 147,
+      "lambda_star": 143.043,
+      "n_snvs_mapped_ac1": 535,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 4,
+        "poss_test": 13,
+        "obs_ctrl": 68,
+        "poss_ctrl": 325,
+        "z": 0.4411182410218815,
+        "common_or": 1.3060330787883176,
+        "exact_mle_or": 1.323045131429876,
+        "exact_ci_lo": 0.27605034935016576,
+        "exact_ci_hi": 5.203089344597806,
+        "p_exact_one_sided_less": 0.7867531195553337,
+        "p_exact_two_sided": 0.7386892547127638,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 2,
+        "poss_test": 13,
+        "obs_ctrl": 42,
+        "poss_ctrl": 325,
+        "z": 0.09761149833302503,
+        "common_or": 1.0838588339418078,
+        "exact_mle_or": 1.0818151879260802,
+        "exact_ci_lo": 0.10801173129309373,
+        "exact_ci_hi": 5.576531673267868,
+        "p_exact_one_sided_less": 0.7159728764028392,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          12,
+          0
+        ],
+        [
+          3,
+          7,
+          37,
+          85
+        ],
+        [
+          1,
+          2,
+          19,
+          172
+        ]
+      ]
+    },
+    {
+      "gene": "POLG",
+      "tx_id": "ENST00000442287.6",
+      "class": "peer_reviewed_control",
+      "frame": "+2",
+      "len_aa": 241,
+      "lambda_star": 32.177,
+      "n_snvs_mapped_ac1": 708,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 8,
+        "poss_test": 30,
+        "obs_ctrl": 177,
+        "poss_ctrl": 502,
+        "z": -2.193420267922199,
+        "common_or": 0.3628621747428935,
+        "exact_mle_or": 0.3428231695616327,
+        "exact_ci_lo": 0.10667036051473296,
+        "exact_ci_hi": 0.9660146287909117,
+        "p_exact_one_sided_less": 0.020746794344031434,
+        "p_exact_two_sided": 0.03176699042298441,
+        "mdl_pop_bits": 1.2947545624842816
+      },
+      "ac2": {
+        "obs_test": 3,
+        "poss_test": 30,
+        "obs_ctrl": 102,
+        "poss_ctrl": 502,
+        "z": -2.329765036581903,
+        "common_or": 0.22166951085777284,
+        "exact_mle_or": 0.22868064689652456,
+        "exact_ci_lo": 0.039301805613252715,
+        "exact_ci_hi": 0.866642273332319,
+        "p_exact_one_sided_less": 0.012412007053575268,
+        "p_exact_two_sided": 0.019119283473388277,
+        "mdl_pop_bits": 2.238999186725166
+      },
+      "strata_ac1": [
+        [
+          4,
+          5,
+          29,
+          6
+        ],
+        [
+          3,
+          5,
+          86,
+          112
+        ],
+        [
+          1,
+          12,
+          62,
+          207
+        ]
+      ]
+    },
+    {
+      "gene": "PRRC2A",
+      "tx_id": "ENST00000376033.3",
+      "class": "prior_preprint_prrc2",
+      "frame": "+2",
+      "len_aa": 142,
+      "lambda_star": 59.953,
+      "n_snvs_mapped_ac1": 238,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 1,
+        "poss_test": 24,
+        "obs_ctrl": 55,
+        "poss_ctrl": 301,
+        "z": -2.821331700963657,
+        "common_or": 0.030193236714975844,
+        "exact_mle_or": 0.05588480298353574,
+        "exact_ci_lo": 0.001017468414653079,
+        "exact_ci_hi": 0.5278420137450845,
+        "p_exact_one_sided_less": 0.0019277438388229657,
+        "p_exact_two_sided": 0.002854168486517439,
+        "mdl_pop_bits": 5.58291810670658
+      },
+      "ac2": {
+        "obs_test": 0,
+        "poss_test": 24,
+        "obs_ctrl": 29,
+        "poss_ctrl": 301,
+        "z": -2.4267587676289293,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 0.7014126132968812,
+        "p_exact_one_sided_less": 0.008338973112308072,
+        "p_exact_two_sided": 0.012215283242197417,
+        "mdl_pop_bits": 4.613320716420461
+      },
+      "strata_ac1": [
+        [
+          1,
+          4,
+          12,
+          3
+        ],
+        [
+          0,
+          7,
+          28,
+          90
+        ],
+        [
+          0,
+          12,
+          15,
+          153
+        ]
+      ]
+    },
+    {
+      "gene": "PRRC2B",
+      "tx_id": "ENST00000357304.8",
+      "class": "prior_preprint_prrc2",
+      "frame": "+2",
+      "len_aa": 158,
+      "lambda_star": 54.05,
+      "n_snvs_mapped_ac1": 241,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 1,
+        "poss_test": 25,
+        "obs_ctrl": 67,
+        "poss_ctrl": 318,
+        "z": -2.7805059979339664,
+        "common_or": 0.02040031341263623,
+        "exact_mle_or": 0.05263612759636282,
+        "exact_ci_lo": 0.0008884093492023965,
+        "exact_ci_hi": 0.5314797554898539,
+        "p_exact_one_sided_less": 0.0020166373568388427,
+        "p_exact_two_sided": 0.003071801855759363,
+        "mdl_pop_bits": 5.537257344281162
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 25,
+        "obs_ctrl": 35,
+        "poss_ctrl": 318,
+        "z": -2.0211081096233126,
+        "common_or": 0.0542862919530934,
+        "exact_mle_or": 0.09542297951127188,
+        "exact_ci_lo": 0.0015334933571989398,
+        "exact_ci_hi": 1.1331187664100575,
+        "p_exact_one_sided_less": 0.03535410687029496,
+        "p_exact_two_sided": 0.05281939531449638,
+        "mdl_pop_bits": 1.4694075028473033
+      },
+      "strata_ac1": [
+        [
+          1,
+          2,
+          15,
+          2
+        ],
+        [
+          0,
+          9,
+          37,
+          98
+        ],
+        [
+          0,
+          13,
+          15,
+          151
+        ]
+      ]
+    },
+    {
+      "gene": "HTR3D",
+      "tx_id": "ENST00000382489.3",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 59,
+      "lambda_star": 79.841,
+      "n_snvs_mapped_ac1": 190,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 3,
+        "poss_test": 9,
+        "obs_ctrl": 31,
+        "poss_ctrl": 106,
+        "z": 0.23347762896252225,
+        "common_or": 1.2225017150697461,
+        "exact_mle_or": 1.193189585876513,
+        "exact_ci_lo": 0.17310372394721207,
+        "exact_ci_hi": 6.393624796610616,
+        "p_exact_one_sided_less": 0.7414961085375679,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 9,
+        "obs_ctrl": 16,
+        "poss_ctrl": 106,
+        "z": -0.3544998930693084,
+        "common_or": 0.6594181604466647,
+        "exact_mle_or": 0.6759641957475027,
+        "exact_ci_lo": 0.013719756412130241,
+        "exact_ci_hi": 6.118145620942122,
+        "p_exact_one_sided_less": 0.5914588268779937,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          3,
+          1,
+          18,
+          27
+        ],
+        [
+          0,
+          5,
+          13,
+          48
+        ]
+      ]
+    },
+    {
+      "gene": "REST",
+      "tx_id": "ENST00000309042.12",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 112,
+      "lambda_star": 58.706,
+      "n_snvs_mapped_ac1": 1403,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 1,
+        "poss_test": 5,
+        "obs_ctrl": 57,
+        "poss_ctrl": 223,
+        "z": -0.6961643247091223,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 13.52274871020653,
+        "p_exact_one_sided_less": 0.6359092726545745,
+        "p_exact_two_sided": 0.9999999999999999,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 5,
+        "obs_ctrl": 26,
+        "poss_ctrl": 223,
+        "z": -0.37127263923318526,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 58.02261212165278,
+        "p_exact_one_sided_less": 0.8746640186900446,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          1,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          42,
+          60
+        ],
+        [
+          0,
+          4,
+          13,
+          106
+        ]
+      ]
+    },
+    {
+      "gene": "C1orf167",
+      "tx_id": "ENST00000433342.5",
+      "class": "clean_novel_human_lead",
+      "frame": "+1",
+      "len_aa": 99,
+      "lambda_star": 46.135,
+      "n_snvs_mapped_ac1": 298,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 1,
+        "poss_test": 9,
+        "obs_ctrl": 50,
+        "poss_ctrl": 231,
+        "z": -0.9361740274048007,
+        "common_or": 0.3602937903405297,
+        "exact_mle_or": 0.3735429442225721,
+        "exact_ci_lo": 0.00792377582637123,
+        "exact_ci_hi": 3.1029795906899915,
+        "p_exact_one_sided_less": 0.31721575934962265,
+        "p_exact_two_sided": 0.6792988349606124,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 9,
+        "obs_ctrl": 30,
+        "poss_ctrl": 231,
+        "z": -0.16485849159120425,
+        "common_or": 0.8297061563214497,
+        "exact_mle_or": 0.8344771564146107,
+        "exact_ci_lo": 0.01735619891130578,
+        "exact_ci_hi": 7.172059548518017,
+        "p_exact_one_sided_less": 0.6737356230101723,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          9,
+          0
+        ],
+        [
+          1,
+          5,
+          26,
+          57
+        ],
+        [
+          0,
+          3,
+          15,
+          124
+        ]
+      ]
+    },
+    {
+      "gene": "MRPL24",
+      "tx_id": "ENST00000368211.8",
+      "class": "clean_novel_human_lead",
+      "frame": "+1",
+      "len_aa": 74,
+      "lambda_star": 38.492,
+      "n_snvs_mapped_ac1": 208,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 3,
+        "poss_test": 10,
+        "obs_ctrl": 36,
+        "poss_ctrl": 149,
+        "z": 0.8551646340788622,
+        "common_or": 1.8779646399310046,
+        "exact_mle_or": 1.8535635844138072,
+        "exact_ci_lo": 0.28418177371240505,
+        "exact_ci_hi": 9.155111151619735,
+        "p_exact_one_sided_less": 0.8942599480526052,
+        "p_exact_two_sided": 0.4109673965049533,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 10,
+        "obs_ctrl": 17,
+        "poss_ctrl": 149,
+        "z": 0.44799047591443747,
+        "common_or": 1.6313131313131315,
+        "exact_mle_or": 1.6454939217743152,
+        "exact_ci_lo": 0.0328895512292749,
+        "exact_ci_hi": 16.267292785903138,
+        "p_exact_one_sided_less": 0.867912109205321,
+        "p_exact_two_sided": 0.5101882155969968,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          4,
+          0
+        ],
+        [
+          1,
+          1,
+          19,
+          47
+        ],
+        [
+          2,
+          6,
+          13,
+          66
+        ]
+      ]
+    },
+    {
+      "gene": "CAMKK2",
+      "tx_id": "ENST00000324774.9",
+      "class": "clean_novel_human_lead",
+      "frame": "+1",
+      "len_aa": 37,
+      "lambda_star": 32.574,
+      "n_snvs_mapped_ac1": 182,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 2,
+        "poss_test": 3,
+        "obs_ctrl": 22,
+        "poss_ctrl": 84,
+        "z": 1.608459612882077,
+        "common_or": 6.363636363636364,
+        "exact_mle_or": 6.071272610819367,
+        "exact_ci_lo": 0.2905687426157754,
+        "exact_ci_hi": 385.8103654621495,
+        "p_exact_one_sided_less": 0.9844767694311769,
+        "p_exact_two_sided": 0.16793313069908816,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 0,
+        "poss_test": 3,
+        "obs_ctrl": 14,
+        "poss_ctrl": 84,
+        "z": -0.7815475308310034,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 13.204871401032161,
+        "p_exact_one_sided_less": 0.5785931393834131,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          10,
+          27
+        ],
+        [
+          2,
+          1,
+          11,
+          35
+        ]
+      ]
+    },
+    {
+      "gene": "PDGFD",
+      "tx_id": "ENST00000302251.9",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 62,
+      "lambda_star": 26.422,
+      "n_snvs_mapped_ac1": 136,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 0,
+        "poss_test": 12,
+        "obs_ctrl": 28,
+        "poss_ctrl": 111,
+        "z": -2.016865380561507,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 1.127137484284844,
+        "p_exact_one_sided_less": 0.035032112051592006,
+        "p_exact_two_sided": 0.058436479743806446,
+        "mdl_pop_bits": 3.042634934310496
+      },
+      "ac2": {
+        "obs_test": 0,
+        "poss_test": 12,
+        "obs_ctrl": 11,
+        "poss_ctrl": 111,
+        "z": -1.0312025060767949,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 5.0503649672600766,
+        "p_exact_one_sided_less": 0.38023228838987794,
+        "p_exact_two_sided": 0.5910848117122393,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          7,
+          18,
+          34
+        ],
+        [
+          0,
+          5,
+          7,
+          49
+        ]
+      ]
+    },
+    {
+      "gene": "TMEM131",
+      "tx_id": "ENST00000186436.10",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 57,
+      "lambda_star": 25.554,
+      "n_snvs_mapped_ac1": 396,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 1,
+        "poss_test": 8,
+        "obs_ctrl": 35,
+        "poss_ctrl": 111,
+        "z": -1.023872629101643,
+        "common_or": 0.3106898367561874,
+        "exact_mle_or": 0.33625727254792365,
+        "exact_ci_lo": 0.006862000014462184,
+        "exact_ci_hi": 3.0281213053857354,
+        "p_exact_one_sided_less": 0.2853026561178207,
+        "p_exact_two_sided": 0.4217884927047033,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 8,
+        "obs_ctrl": 17,
+        "poss_ctrl": 111,
+        "z": 0.09611648167239932,
+        "common_or": 1.114609571788413,
+        "exact_mle_or": 1.1117408682705832,
+        "exact_ci_lo": 0.023025582107975156,
+        "exact_ci_hi": 9.830749747122356,
+        "p_exact_one_sided_less": 0.7716651847815525,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          5,
+          0
+        ],
+        [
+          1,
+          3,
+          21,
+          30
+        ],
+        [
+          0,
+          4,
+          9,
+          46
+        ]
+      ]
+    },
+    {
+      "gene": "CAPNS2",
+      "tx_id": "ENST00000457326.3",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 48,
+      "lambda_star": 20.203,
+      "n_snvs_mapped_ac1": 435,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 0,
+        "poss_test": 7,
+        "obs_ctrl": 14,
+        "poss_ctrl": 106,
+        "z": -0.7807691639900035,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 11.435623024399101,
+        "p_exact_one_sided_less": 0.5736955318986567,
+        "p_exact_two_sided": 0.9999999999999998,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 0,
+        "poss_test": 7,
+        "obs_ctrl": 8,
+        "poss_ctrl": 106,
+        "z": -0.5911332509138224,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 21.849151502307382,
+        "p_exact_one_sided_less": 0.7197716346153846,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          11,
+          36
+        ],
+        [
+          0,
+          6,
+          3,
+          56
+        ]
+      ]
+    },
+    {
+      "gene": "CRNKL1",
+      "tx_id": "ENST00000377340.6",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 45,
+      "lambda_star": 19.414,
+      "n_snvs_mapped_ac1": 118,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 1,
+        "poss_test": 7,
+        "obs_ctrl": 19,
+        "poss_ctrl": 71,
+        "z": -0.8120854380055644,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 12.718977255390374,
+        "p_exact_one_sided_less": 0.5582887700534759,
+        "p_exact_two_sided": 0.9999999999999999,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 7,
+        "obs_ctrl": 11,
+        "poss_ctrl": 71,
+        "z": -0.454858826147342,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 188.50000000000017,
+        "p_exact_one_sided_less": 0.8285714285714285,
+        "p_exact_two_sided": 0.9999999999999999,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          1,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          14,
+          26
+        ],
+        [
+          0,
+          6,
+          3,
+          26
+        ]
+      ]
+    },
+    {
+      "gene": "MOK",
+      "tx_id": "ENST00000361847.7",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 85,
+      "lambda_star": 19.081,
+      "n_snvs_mapped_ac1": 284,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 5,
+        "poss_test": 15,
+        "obs_ctrl": 59,
+        "poss_ctrl": 170,
+        "z": -0.05905647505724993,
+        "common_or": 0.9641172662535836,
+        "exact_mle_or": 0.9654066010741958,
+        "exact_ci_lo": 0.23292495593097587,
+        "exact_ci_hi": 3.5104791291765327,
+        "p_exact_one_sided_less": 0.6023287904650471,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 3,
+        "poss_test": 15,
+        "obs_ctrl": 35,
+        "poss_ctrl": 170,
+        "z": 0.19349130494842806,
+        "common_or": 1.148081700248413,
+        "exact_mle_or": 1.140670610355028,
+        "exact_ci_lo": 0.19204473135612507,
+        "exact_ci_hi": 4.680192757671914,
+        "p_exact_one_sided_less": 0.7220662005508452,
+        "p_exact_two_sided": 0.7366900435723869,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          7,
+          1
+        ],
+        [
+          4,
+          4,
+          35,
+          40
+        ],
+        [
+          1,
+          6,
+          17,
+          70
+        ]
+      ]
+    },
+    {
+      "gene": "PBK",
+      "tx_id": "ENST00000301905.9",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 51,
+      "lambda_star": 18.459,
+      "n_snvs_mapped_ac1": 180,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 0,
+        "poss_test": 4,
+        "obs_ctrl": 23,
+        "poss_ctrl": 103,
+        "z": -0.6374841698139847,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 18.577165908435486,
+        "p_exact_one_sided_less": 0.6853623958887118,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 0,
+        "poss_test": 4,
+        "obs_ctrl": 12,
+        "poss_ctrl": 103,
+        "z": -0.5647784734753118,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 25.212680519846774,
+        "p_exact_one_sided_less": 0.7413103465735046,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          16,
+          32
+        ],
+        [
+          0,
+          4,
+          5,
+          48
+        ]
+      ]
+    },
+    {
+      "gene": "KATNAL1",
+      "tx_id": "ENST00000380615.8",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 54,
+      "lambda_star": 17.896,
+      "n_snvs_mapped_ac1": 176,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 3,
+        "poss_test": 8,
+        "obs_ctrl": 24,
+        "poss_ctrl": 87,
+        "z": 0.2577370089552418,
+        "common_or": 1.2994011976047906,
+        "exact_mle_or": 1.261436422084462,
+        "exact_ci_lo": 0.10488289370483524,
+        "exact_ci_hi": 9.464789114264686,
+        "p_exact_one_sided_less": 0.7757676602175003,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 2,
+        "poss_test": 8,
+        "obs_ctrl": 12,
+        "poss_ctrl": 87,
+        "z": 0.16493592446545333,
+        "common_or": 1.2173913043478262,
+        "exact_mle_or": 1.2056553512706027,
+        "exact_ci_lo": 0.023443548121049304,
+        "exact_ci_hi": 12.489532275442894,
+        "p_exact_one_sided_less": 0.7952488687782805,
+        "p_exact_two_sided": 0.9999999999999999,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          18,
+          31
+        ],
+        [
+          0,
+          4,
+          6,
+          32
+        ]
+      ]
+    },
+    {
+      "gene": "DNAJB7",
+      "tx_id": "ENST00000307221.5",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 35,
+      "lambda_star": 17.558,
+      "n_snvs_mapped_ac1": 627,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 2,
+        "poss_test": 9,
+        "obs_ctrl": 9,
+        "poss_ctrl": 50,
+        "z": 0.28707423124429293,
+        "common_or": 1.3157894736842104,
+        "exact_mle_or": 1.2925421648230564,
+        "exact_ci_lo": 0.1077806478135839,
+        "exact_ci_hi": 9.095497839178892,
+        "p_exact_one_sided_less": 0.786067853170189,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 9,
+        "obs_ctrl": 6,
+        "poss_ctrl": 50,
+        "z": -0.10475656017578472,
+        "common_or": 0.88,
+        "exact_mle_or": 0.8833241188526176,
+        "exact_ci_lo": 0.015537852820652065,
+        "exact_ci_hi": 11.094001839939512,
+        "p_exact_one_sided_less": 0.7045978215333053,
+        "p_exact_two_sided": 0.9999999999999998,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          2,
+          4,
+          6,
+          21
+        ],
+        [
+          0,
+          3,
+          2,
+          20
+        ]
+      ]
+    },
+    {
+      "gene": "COL24A1",
+      "tx_id": "ENST00000370571.7",
+      "class": "clean_novel_human_lead",
+      "frame": "+2",
+      "len_aa": 88,
+      "lambda_star": 17.413,
+      "n_snvs_mapped_ac1": 164,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 2,
+        "poss_test": 12,
+        "obs_ctrl": 37,
+        "poss_ctrl": 208,
+        "z": 0.5922922809275136,
+        "common_or": 1.600400433803287,
+        "exact_mle_or": 1.6250482225687168,
+        "exact_ci_lo": 0.15598932290751621,
+        "exact_ci_hi": 9.080358880095945,
+        "p_exact_one_sided_less": 0.8582905445643618,
+        "p_exact_two_sided": 0.6284359334971609,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 12,
+        "obs_ctrl": 17,
+        "poss_ctrl": 208,
+        "z": 0.4990824615002703,
+        "common_or": 1.7325800376647835,
+        "exact_mle_or": 1.7279606258334668,
+        "exact_ci_lo": 0.035411300777764214,
+        "exact_ci_hi": 15.917560227216038,
+        "p_exact_one_sided_less": 0.8779777859240614,
+        "p_exact_two_sided": 0.4885874691252757,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          1,
+          25,
+          62
+        ],
+        [
+          2,
+          9,
+          11,
+          109
+        ]
+      ]
+    },
+    {
+      "gene": "ENSG00000280148",
+      "tx_id": "ENST00000454207.2",
+      "class": "clean_novel_human_lead",
+      "frame": "+1",
+      "len_aa": 49,
+      "lambda_star": 17.325,
+      "n_snvs_mapped_ac1": 148,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 0,
+        "poss_test": 1,
+        "obs_ctrl": 11,
+        "poss_ctrl": 77,
+        "z": -0.4649905549752771,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 180.3749999999971,
+        "p_exact_one_sided_less": 0.8222222222222222,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 0,
+        "poss_test": 1,
+        "obs_ctrl": 8,
+        "poss_ctrl": 77,
+        "z": -0.3922322702763681,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 253.5000000000077,
+        "p_exact_one_sided_less": 0.8666666666666669,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          1,
+          8,
+          36
+        ],
+        [
+          0,
+          0,
+          1,
+          30
+        ]
+      ]
+    },
+    {
+      "gene": "AASDH",
+      "tx_id": "ENST00000205214.11",
+      "class": "clean_novel_human_lead",
+      "frame": "+1",
+      "len_aa": 92,
+      "lambda_star": 17.08,
+      "n_snvs_mapped_ac1": 260,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 3,
+        "poss_test": 10,
+        "obs_ctrl": 45,
+        "poss_ctrl": 170,
+        "z": 0.18474433074038818,
+        "common_or": 1.1557705924002832,
+        "exact_mle_or": 1.1435523837339217,
+        "exact_ci_lo": 0.17652173056731882,
+        "exact_ci_hi": 5.53662407652647,
+        "p_exact_one_sided_less": 0.7219080961419355,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 1,
+        "poss_test": 10,
+        "obs_ctrl": 27,
+        "poss_ctrl": 170,
+        "z": -0.5150268181677141,
+        "common_or": 0.5668753557199773,
+        "exact_mle_or": 0.5773955316029911,
+        "exact_ci_lo": 0.01250951604937013,
+        "exact_ci_hi": 4.576284227025772,
+        "p_exact_one_sided_less": 0.5121806691556419,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          3,
+          3,
+          31,
+          59
+        ],
+        [
+          0,
+          4,
+          13,
+          66
+        ]
+      ]
+    },
+    {
+      "gene": "PRIM2",
+      "tx_id": "ENST00000615550.5",
+      "class": "clean_novel_human_lead",
+      "frame": "+1",
+      "len_aa": 39,
+      "lambda_star": 17.058,
+      "n_snvs_mapped_ac1": 89,
+      "n_ref_mismatch": 0,
+      "ac1": {
+        "obs_test": 1,
+        "poss_test": 5,
+        "obs_ctrl": 24,
+        "poss_ctrl": 77,
+        "z": 0.029012942659283,
+        "common_or": 1.0357142857142856,
+        "exact_mle_or": 1.0348208604412883,
+        "exact_ci_lo": 0.01843065572701079,
+        "exact_ci_hi": 12.932108711051415,
+        "p_exact_one_sided_less": 0.7535328356894467,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "ac2": {
+        "obs_test": 0,
+        "poss_test": 5,
+        "obs_ctrl": 12,
+        "poss_ctrl": 77,
+        "z": -0.5337605126836238,
+        "common_or": 0.0,
+        "exact_mle_or": 0.0,
+        "exact_ci_lo": 0.0,
+        "exact_ci_hi": 41.37856687124002,
+        "p_exact_one_sided_less": 0.7682926829268294,
+        "p_exact_two_sided": 1.0,
+        "mdl_pop_bits": 0.0
+      },
+      "strata_ac1": [
+        [
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          17,
+          24
+        ],
+        [
+          1,
+          4,
+          7,
+          29
+        ]
+      ]
+    }
+  ],
+  "pooled": {
+    "controls_ac1": {
+      "obs_stop": 14,
+      "poss_stop": 92,
+      "obs_sense": 367,
+      "poss_sense": 1446,
+      "strata": [
+        [
+          6,
+          11,
+          68,
+          11
+        ],
+        [
+          6,
+          28,
+          188,
+          385
+        ],
+        [
+          2,
+          39,
+          111,
+          683
+        ]
+      ],
+      "z": -4.139457693027556,
+      "common_or": 0.2831188560042204,
+      "exact_mle_or": 0.23761920141075735,
+      "exact_ci_lo": 0.1058813453166555,
+      "exact_ci_hi": 0.49209065113753364,
+      "p_exact_one_sided_less": 7.977331646934379e-06,
+      "p_exact_two_sided": 1.504312744801516e-05,
+      "mdl_pop_bits": 11.23011316339203
+    },
+    "novel_cohort_all17_ac1": {
+      "obs_stop": 28,
+      "poss_stop": 134,
+      "obs_sense": 524,
+      "poss_sense": 2134,
+      "strata": [
+        [
+          3,
+          0,
+          40,
+          1
+        ],
+        [
+          17,
+          32,
+          335,
+          649
+        ],
+        [
+          8,
+          74,
+          149,
+          960
+        ]
+      ],
+      "z": -0.5549345256696993,
+      "common_or": 0.8758246567758532,
+      "exact_mle_or": 0.8780278974605894,
+      "exact_ci_lo": 0.5308626770596282,
+      "exact_ci_hi": 1.4076767258996106,
+      "p_exact_one_sided_less": 0.33453146543803247,
+      "p_exact_two_sided": 0.6493150097882234,
+      "mdl_pop_bits": 0.0
+    },
+    "novel_cohort_all17_ac2": {
+      "obs_stop": 14,
+      "poss_stop": 134,
+      "obs_sense": 279,
+      "poss_sense": 2134,
+      "strata": [
+        [
+          3,
+          0,
+          40,
+          1
+        ],
+        [
+          9,
+          40,
+          167,
+          817
+        ],
+        [
+          2,
+          80,
+          72,
+          1037
+        ]
+      ],
+      "z": -0.7122558587510728,
+      "common_or": 0.7898591176340609,
+      "exact_mle_or": 0.7941422902346709,
+      "exact_ci_lo": 0.38017379674410146,
+      "exact_ci_hi": 1.5110798541072843,
+      "p_exact_one_sided_less": 0.29480346398629814,
+      "p_exact_two_sided": 0.5504672574902015,
+      "mdl_pop_bits": 0.0
+    },
+    "novel_cohort_excl_camkk2_ac1": {
+      "obs_stop": 26,
+      "poss_stop": 131,
+      "obs_sense": 502,
+      "poss_sense": 2050,
+      "strata": [
+        [
+          3,
+          0,
+          39,
+          1
+        ],
+        [
+          17,
+          32,
+          325,
+          622
+        ],
+        [
+          6,
+          73,
+          138,
+          925
+        ]
+      ],
+      "z": -0.8597788770459117,
+      "common_or": 0.8070404825434518,
+      "exact_mle_or": 0.811811581128405,
+      "exact_ci_lo": 0.48105217919416143,
+      "exact_ci_hi": 1.3232025494865318,
+      "p_exact_one_sided_less": 0.23063640864504736,
+      "p_exact_two_sided": 0.4201894284292746,
+      "mdl_pop_bits": 0.0
+    }
+  }
+}

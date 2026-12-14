@@ -68,7 +68,7 @@
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
-\fancyhead[L]{\footnotesize\color{black}Koppikar (2026) \textbar\ Auditing Genome Annotations for Hidden Decoding Rules (RESCODE)}
+\fancyhead[L]{\footnotesize\color{black}Koppikar (2026) \textbar\ Auditing Genome Annotations for Hidden Decoding Rules (RESCODE v2)}
 \fancyhead[R]{\footnotesize\color{black}Preprint}
 \fancyfoot[C]{\footnotesize\color{black}\thepage\ / \pageref{LastPage}}
 
@@ -85,7 +85,6 @@
 \newcommand{\GammaCode}{\Gamma_{\mathrm{code}}}
 \newcommand{\GammaDual}{\Gamma_{\mathrm{dual}}}
 \newcommand{\GammaCis}{\Gamma_{\mathrm{cis}}}
-\newcommand{\GammaRecode}{\Gamma_{\mathrm{recode}}}
 \newcommand{\LambdaStar}{\Lambda^{*}}
 
 \begin{document}
@@ -95,7 +94,7 @@
 % TITLE BLOCK
 % ============================================================================
 \noindent{\fontsize{15.0}{18.5}\selectfont\bfseries\color{black}\raggedright
-A Unified Statistical Framework Audits Genome Annotations for Hidden Decoding Rules\par}
+A Two-Layer Generative Auditing Suite Exposes Hidden Decoding Rules Across Domains\par}
 \vspace{5pt}
 
 \noindent{\normalsize\color{black}
@@ -114,308 +113,289 @@ Code Availability: \url{https://github.com/koppikarp/rescode}\par
 \noindent{\fontsize{11.0}{13.8}\selectfont\bfseries\color{black} Abstract}
 \vspace{2pt}
 
-Standard genome annotation assumes a fixed codon translation table and strictly disjoint, single-frame genes. Lineages that break either rule suffer corrupted gene models and purged microproteins. Existing tools inspect codon shifts and overlapping frames separately, and frequently mistake conserved RNA hairpins or strand-mirror shadows for overlapping proteins.
+Standard genome annotation assumes a fixed codon translation table and strictly single-frame coding exons. When evolution breaks either rule, by reassigning codons, recoding stop codons, translating frameshifts, or overprinting alternative reading frames, automated callers corrupt gene models and drop real proteins.
 
-Here we introduce RESCODE, a Minimum Description Length framework and compiled C++17/Python toolkit that audits unexplained sequence conservation under competing decoding grammars. RESCODE replaces Monte Carlo shuffling with an exact $O(L)$ transfer-matrix stop-codon null that runs $412\times$--$487\times$ faster than $10^5$-draw sampling, subtracts passive cross-frame shadowing across strands, isolates alternative-frame amino-acid preservation against an adversarial cis-RNA null, cutting hairpin false positives from 83.7\% to 0.33\% at $\Lambda^* \ge 15\,$bits, and tests human polymorphism via exact CpG-stratified hypergeometric convolution.
-
-Across 291 prokaryotes, 5,063 bacteriophages, 26 C5-methyltransferase alignments, and 20,919 human transcripts, RESCODE blindly recovers peer-reviewed benchmarks across domains: \spname{Mycoplasma}, \spname{Absconditabacteria}, \spname{Spiroplasma} plectrovirus, and \spname{Aeromonas} Shenzhenvirus stop reassignments; \spname{Clostridia} \spname{TANB77} \texttt{+1:CGG} frameshifting; Microviridae Gene~A/B and phage Rz/Rz1 spanins; and human dual-coding controls including \gene{XBP1}, \gene{HEXD}, and \gene{LFTY1}, while rejecting cis-RNA hairpins. It likewise resolves recent case studies in \spname{Tardisphaeraceae} (\texttt{CGA->$\ast$} with \gene{aRF1} R123), C5-methyltransferases, and \gene{PRRC2A/B} ($P = 9.06 \times 10^{-6}$ in gnomAD), and flags mis-framed canonical isoforms such as \gene{ZNF781} and \gene{OR5G3}. Beyond validation, RESCODE discovers novel leads in Cluster~A mycobacteriophage \texttt{VG63} and six normal-GC human microproteins, \gene{CCNI}, \gene{CKAP2}, \gene{CAMK4}, \gene{KATNAL1}, \gene{S100PBP}, and \gene{PLEKHA1}, with automated base-editing switches.
+Here we introduce RESCODE v2, a two-layer generative auditing suite and compiled C++17/Python toolkit. Layer~1 models conditional amino-acid substitutions, disjoint termination boundaries, and homopolymer-masked frameshifts on six-frame alignments, reaching $0.941$ ROC-AUC on bacterial codon shifts compared with $0.570$ for Codetta, while suppressing GC-rich and sequencing-indel artifacts to zero. Layer~2 replaces Monte Carlo permutations with an exact dinucleotide-coupled transfer-matrix stop-codon null ($1,257\times$ to $2,880\times$ faster than $10^5$ shuffles), subtracts cross-frame shadowing, and evaluates a leaf-rerooted 61-state phylogenetic Markov model calibrated against real exon-reversed decoys ($0/1,000$ false positives under our calibrated gate). RESCODE recovers peer-reviewed code shifts, ribosomal frameshifts, bacteriophage spanins, and human dual-coding controls (\gene{HEXD}, \gene{POLG/POLGARF}, and \gene{CAMKK2}), alongside prior archaeal and human case studies. Blind discovery surfaces a bacterial \texttt{TGA->W} lineage lacking release factor 2, a \texttt{TAG->E} reassignment, candidate \texttt{+1:TGA} recoding clades, unannotated phage and bacterial overlaps, and 16 clean human candidates led by \gene{PDGFD} (zero of 12 alt-nonsense sites in gnomAD, $P=0.035$) and \gene{HTR3D}.
 
 \vspace{2pt}
 \noindent{\color{RuleGray}\rule{\textwidth}{0.5pt}}
 
 % ============================================================================
+% SECTION 1
+% ============================================================================
 \section{Introduction}
+
+Reference genome annotation translates DNA sequence into biological parts through two rigid assumptions: the codon translation table stays fixed within a lineage, and each coding nucleotide belongs to at most one translated reading frame \cite{hyatt2010,tatusova2016,frankish2021,oleary2016}. Whenever evolution violates either rule, pipelines fail silently. Sense-to-stop reassignments split genes into fragments, stop-to-sense shifts truncate full-length enzymes, and overlapping ("overprinted") reading frames are discarded as spurious noise by non-redundancy filters.
+
+Existing computational tools address fragments of this problem but break down on compositionally extreme or structured sequences. Profile-HMM scanners such as Codetta \cite{shulgina2021} detect three-base codon reassignments in prokaryotes yet miss sense-to-stop truncations and programmed ribosomal frameshifts. On the dual-coding side, comparative callers including PhyloCSF \cite{lin2011}, OLGenie \cite{nelson2020}, FRESCO \cite{sealfon2015}, and Synplot2 \cite{firth2014} often confuse conserved RNA secondary structures, editing hairpins, promoter CpG islands, or opposite-strand geometric shadows with overlapping protein-coding genes. Worse, standard site-independent models of Frame-0 evolution create a systematic chemical bias across reading frames: because Frame-0 codon position~1 changes amino-acid polarity less severely than position~2 under the canonical genetic code, ordinary proteins naturally evolve faster at position~1 than position~2, mimicking frame-$+1$ selective constraint under naive scalar rate models.
+
+To solve these calibration failures rigorously, we designed RESCODE v2 (\emph{Residual Evolutionary Selection under Competing Decoding Grammars}). Rather than claiming one approximate joint probability over incompatible alignment formats, RESCODE is formulated explicitly as a two-layer generative auditing suite: Layer~1 ($\GammaCode$) audits 64-codon translation rules across raw six-frame protein searches, and Layer~2 ($\GammaDual$) audits multi-species codon alignments and human population resequencing via non-overlapping exact statistical kernels calibrated directly against real-data decoys.
+
 % ============================================================================
-
-Reference genome annotation acts as an implicit compiler linking DNA sequence to purifying selection. Automated prokaryotic callers such as Prodigal \cite{hyatt2010} and NCBI PGAP \cite{tatusova2016}, eukaryotic pipelines such as GENCODE \cite{frankish2021} and RefSeq \cite{oleary2016}, and protein curation rules in UniProtKB build two rigid priors directly into gene catalogs: first, the codon-to-amino-acid table stays fixed within a lineage; second, each coding nucleotide belongs to at most one translated reading frame. Whenever evolution breaks either assumption, pipelines fail silently rather than raising an error. Sense-to-stop reassignments fuse neighboring enzymes into chimeras and misclassify essential genes as pseudogenes, while non-redundancy filters purge overlapping proteins from databases and blind variant-effect predictors to alternative-frame mutations.
-
-Specialized tools exist for individual anomalies, but the methodological landscape remains divided. Profile-HMM scanners such as Codetta \cite{shulgina2021} detect codon reassignments in prokaryotes, whereas comparative methods including PhyloCSF \cite{lin2011}, OLGenie \cite{nelson2020}, FRESCO \cite{sealfon2015}, and Synplot2 \cite{firth2014} interrogate narrow alignment windows using incompatible likelihoods, Monte Carlo shuffles, or synonymous-rate comparisons. Evaluating dual coding solely against a neutral single-frame null conflates conserved RNA secondary structures, editing hairpins, splicing enhancers, and phase biases with overlapping proteins \cite{sealfon2015,firth2014}. One-pass scans also overlook two structural couplings: selection in one frame alters opposite-strand stop frequencies to create spurious mirror shadows, and second-order autoregulatory locks only become visible after updating the baseline genetic code or reading-frame grammar.
-
-Here we formalize RESCODE (\emph{Residual Evolutionary Selection under Competing Decoding Grammars}), a unified Minimum Description Length (MDL) architecture that audits raw multi-species alignments, six-frame translated database searches, and human resequencing variation directly. By testing competing decoding grammars under exact within-gene nulls and an explicit adversarial cis-RNA baseline, RESCODE recovers global codon shifts, overprinted ORFs, and compensatory recoding circuits in a single coherent pass and outputs ready-to-test annotations, proteomic targets, and base-editing switches.
-
+% SECTION 2
 % ============================================================================
-\section{Mathematical Formulation of RESCODE}
-% ============================================================================
+\section{Mathematical Framework of RESCODE v2}
 
-\subsection{Decoding Grammars and Minimum Description Length Arbitration}
+\subsection{Two-Layer Auditing Design and Composite Scoring}
 
-To put genetic code shifts, overlapping genes, and localized recoding on one footing, RESCODE treats a genome annotation as a testable rulebook called a decoding grammar. For a genomic sequence $X \in \{\mathrm{A},\mathrm{C},\mathrm{G},\mathrm{T}\}^L$ inside an $N$-species alignment $\mathbf{X}$ with phylogeny $\mathcal{T}$ and optional human variant table $\mathbf{V}$, we write a decoding grammar as
-\begin{equation}
-  \Gamma = (\mathcal{C}, \mathcal{F}, \mathcal{E}).
-\end{equation}
-Here $\mathcal{C}: \Sigma^3 \to \mathcal{A} \cup \{\ast\}$ is the translation table mapping all 64 codons to 20 amino acids or stop ($\ast$). The set $\mathcal{F} = \{(I_m, f_m)\}_{m=1}^M$ lists the translated sequence intervals $I_m = [a_m, b_m]$ and their reading frames $f_m \in \{0, +1, +2, -0, -1, -2\}$, and $\mathcal{E} \subset [1, L] \times \mathcal{A}$ records sparse site-specific recoding exceptions. Under the standard null grammar $\GammaZero = (\mathcal{C}_0, \mathcal{F}_0, \emptyset)$, the genetic code is canonical, coding intervals do not overlap, and no local exceptions occur.
+RESCODE evaluates departures from the canonical single-frame decoding grammar $\GammaZero = (\mathcal{C}_0, \mathcal{F}_0, \emptyset)$ across two distinct data modalities. Layer~1 operates on unannotated genomic contigs aligned in six frames against Swiss-Prot \cite{buchfink2021,uniprot2023}. Layer~2 operates on multi-species Frame-0 codon alignments $\mathbf{X}$ paired with optional human variant tables $\mathbf{V}$ from gnomAD v4.1 \cite{chen2024}.
 
-When an evolutionary alignment shows conservation that $\GammaZero$ cannot explain, RESCODE tests competing hypotheses $\Gamma_k \in \{\GammaCode, \GammaDual, \GammaRecode, \GammaCis\}$ using Minimum Description Length (MDL) bit savings \cite{rissanen1978,grunwald2007}:
+Within each layer, RESCODE scores a candidate hypothesis $\Gamma_k$ against a null baseline $\Gamma_{\mathrm{null}}$ by penalized log-likelihood ratio in bits:
 \begin{equation}
   \Lambda(\Gamma_k \text{ vs.\ } \Gamma_{\mathrm{null}} \mid D)
-  = \log_2 \frac{P(D \mid \hat{\Theta}_k, \Gamma_k)}{P(D \mid \hat{\Theta}_{\mathrm{null}}, \Gamma_{\mathrm{null}})}
+  = \log_2 \frac{\mathcal{L}(D \mid \hat{\Theta}_k, \Gamma_k)}{\mathcal{L}(D \mid \hat{\Theta}_{\mathrm{null}}, \Gamma_{\mathrm{null}})}
   - \frac{\Delta d_k}{2} \log_2 N_{\mathrm{eff}} - \Delta\kappa_k.
 \end{equation}
-Intuitively, the first term measures how many bits of evolutionary surprise the new rulebook explains over the null model across the joint data $D = (\mathbf{X}, \mathbf{V})$. The remaining two terms subtract a complexity penalty so a more elaborate model cannot win by fitting noise: $\Delta d_k$ counts extra continuous parameters, $\Delta\kappa_k$ pays for discrete choices such as selecting a codon or interval boundary, and $N_{\mathrm{eff}}$ is the Gerstein--Sonnhammer--Chothia tree-weighted effective species count \cite{gerstein1994}, which downweights closely related taxa so dense sampling of one genus never inflates evidence.
+In plain terms, the log-likelihood ratio asks how much more probable the observed mutations and stop codons are under the alternative rulebook ($\Gamma_k$) than under the standard rulebook ($\Gamma_{\mathrm{null}}$). The penalty terms subtract a complexity cost for extra continuous parameters ($\Delta d_k$) scaled by the effective sample size ($N_{\mathrm{eff}}$), plus discrete selection penalties ($\Delta\kappa_k$) for scanning multiple codons or intervals.
 
-For candidate overlapping genes, beating a neutral single-frame null is not enough because conserved RNA structures also suppress synonymous mutations. RESCODE therefore scores every candidate interval by its adversarial MDL margin,
+For overlapping genes, beating a neutral single-frame null ($\GammaZero$) is insufficient because protein-free RNA structures, splicing enhancers, and promoter composition also slow silent divergence. Every candidate interval $I$ in frame $f$ is therefore scored by its adversarial composite margin:
 \begin{equation}
-  \LambdaStar(I, f \mid D) = \min\!\Big[\,\Lambda(\GammaDual \text{ vs.\ } \GammaZero \mid D),\;\Lambda(\GammaDual \text{ vs.\ } \GammaCis \mid D)\,\Big].
+  \LambdaStar(I, f \mid \mathbf{X})
+  = \min\!\Big[\,\Lambda(\GammaDual \text{ vs.\ } \GammaZero \mid \mathbf{X}),\;\Lambda(\GammaDual \text{ vs.\ } \GammaCis \mid \mathbf{X})\,\Big].
 \end{equation}
-Taking the smaller of these two scores forces an overlapping gene candidate to clear both hurdles simultaneously: it must show stronger constraint than a standard single-frame gene, and it must exhibit reading-frame-specific protein coding that a protein-free cis-RNA element ($\GammaCis$) cannot explain. Formal proofs of Theorems~1--4 appear in Supplementary Note~S1.
+Taking the smaller of these two margins requires a candidate overlap to outperform both neutral single-frame evolution ($\GammaZero$) and an explicit protein-free cis-RNA constraint model ($\GammaCis$) that allows nucleotide substitution rates to slow asymmetrically across RNA stems and loops without encoding a second protein.
 
-\subsection{Unified 64-Codon Symbol-Table Perturbation Channel ($\GammaCode$)}
+\subsection{Layer~1: Conditional Codon-Shift and Homopolymer-Masked Frameshifts ($\GammaCode$)}
 
-Instead of running separate ad hoc scanners, RESCODE evaluates all four symbol-table perturbations simultaneously from raw six-frame frameshift-aware \texttt{diamond blastx -F 15} BTOP alignments \cite{buchfink2021} against Swiss-Prot \cite{uniprot2023}. After estimating a $\mathrm{GC}_3$-matched synonymous prior $\pi_{\mathrm{GC3}}(c)$ from non-degenerate alignment interiors, RESCODE tracks four channels per codon $c$:
+Earlier translation-table scanners that test raw codon frequencies against global genomic $\mathrm{GC}_3$ suffer false positives on very long or GC-rich chromosomes, while raw frameshift counters trigger false alerts inside homopolymer sequencing indels. Layer~1 resolves both failure modes using four probabilistic channels computed directly from \texttt{diamond blastx -F 15} BTOP alignments (full derivations appear in Supplementary Note~S1):
 \begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
-  \item Sense-to-stop ($c \to \ast$) combines C-terminal enrichment over internal rates, internal purging relative to $\pi_{\mathrm{GC3}}(c)$, absence of interior alignment bleed-through, downstream poly-T enrichment, 6-frame ORF restoration, and terminal sequence complexity.
-  \item Stop-to-sense ($s \to a$) evaluates the exact 20-amino-acid multinomial log-likelihood ratio at strictly internal homologous sites.
-  \item Sense-to-sense ($c \to a'$) aggregates divergence-weighted Swiss-Prot amino-acid substitution profiles at codon $c$ against the canonical mapping.
-  \item Programmed frameshifts ($\pm 1$ at codon $c$) score exact BTOP transition events against genomic codon frequency.
+  \item \textbf{Stop-to-sense ($s \to a$)} conditions on strictly internal homologous positions where stop codon $s$ aligns to reference residue $a$. Comparing the Le--Gascuel (LG) empirical amino-acid likelihood under candidate sense assignment $a^\ast$ against a pseudogene-bleed prior calibrated at low evolutionary divergence eliminates false calls on degraded genes.
+  \item \textbf{Sense-to-sense ($c \to a'$)} evaluates conditional LG substitution probabilities across conserved homologous residues aligned to sense codon $c$, guarding against marginal compositional bias via a minimum per-observation information threshold ($\ge 0.03\,$bits per occurrence).
+  \item \textbf{Sense-to-stop ($c \to \ast$)} partitions every hit's query-aligned termination neighborhood into three mutually exclusive events: an exact C-terminal truncation aligning within two codons of the Swiss-Prot protein end (Event~A), a full-length canonical alignment lacking interior $c$ (Event~B), or an internal alignment bleed-through past $c$ (Event~C). Scoring disjoint multinomial events prevents double-counting evidence, and conditioning on alignment presence prevents long chromosomes from accumulating spurious log-odds.
+  \item \textbf{Programmed frameshifts ($\pm 1$ at codon $c$)} masks every BTOP indel whose 5-bp flanking window lies inside a homopolymer tract of length $\ge 4\,$nt. Remaining non-homopolymer shifts are evaluated under a per-occurrence Binomial log-likelihood ratio comparing codon $c$'s slip rate against the genome-wide background, enforcing an effect-size floor ($\ge 10\,$bits and codon slip rate $\ge 8\%$) so long assemblies with mild sequencing noise stay near zero.
 \end{enumerate}
 
-\subsection{Exact $O(L)$ Transfer-Matrix Stop-Codon Null (Theorem 1)}
+\begin{figure}[t!]
+  \centering
+  \includegraphics[width=\textwidth]{figures/rendered/fig1.pdf}
+  \caption{\textbf{RESCODE v2 two-layer architecture, dinucleotide transfer-matrix speedup, and head-to-head calibration.}
+  (\textbf{A}) Two-layer auditing pipeline separating Layer~1 ($\GammaCode$ on six-frame protein searches) from Layer~2 ($\GammaDual$ composite likelihood and exact 3-stratum gnomAD v4.1 testing), followed by empirical decoy calibration and structural triage.
+  (\textbf{B}) Runtime of the compiled C++17 dinucleotide-coupled transfer-matrix kernel versus Monte Carlo shuffling ($R=10^3, 10^4, 10^5$) across 40 to 120 codons.
+  (\textbf{C}) Head-to-head ROC comparison separating 7 conserved dual-coding positives from 34 hard-negative controls across RESCODE v2, FRESCO, OLGenie, and PhyloCSF.
+  (\textbf{D}) Empirical v2 detection power (\%) at $\LambdaStar \ge 15\,$bits across overlap lengths and silent divergence $d_{\mathrm{4D}}$.}
+  \label{fig1}
+\end{figure}
 
-To test whether an alternative reading frame $f$ lacks stop codons purely by chance, we hold the Frame-0 protein sequence fixed and ask how likely a random choice of synonymous Frame-0 codons is to produce zero stops in frame $f$, written $p_0(f) = \Pr_{\GammaZero}[S_f(I) = 0]$. Existing tools approximate $p_0(f)$ by generating $10^4$ to $10^5$ random synonymous shuffles, which is slow and noisy in the deep tail. Because any alternative-frame codon spans at most two consecutive Frame-0 codons, RESCODE computes this probability exactly in linear time via a C++17 transfer matrix.
+\subsection{Layer~2: Dinucleotide Transfer-Matrix Stop Null (Theorem~1)}
 
-\begin{theorem}[Exact $O(L)$ Transfer-Matrix Stop-Codon Distribution]
-Given a Frame-0 amino-acid sequence $(a_1,\dots,a_L)$ and empirical synonymous codon frequencies $q(c \mid a_i)$, let $\mathcal{U}(a) \subseteq \{0,\dots,63\}$ be the set of codons encoding amino acid $a$ ($|\mathcal{U}(a)| \le 6$). Whether an alternative-frame stop appears across the boundary between positions $i-1$ and $i$ depends only on the adjacent codon pair $(c_{i-1}, c_i)$ through a binary indicator $M_f[c_{i-1}, c_i] \in \{0,1\}$. Tracking the probability vector $\mathbf{v}_i(c_i) = \Pr_{\GammaZero}(C_i = c_i, S_f(1..i) = s)$ from left to right updates in $O(\sum_{i=1}^L |\mathcal{U}(a_{i-1})|\,|\mathcal{U}(a_i)|)$ steps:
+Evaluating whether an alternative reading frame $f$ lacks stop codons by chance requires computing $p_0(f) = \Pr_{\GammaZero}[S_f(I) = 0]$ while keeping the Frame-0 protein sequence fixed. Site-independent shuffles ignore vertebrate CpG depletion and cross-boundary dinucleotide preferences (such as \texttt{TpA} avoidance), which artificially depresses expected stop counts or distorts null tails. Because any alternative-frame triplet spans at most two consecutive Frame-0 codons, RESCODE v2 embeds exact local-$\mathrm{GC}_3$ tilting and dinucleotide junction potentials $\phi(b_3, b_4)$ directly inside a linear-time transfer lattice.
+
+\begin{theorem}[Dinucleotide-Coupled $O(L)$ Transfer-Matrix Stop Distribution]
+Given a Frame-0 amino-acid sequence $(a_1,\dots,a_L)$, local flanking codon priors $q_{\mathrm{loc}}(c \mid a_i)$, junction base-pair potentials $\phi(b_3(c_{i-1}), b_1(c_i))$, and binary stop indicator $M_f[c_{i-1}, c_i] \in \{0,1\}$, the exact Boltzmann Markov Random Field probability of observing $s$ stop codons in frame $f$ satisfies the forward recursion:
 \begin{equation}
-  \mathbf{v}_i(c_i) = q(c_i \mid a_i) \sum_{c_{i-1} \in \mathcal{U}(a_{i-1})} T_f\!\left[\,c_{i-1}, c_i\,\right] \mathbf{v}_{i-1}(c_{i-1}).
+  \alpha_i(c_i, s) = q_{\mathrm{loc}}(c_i \mid a_i) \sum_{c_{i-1} \in \mathcal{U}(a_{i-1})} \phi\!\big(b_3(c_{i-1}), b_1(c_i)\big)\,\alpha_{i-1}\!\big(c_{i-1},\; s - M_f[c_{i-1}, c_i]\big).
 \end{equation}
 \end{theorem}
 
-In plain terms, each step multiplies a small transition table $T_f$ of at most $6 \times 6$ synonymous codon choices, carrying forward the exact probability of having seen $s$ alternative-frame stops up to codon $i$. Summing the final vector yields exact log-probabilities $\log_2 p_0(f)$ and exact stop-count distributions with zero sampling noise. Across multi-species alignments, Satterthwaite--GSC turnover weights $N_{\mathrm{turn}}(f)$ calibrate stop-depletion evidence across phylogeny, and prefix-sum monotone-deque Kadane segmentation (Corollary~1b in Supplementary Note~S1) finds the highest-scoring interval $[a^\ast, b^\ast]$ per frame in linear time.
+Biologically, Equation~(3) walks down the gene from left to right, multiplying at most $6 \times 6$ synonymous codon tables at each boundary while remembering how many stop codons ($s$) have appeared in frame $f$ so far and honoring local CpG/TpA dinucleotide habits. Normalizing partition sums at every column gives the exact reference-sequence stop-surprise log-likelihood $\ell_{\mathrm{MRF}}(I, f) = -\log_2 \Pr_{\GammaZero}[S_f \le s_{\mathrm{obs}}]$ down to arbitrarily small tail probabilities without Monte Carlo sampling variance. Prefix-sum monotone-deque segmentation then locates optimal candidate windows in strictly $O(L)$ time (Supplementary Note~S1).
 
-\subsection{Conditioned Cross-Frame Shadowing Theorem (Theorem 2)}
+\subsection{Conditioned Cross-Frame Shadowing (Theorem~2)}
 
-When evolution maintains a real overlapping gene in frame $f_1$, purifying selection strips out Frame-0 codon pairs that would create stops in $f_1$. Because overlapping bases are shared across strands, eliminating stops in $f_1$ passively reduces the pool of codons that create stops on the opposite strand, most strongly in frame $-0$ where sense codons \texttt{TCA}, \texttt{TTA}, and \texttt{CTA} are antisense to \texttt{TGA}, \texttt{TAA}, and \texttt{TAG}. Unconditioned scanners mistake these depleted opposite-strand stops for a second overlapping gene \cite{nelson2020,lin2011}.
+Purifying selection on a real overlapping gene in frame $f_1$ eliminates Frame-0 codon pairs that introduce stops into $f_1$. On the opposite strand, stop codons in frame $-0$ (\texttt{TTA}, \texttt{CTA}, and \texttt{TCA}) share bases directly with sense codons and their junctions, so depleting stops in $+1$ or $+2$ passively removes stops in $-0$ and creates a mirror "shadow" that tricks unconditioned scanners \cite{nelson2020,lin2011}.
 
 \begin{theorem}[Forward--Backward Conditioned Shadowing]
-Conditioned on an intact primary alternative-frame ORF with $S_{f_1}(I) = s_1$ stops, the posterior probability of observing Frame-0 codon pair $(c, c')$ at position $i$ factorizes across the transfer lattice using forward weights $\alpha_{i-1}$ from the left and backward weights $\beta_i$ from the right:
-\begin{equation}
-  \Pr_{\GammaZero}\!\left(C_{i-1}=c, C_i=c' \mid S_{f_1} = s_1\right)
-  = \frac{\sum_{u+v+m=s_1} \alpha_{i-1}(c, u)\,q(c' \mid a_i)\,M_{f_1}[c,c'; m]\,\beta_i(c', v)}{Z_{f_1}(s_1)}.
-\end{equation}
-Summing these pair probabilities against the stop indicator $M_{f_2}$ of any other frame $f_2 \neq f_1$ gives the exact expected stop count passively induced in $f_2$:
+Conditioned on primary alternative frame $f_1$ retaining $S_{f_1}(I) = s_1$ stops under the Theorem~1 Boltzmann law, the exact expected number of stops passively induced in any competing frame $f_2 \neq f_1$ equals:
 \begin{equation}
   \mathbf{E}_{\GammaZero}\!\left[S_{f_2}(I) \mid S_{f_1}=s_1\right]
-  = \sum_{i=2}^L \sum_{c,c'} \Pr_{\GammaZero}\!\left(C_{i-1}=c, C_i=c' \mid S_{f_1}=s_1\right) M_{f_2}[c,c'].
+  = \sum_{i=2}^L \sum_{c,c'} M_{f_2}[c,c'] \,
+  \frac{\sum_{u+v+m=s_1} \alpha_{i-1}(c, u)\,W_{i}(c,c')\,\beta_i(c', v)}{Z_{f_1}(s_1)},
 \end{equation}
+where $W_i(c,c') = q_{\mathrm{loc}}(c' \mid a_i)\,\phi(b_3(c), b_1(c'))$, $m = M_{f_1}[c,c']$, and $\beta_i$ runs backward from the $3'$ end.
 \end{theorem}
 
-Biologically, Equation~(5) asks which Frame-0 synonymous codons remain plausible once we know frame $f_1$ has stayed stop-free, normalized by the total probability $Z_{f_1}(s_1)$. Equation~(6) then adds up how many stops disappear from frame $f_2$ purely as a geometric side effect of keeping $f_1$ open. Subtracting this conditioned baseline removes mirror shadows while leaving genuine bidirectional dual coding intact.
+In words, once Theorem~1 walks forward ($\alpha$) and backward ($\beta$) across the interval knowing frame $f_1$ stayed open, Equation~(4) asks how often stops in another frame $f_2$ vanish simply as a geometric byproduct of keeping $f_1$ stop-free. RESCODE subtracts this conditioned mirror expectation before ranking competing frames.
 
-\subsection{3-Phase AA-Transition Tensor and Adversarial $\GammaCis$ Null (Theorem 3)}
+\subsection{Leaf-Rerooted 61-State Phylogenetic CTMC and Composite Calibration (Theorem~3)}
 
-Conserved RNA hairpins, editing duplexes, and splicing enhancers also slow fourfold-degenerate synonymous evolution ($\Delta_{4\mathrm{D}} > 0$) without encoding a second protein. RESCODE breaks this tie by examining sites where the Frame-0 protein itself changes between two species.
+A static reference sequence can look stop-depleted simply by chance or ancient history. To test ongoing purifying selection across $N$ species without double-counting the static stop signal already scored by Theorem~1, RESCODE v2 models multi-species codon evolution using a continuous-time Markov chain (CTMC) over the 61 sense codons conditioned strictly on the observed reference leaf sequence $\mathbf{x}_{\mathrm{ref}}$.
 
-\begin{theorem}[3-Phase Transition-Conditioned Preservation and Cis-Symmetry]
-For divergent alignment columns where Frame 0 substitutes amino acid $a_u \to a_v$, a protein-free cis-nucleotide constraint $\GammaCis$ slows DNA changes regardless of which alternative-frame amino acid is encoded. Under a real overlapping gene $\GammaDual(f)$, purifying selection preserves the alternative-frame amino acid more often than expected from the genetic code alone given that exact Frame-0 substitution:
+\begin{theorem}[Leaf-Rerooted 61-State Decoupled-LG Reversible CTMC]
+Rerooting the phylogeny $\mathcal{T}$ at the reference species node $\mathbf{x}_{\mathrm{ref}}$ by time reversibility yields a strictly conditional likelihood of all remaining species $\mathbf{X}_{-\mathrm{ref}}$ given $\mathbf{x}_{\mathrm{ref}}$:
 \begin{equation}
-  p_{\mathrm{neut}}^{(f)}(a_u, a_v)
-  = \sum_{c \in \mathcal{U}(a_u),\, c' \in \mathcal{U}(a_v)} q(c \mid a_u)\,q(c' \mid a_v)\,
-  \mathbf{E}_{\mathrm{ctx}}\!\left[\mathrm{nsr}_{4\mathrm{D}}^{(f)}(c, c')\right].
+  \log_2 \mathcal{L}_{\mathrm{comp}}(I, f \mid \mathbf{X})
+  = \log_2 P_{\mathrm{MRF}}(\mathbf{x}_{\mathrm{ref}} \mid \Gamma)
+  + \log_2 P_{\mathrm{CTMC}}(\mathbf{X}_{-\mathrm{ref}} \mid \mathbf{x}_{\mathrm{ref}}, \mathcal{T}, \Gamma).
 \end{equation}
+Inside the instantaneous rate matrix $Q^{(h)}$ for three-base flanking context $h$, transitions between sense codons $c \to c'$ satisfy detailed balance $\pi^{(h)}_c Q^{(h)}_{c,c'} = \pi^{(h)}_{c'} Q^{(h)}_{c',c}$ with Frame-0 exchangeability decoupled into an empirical Le--Gascuel matrix ($\eta_0 = 0.35$) plus unconstrained residual scaling $\omega_0$, and dual-frame terms $(\eta_f, \beta_f)$ suppressing amino-acid replacements and stop gains in frame $f$.
 \end{theorem}
 
-In words, $p_{\mathrm{neut}}^{(f)}(a_u, a_v)$ averages over all synonymous codon pairs $(c, c')$ for $(a_u, a_v)$ to compute the neutral probability $\mathrm{nsr}_{4\mathrm{D}}^{(f)}$ that the alternative-frame residue happens to stay identical across flanking codon contexts. Comparing observed preservation against $p_{\mathrm{neut}}^{(f)}(a_u, a_v)$ yields a phase-exclusive log-likelihood ratio gated against non-overlapping frames $f' \neq f$. Pairing this protein-level preservation signal with the adversarial $\GammaCis$ baseline directly discounts RNA hairpins that conserve nucleotides without protecting a reading frame.
+Three mathematical safeguards in Equation~(5) directly resolve the pitfalls of prior overlap scanners. First, by Felsenstein's pulley principle \cite{felsenstein1981}, rerooting at $\mathbf{x}_{\mathrm{ref}}$ removes the unobserved-root stationary distribution from the CTMC term, so static stop depletion is counted once by Theorem~1 and never double-counted in Theorem~3. Second, decoupling empirical LG amino-acid chemistry ($\eta_0 = 0.35$) alongside a free $\omega_0$ parameter prevents Frame-0 physicochemical polarity bias at codon positions 1 versus 2 from mimicking $+1$ constraint under $\GammaCis$. Third, because adjacent codons overlap at flanking bases, column pseudo-likelihoods understate variance; RESCODE therefore estimates three-codon block Godambe sandwich variance \cite{pace2011} per interval and adjusts the penalized likelihood ratio to obtain $z_{\mathrm{block}}$ and calibrated $\LambdaStar$ (Supplementary Note~S1).
 
-\subsection{Exact 3-Stratum Population Selection Channel (Theorem 4)}
+\subsection{Exact 3-Stratum Population Selection Test (Theorem~4)}
 
-Evolutionary alignments show whether an overlapping frame was conserved in the past, whereas human population sequencing tests whether it remains functional in people today. In human DNA, methylated CpG dinucleotides mutate roughly an order of magnitude faster than other sites and preferentially convert alternative-frame \texttt{CGA} arginine codons into \texttt{TGA} stop codons, so unstratified polymorphism tests are confounded by sequence composition.
+Comparative genomics measures past selection across species, whereas gnomAD v4.1 human polymorphism ($807,162$ individuals) tests purifying selection today. Methylated CpG transitions mutate roughly tenfold faster than transversions and convert alternative-frame \texttt{CGA} arginine codons into \texttt{TGA} stops, confounding unstratified burden tests.
 
-\begin{theorem}[Exact 3-Stratum Convolved Noncentral Hypergeometric CMH]
-Stratifying all Frame-0-synonymous sites into three mutability classes $m \in \{\mathrm{CpG\text{-}Ti}$, $\mathrm{non\text{-}CpG\text{-}Ti}$, $\mathrm{Tv}\}$ and comparing observed alternative-frame nonsense variants ($a_{1,m}$ of $n_{1,m}$ possible sites) against alternative-frame non-stop controls ($a_{0,m}$ of $n_{0,m}$ sites), the exact total nonsense count $T = \sum_{m=1}^3 A_{1,m}$ under common odds ratio $\psi$ follows the 3-fold discrete convolution of Fisher's noncentral hypergeometric distributions \cite{fisher1935,cochran1954}:
+\begin{theorem}[Exact 3-Stratum Noncentral Hypergeometric CMH]
+Partitioning all Frame-0-synonymous coding sites into CpG transitions, non-CpG transitions, and transversions ($m=1,2,3$), the total observed alternative-frame nonsense count $T = \sum_{m=1}^3 A_{1,m}$ relative to non-stop synonymous controls under common odds ratio $\psi$ follows the exact 3-fold discrete convolution of Fisher's noncentral hypergeometric distributions \cite{fisher1935,cochran1954}:
 \begin{equation}
   \Pr_{\psi}(T = t) = \sum_{t_1+t_2+t_3=t} \prod_{m=1}^3 f_{\mathrm{FNH}}(t_m \mid n_{1,m}, n_{0,m}, M_m, \psi).
 \end{equation}
 \end{theorem}
 
-Here $M_m = a_{1,m} + a_{0,m}$ is the total number of observed variants in mutability class $m$, and summing across all triples $(t_1, t_2, t_3)$ adding up to $t$ combines the three exact hypergeometric tables without asymptotic $\chi^2$ approximations. This produces exact $P$-values, conditional maximum-likelihood odds ratios ($\hat{\psi}_{\mathrm{MLE}}$), and MDL bit scores even when purifying selection leaves only one or two nonsense variants across $807,162$ individuals.
-
-\subsection{Two-Pass Residual Sweep and Experimental Assay Generation}
-
-Updating the genome's rulebook from $\GammaZero$ to an accepted Pass-1 grammar $\Gamma_1$ exposes second-order anomalies that were invisible under the standard code. Under $\Gamma_1$, RESCODE automatically launches a Pass-2 audit: after a sense-to-stop reassignment, it checks conserved class-I release factors (\gene{aRF1}/\gene{RF1}) for single-column codon locks across saturated alignments; after a dual-coding call, it checks GTEx splice junctions \cite{gtex2020} to exclude cryptic splicing and scores Frame-0 $+4$ Kozak context alongside upstream uoORF reinitiation spacers. RESCODE then emits repaired GFF3/FAA/FFN models, non-tryptic C-terminal LC-MS/MS precursor masses, and bystander-free SpCas9 NGG- and NG-PAM cytidine base-editing switches.
+Equation~(6) enumerates every way the observed polymorphic stop variants can split across the three mutation-rate classes and combines their exact hypergeometric tables without asymptotic $\chi^2$ approximations. This produces exact one-sided $P$-values and confidence intervals even when a short 50-aa microprotein harbors only three to twelve possible stop sites.
 
 % ============================================================================
-\section{Implementation and Adversarial Calibration}
+% SECTION 3
 % ============================================================================
+\section{Head-to-Head Calibration and Benchmark Suite}
 
-RESCODE is packaged as a Python library and \texttt{rescode} CLI backed by a compiled C++17 shared library with an exact NumPy fallback. All eight mathematical unit tests pass in $0.59\,$s, verifying transfer-matrix parity, conditioned shadowing, neutral calibration, and hypergeometric convolution (Supplementary Note~S1).
-
-\begin{figure}[t!]
-  \centering
-  \includegraphics[width=\textwidth]{figures/rendered/fig1.pdf}
-  \caption{\textbf{RESCODE architecture, exact $O(L)$ transfer-matrix speedup, and adversarial cis-RNA calibration.}
-  (\textbf{A}) Four-stage closed-loop residual auditing workflow partitioning unexplained sequence constraint across $\GammaCode$, $\GammaDual$, adversarial MDL arbitration ($\LambdaStar$), and Pass-2 assay generation.
-  (\textbf{B}) Per-interval runtime of the C++17 transfer-matrix kernel versus Monte Carlo ($R=10^3, 10^4, 10^5$ draws) across 40, 80, and 120 codons ($412\times$--$487\times$ speedup vs.\ $R=10^5$).
-  (\textbf{C}) Adversarial ROC separating 300 simulated $\GammaDual$ loci from 300 frame-symmetric $\GammaCis$ hairpins ($75\,$aa).
-  (\textbf{D}) Empirical detection power (\%) at $\LambdaStar \ge 15\,$bits across overlap length and silent divergence $d_{\mathrm{4D}}$.}
-  \label{fig1}
-\end{figure}
-
-Across synthetic benchmarks (Figure~\ref{fig1}B), the C++17 transfer-matrix kernel evaluates 40-, 80-, and 120-codon intervals in $0.19\,$ms, $0.33\,$ms, and $0.48\,$ms. It outperforms $10^5$-draw Monte Carlo sampling by $411.6\times$, $468.7\times$, and $486.7\times$ while computing exact rare-tail probabilities such as $p_0 = 9.49 \times 10^{-5}$ at $120\,$aa (Supplementary Table~S1).
-
-When tested against 300 simulated $75\,$aa cis-RNA hairpins under $\GammaCis$, naive synonymous constraint $\Delta_{\mathrm{4D}}$ scores higher on hairpins than on genuine dual-coding loci, with $\mathrm{AUC}_{\mathrm{cis}} = 0.151$ (Table~\ref{tab1}). Uncalibrated $\Lambda_{\mathrm{vs}\,\Gamma_0}$ similarly flags $83.67\%$ of cis-RNA hairpins at $15\,$bits, yielding $\mathrm{AUC}_{\mathrm{cis}} = 0.516$. Requiring a positive adversarial margin $\LambdaStar$ cuts $\GammaCis$ false positives to $0.33\%$ at $15\,$bits and $0.00\%$ at $20\,$bits, achieving $\mathrm{AUC}_{\mathrm{cis}} = 0.760$ and $\mathrm{AUC}_{\Gamma_0} = 0.979$ with zero $\GammaZero$ false positives at either cutoff (Figure~\ref{fig1}C). Power under this conservative cis-resistant threshold scales cleanly with overlap length and divergence, reaching $56\%$--$76\%$ at $150\,$aa across $d_{\mathrm{4D}} \in [0.15, 3.0]$ (Figure~\ref{fig1}D). On simulated genetic code perturbations, $\GammaCode$ yields $0.0\,$bits on canonical genomes across $\mathrm{GC}_3 \in \{0.25, 0.50, 0.75\}$ while separating all four reassignment classes above $290\,$bits (Figure~\ref{fig2}B, Supplementary Table~S1).
+Before launching discovery scans, we validated all statistical kernels in unit tests and on controlled head-to-head benchmarks against Codetta, OLGenie, FRESCO, and PhyloCSF (Supplementary Tables~S1 and S2). All eight mathematical unit tests in \texttt{tests/test\_rescode\_core.py} verify exact C++17 versus NumPy parity, Felsenstein rerooting invariance, zero physico-chemical cis leak across both $+1$ and $+2$, and homopolymer masking in $5.5\,$s.
 
 \begin{table}[t!]
 \centering
-\caption{\textbf{Adversarial $\GammaCis$ vs.\ $\GammaDual$ calibration across metrics and cutoffs ($n=300$/class, $75\,$aa).}}
+\caption{\textbf{Head-to-head Gate~2B benchmark across Layer~2 overlap callers ($\GammaDual$).}}
 \label{tab1}
-\small
-\begin{tabularx}{\textwidth}{Xccccccc}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{Xcccccc}
 \toprule
-\textbf{Metric / Threshold} & \textbf{$\mathrm{AUC}_{\Gamma_0}$} & \textbf{$\mathrm{AUC}_{\mathrm{cis}}$} & \textbf{Med.\ $\GammaZero$} & \textbf{Med.\ $\GammaCis$} & \textbf{Med.\ $\GammaDual$} & \textbf{$\mathrm{FPR}_{\mathrm{cis}}$} & \textbf{$\mathrm{TPR}_{\mathrm{dual}}$} \\
+\textbf{Method (Threshold)} & \textbf{AUC (Cons.)} & \textbf{AUC (All)} & \textbf{Cis-RNA} & \textbf{Exon-1 CpG} & \textbf{High-GC} & \textbf{100 Decoys} \\
 \midrule
-Naive $\Delta_{\mathrm{4D}}$ & $1.000$ & $0.151$ & $-0.002$ & $+0.423$ & $+0.325$ & --- & --- \\
-$\Lambda_{\mathrm{vs}\,\Gamma_0}$ ($\ge 15\,$bits) & $1.000$ & $0.516$ & $-6.43$ & $+27.33$ & $+26.07$ & $83.67\%$ & $83.00\%$ \\
-$\LambdaStar$ ($\ge 10\,$bits) & $0.979$ & $0.760$ & $-6.43$ & $-3.67$ & $+2.98$ & $0.67\%$ & $34.00\%$ \\
-$\LambdaStar$ ($\ge 15\,$bits) & $0.979$ & $0.760$ & $-6.43$ & $-3.67$ & $+2.98$ & $0.33\%$ & $26.33\%$ \\
-$\LambdaStar$ ($\ge 20\,$bits) & $0.979$ & $0.760$ & $-6.43$ & $-3.67$ & $+2.98$ & $0.00\%$ & $20.00\%$ \\
+RESCODE v2 ($\ge 15\,$b) & $0.920$ & $0.702$ & $0.0\%\;(0/10)$ & $0.0\%\;(0/6)$ & $0.0\%\;(0/12)$ & $0.0\%\;(0/100)$ \\
+RESCODE v2 ($\ge 10\,$b) & $0.920$ & $0.702$ & $0.0\%\;(0/10)$ & $0.0\%\;(0/6)$ & $0.0\%\;(0/12)$ & $2.0\%\;(2/100)$ \\
+FRESCO ($z \ge 2.33$) & $0.966$ & $0.691$ & $10.0\%\;(1/10)$ & $0.0\%\;(0/6)$ & $0.0\%\;(0/12)$ & $0.0\%\;(0/100)$ \\
+OLGenie ($z \ge 2.33$) & $0.819$ & $0.701$ & $100\%\;(10/10)$ & $100\%\;(6/6)$ & $100\%\;(12/12)$ & $97.0\%\;(97/100)$ \\
+PhyloCSF ($\ge 15\,$b) & $0.395$ & $0.525$ & $60.0\%\;(6/10)$ & $50.0\%\;(3/6)$ & $25.0\%\;(3/12)$ & $46.0\%\;(46/100)$ \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% ============================================================================
-\section{Symbol-Table Discovery Across Prokaryotes and 5,063 Phages}
-% ============================================================================
+On timing benchmarks (Figure~\ref{fig1}B), the C++17 dinucleotide-coupled transfer matrix evaluates 40- to 120-codon intervals in $0.064\,$ms to $0.091\,$ms, running $1,257\times$ to $2,880\times$ faster than $10^5$-draw Monte Carlo permutations while returning exact tail probabilities down to $p_0 = 2.29 \times 10^{-4}$ at 100 codons. Across 80 LG plus Watson--Crick stem-paired $\GammaCis$ replicates ($40$ in $+1$, $40$ in $+2$), RESCODE v2 achieves $0.0\%$ false positives in both frames at $\LambdaStar \ge 8\,$bits and separates $\GammaDual$ from $\GammaCis$ with $\mathrm{AUC} = 1.000$ (Supplementary Table~S1). Detection power scales cleanly with overlap length and tree divergence, rising from $25\%$--$40\%$ at $35\,$aa to $75\%$--$100\%$ at $75\,$aa for $d_{\mathrm{4D}} \ge 0.6$ (Figure~\ref{fig1}D).
 
-We ran the 64-codon $\GammaCode$ channel across 291 phylogenetically stratified GTDB R232 prokaryotes in $412.9\,$s and 5,063 INPHARED bacteriophages \cite{cook2021} in $70.0\,$s. Without prior gene calling, the top 17 prokaryotic genomes rise clearly above the highest canonical background outlier, \texttt{GCA\_029210625.1} at $102.72\,$bits (Figure~\ref{fig2}A). As primary peer-reviewed validations, RESCODE blindly recovers three established bacterial stop-to-sense genetic codes at the top of the panel: \spname{Mycoplasma mycoides} with \texttt{TGA->W} at $1,136.06\,$bits \cite{yamao1985}, \spname{Absconditabacteria} with \texttt{TGA->G} at $907.66\,$bits \cite{campbell2013}, and \spname{Nriv7} Spiroplasma with \texttt{TGA->W} at $414.64\,$bits (Table~\ref{tab2}). Across 2,145 qualifying INPHARED entries with at least $800$ aligned codons, RESCODE flags 9 records at $12\,$bits or above (Figure~\ref{fig2}D). Five represent peer-reviewed recoded phages independently recovered without annotation: three Translation Table~4 \spname{Spiroplasma} plectroviruses \cite{renaudin1990} reading \texttt{TGA->W} and two amber-recoded \spname{Aeromonas} Shenzhenviruses reading \texttt{TAG} across 12 genes (Supplementary Table~S3). The remaining four records validate RESCODE's ability to expose database and assembly anomalies upon BTOP inspection, separating the heavily indel-corrupted draft genome \texttt{MH745368} with 518 internal frameshifts and three $3.7$--$4.1\,$Mb high-GC alphaproteobacterial host chromosomes cataloged inside INPHARED.
+Against published tools on biological truth sets and real-data decoys (Table~\ref{tab1}, Figure~\ref{fig1}C), RESCODE v2 rejects $10/10$ cis-RNA hairpins (including \gene{SRSF3}, \gene{TRA2B}, \gene{NOVA1}, \gene{GRIA2}, and \gene{SVEP1}), $6/6$ Exon-1 CpG islands, $12/12$ high-GC bacterial/phage loci that misled v1, and $100/100$ real-data exon-codon-reversed human decoys at $\LambdaStar \ge 15\,$bits ($v_2\text{ max}=14.84\,$bits). By contrast, OLGenie flags $97\%$--$100\%$ of every hard-negative class at $z \ge 2.33$, and PhyloCSF flags $25\%$--$60\%$. Meanwhile, RESCODE v2 achieves $100\%$ recall at $30\,$bits or higher across conserved dual-coding positives, recovering Arch-1 C5-methyltransferases at $155.87\,$bits against $0.00\,$bits in 26 matched controls, alongside human \gene{HEXD}, \gene{PRRC2A}, \gene{PRRC2B}, \gene{POLG/POLGARF}, and phage T7 \gene{SPAN1/2} (Supplementary Table~S2). This yields an overall conserved ROC-AUC of $0.920$. When lineage-young and relaxed-constraint loci discussed in Section~6 are included, ROC-AUC stands at $0.702$, outperforming OLGenie at $0.701$, FRESCO at $0.691$, and PhyloCSF at $0.525$.
 
-RESCODE also validates its unified frameshift channel against non-canonical translation outside standard triplet reassignments. In the uncultured gut Clostridia order \spname{TANB77}, where programmed \texttt{+1:CGG} ribosomal frameshifting was recently reported by Ryan Xu \cite{xu2026}, RESCODE blindly recovers \texttt{GCA\_963931085.1} at $117.93\,$bits and \texttt{GCA\_963931445.1} at $45.74\,$bits (Supplementary Table~S2). In \texttt{GCA\_963931085.1}, 29 of 42 internal BTOP transitions localize at \texttt{+1:CGG}, predominantly \texttt{CGGA} or \texttt{CGGN} shifting $+1$ into conserved glycine across essential genes including \gene{uvrA}, \gene{eno}, \gene{recD2}, and \gene{rsmH}. Because triplet-table scanners such as Codetta \cite{shulgina2021} evaluate only three-base codon substitutions, recovering \spname{TANB77} demonstrates how unified 64-codon auditing captures both code shifts and translational frameshifting in a single pass. Finally, to test sense-to-stop detection and closed-loop Pass-2 analysis, we included 13 \spname{Tardisphaeraceae} archaea carrying a \texttt{CGA->$\ast$} four-stop code as a recent case study; RESCODE recovers all 13 genomes cleanly between $163.19$ and $652.57\,$bits (Table~\ref{tab2}).
+In Layer~1 head-to-head testing against Codetta across 155 canonical or hard-negative prokaryotes and 18 code-shifted lineages, RESCODE v2 lifts codon-reassignment ROC-AUC from $0.570$ to $0.941$ (Figure~\ref{fig2}B). Area under the precision-recall curve rises similarly from $0.718$ to $0.958$. Both methods hold a $1.33\%$ false-positive rate across 150 canonical genomes and zero false positives across five hard negatives, crushing GC-rich canonical chromosome \texttt{GCA\_029210625.1} from $102.72\,$bits in v1 to $0.00\,$bits in v2. Unlike Codetta ($0\%$), RESCODE uniquely recovers all 13 \spname{Tardisphaeraceae} \texttt{CGA->*} genomes and both \spname{TANB77} \texttt{+1:CGG} genomes.
+
+% ============================================================================
+% SECTION 4
+% ============================================================================
+\section{Layer~1 Code-Shift Discovery Across 708 Prokaryotes and 4,279 Phages}
+
+Running Layer~1 across 708 GTDB R232 prokaryotes surfaces 29 genomes at $\Lambda_{\mathrm{code}} \ge 15\,$bits (Figure~\ref{fig2}A, Supplementary Table~S3). Peer-reviewed controls dominate the top ranks without annotation: \spname{Mycoplasma mycoides} (\texttt{TGA->W}, $3,280.22\,$bits) \cite{yamao1985}, \spname{Nriv7} Spiroplasma ($1,258.95\,$bits), and \spname{Absconditabacteria} SR1 (\texttt{TGA->G}, $999.52\,$bits) \cite{campbell2013}. Across 4,279 INPHARED phages with protein hits \cite{cook2021}, RESCODE recovers four peer-reviewed Translation Table~4 \spname{Spiroplasma} plectroviruses (\texttt{TGA->W}, $92.52$--$261.20\,$bits) \cite{renaudin1990} and amber-recoded \spname{Aeromonas} phage \texttt{MG676224} ($14.77\,$bits; Figure~\ref{fig2}D). Crucially, all three high-GC host chromosomes and the indel-corrupted draft \texttt{MH745368} that scored $12.4$ to $55.5\,$bits in v1 collapse cleanly to $0.00\,$bits in v2. RESCODE also recovers \spname{Clostridia} order \spname{TANB77} (\texttt{GCA\_963931085.1} at $366.29\,$bits and \texttt{GCA\_963931445.1} at $215.12\,$bits), validating the \texttt{+1:CGG} programmed frameshifting reported by Ryan Xu \cite{xu2026}, alongside all 13 \spname{Tardisphaeraceae} \texttt{CGA->*} archaea ($35.46$ to $185.68\,$bits, including \texttt{GCA\_050886295.1} at $112.97\,$bits).
 
 \begin{figure}[t!]
   \centering
   \includegraphics[width=\textwidth]{figures/rendered/fig2.pdf}
-  \caption{\textbf{Unified symbol-table discovery across 291 prokaryotes, 5,063 phages, and Pass-2 \spname{Tardisphaeraceae}.}
-  (\textbf{A}) Ranked $\Delta L_{\mathrm{code}}$ scores across 291 prokaryotic genomes separating known stop-to-sense controls, all 13 \spname{Tardisphaeraceae} \texttt{CGA->$\ast$} validation genomes, and the previously reported \spname{TANB77} \texttt{+1:CGG} frameshift clade above the background maximum ($102.7\,$bits).
-  (\textbf{B}) Synthetic $\GammaCode$ calibration across four perturbation classes and three $\mathrm{GC}_3$ backgrounds.
-  (\textbf{C}) Closed-loop Pass-2 audit showing $13/13$ preservation of \texttt{CGA} at \gene{aRF1} Arg123 against $85.7\%$ drift at other ancestral Arg positions, shadow-ORF pruning in \texttt{CP117708.1}, and LC-MS/MS target coverage.
-  (\textbf{D}) Ranked $\Delta L_{\mathrm{code}} \ge 12\,$bits hits across 5,063 INPHARED records separating known recoded phages (plum) from indel-corrupted drafts and host chromosomes (gray).}
+  \caption{\textbf{Layer~1 ($\GammaCode$) genetic-code and frameshift discovery across 708 prokaryotes and 4,279 phages.}
+  (\textbf{A}) Prokaryotic $\Lambda_{\mathrm{code}}$ scores highlighting peer-reviewed controls (blue), \spname{TANB77} (green), \spname{Tardisphaeraceae} (red), novel leads (orange), and audited confounders or hard negatives (gray).
+  (\textbf{B}) Head-to-head Layer~1 benchmark comparing RESCODE v2 against Codetta across codon-shift AUC, recall, and canonical/hard-negative FPR.
+  (\textbf{C}) Alignment audit of distinct supporting Swiss-Prot genes separating genuine code shifts from selenoprotein clusters and the high-GC \texttt{AGG:R->K} compositional artifact.
+  (\textbf{D}) Recovery of recoded INPHARED phages alongside complete suppression of v1 host-chromosome and sequencing-indel artifacts ($0.0\,$bits).}
   \label{fig2}
 \end{figure}
 
-Updating the decoding grammar to $\Gamma_1 = \GammaCode(\mathrm{CGA}\to\ast)$ automatically launches Pass-2 release-factor auditing across the 13 \spname{Tardisphaeraceae} \gene{aRF1} orthologs. Only one codon position in the entire alignment, homologous to stop-recognition residue Arg123, retains \texttt{CGA} in all 13 genomes ($\lambda_{\mathrm{rec2}} = 31.75\,$bits), even as local fourfold-degenerate divergence saturates at $d_{\mathrm{4D}}^{\mathrm{JC}} = 1.518$ and $12$ of $14$ other ancestral Arg columns drift away from \texttt{CGA} (Figure~\ref{fig2}C). Re-annotating strain \texttt{MP3918} under this four-stop grammar prunes read-through shadow ORFs from $3,251$ to $2,218$, extends median coding length from $132$ to $158\,$aa, and yields $1,348$ called genes including $286$ \texttt{CGA}-terminated proteins and $122$ distinct non-tryptic C-terminal LC-MS/MS targets (Supplementary Table~S2).
+Auditing every remaining prokaryotic hit against GTDB CheckM quality metrics, translation tables, and underlying Swiss-Prot alignments (Figure~\ref{fig2}C, Table~\ref{tab2}, Supplementary Table~S3) separates two known confounders from four genuinely unannotated leads. First, three anaerobic genomes scoring $13.8$ to $30.2\,$bits for \texttt{TGA->C} reflect selenoprotein-rich clusters (\gene{fdhA}, \gene{hdrA2}, \gene{selD}) rather than global recoding, and five high-GC genomes ($\mathrm{GC}_3 \ge 0.85$) replicate the \texttt{AGG:R->K} compositional bias previously noted by Shulgina and Eddy \cite{shulgina2021}. After removing those confounders, RESCODE surfaces:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1.5pt,topsep=2pt]
+  \item \textbf{Unannotated \texttt{TGA->W} Bacilli (\texttt{o\_\_CBDATW01}):} Genome \texttt{GCA\_965214965.1} scores $1,151.98\,$bits across 142 conserved genes, where $228$ of $394$ internal \texttt{TGA} codons align to tryptophan despite NCBI table \texttt{none} and $97.2\%$ CheckM completeness. Release-factor inspection confirms that \gene{RF1} is intact, containing an internal \texttt{TGA->W} codon itself, whereas \gene{RF2} is completely absent across all three GTDB members of \texttt{o\_\_CBDATW01}.
+  \item \textbf{Unannotated \texttt{TAG->E} Desulfobacterota (\texttt{c\_\_JAJRXV01}):} Assembly \texttt{GCA\_024275075.1} ($94.2\%$ CheckM completeness, NCBI table \texttt{none}) scores $29.41\,$bits across 32 distinct housekeeping genes including \gene{lon}, \gene{groEL}, \gene{mutS}, and \gene{glmS}. Inside these conserved alignments, $19$ of $35$ internal \texttt{TAG} sites align to glutamate across one of two GTDB assemblies in \texttt{c\_\_JAJRXV01}.
+  \item \textbf{Candidate \texttt{+1:TGA} frameshifting lineages (\texttt{o\_\_UBA8317} and \texttt{f\_\_CAVSKA01}):} Alphaproteobacterium \texttt{GCA\_038131935.1} scores $79.78\,$bits across eight core genes, and Bacillales genome \texttt{GCA\_963728315.1} scores $75.97\,$bits across the canonical Shine--Dalgarno \gene{prfB} site plus six additional genes. Both assemblies display non-homopolymer \texttt{TGA} $+1$ shifts yielding Asp or Glu. Intriguingly, \gene{RF2} in \texttt{GCA\_038131935.1} carries seven frameshifts and an internal stop, pointing either to compensatory $+1$ recoding under \gene{prfB} impairment or lineage-specific pseudogenization; re-sequencing across the 12 sister genomes of \texttt{o\_\_UBA8317} will distinguish these hypotheses.
+\end{enumerate}
 
 \begin{table}[t!]
 \centering
-\caption{\textbf{Selected $\GammaCode$ benchmarks, Pass-2 validation, and follow-up leads across 291 prokaryotes and 5,063 phages.}}
+\caption{\textbf{Selected Layer~1 ($\GammaCode$) prokaryotic validations, novel leads, and audited confounders.}}
 \label{tab2}
-\small
-\begin{tabularx}{\textwidth}{llllrX}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{llllrrX}
 \toprule
-\textbf{Accession / Cohort} & \textbf{Taxon / Context} & \textbf{Class} & \textbf{Shift} & \textbf{$\Delta L_{\mathrm{code}}$} & \textbf{Status / Evidence} \\
+\textbf{Accession} & \textbf{Lineage / Context} & \textbf{Class / Call} & \textbf{Genes} & \textbf{$\Lambda_{\mathrm{code}}$} & \textbf{Codetta} & \textbf{Audit / Biological Mechanism} \\
 \midrule
-\texttt{GCA\_000011445.1} & \spname{Mycoplasma mycoides} & Stop$\to$Sense & \texttt{TGA$\to$W} & $1,136.06$ & Peer-reviewed ($581/753$ internal) \cite{yamao1985} \\
-\texttt{GCA\_000503875.1} & \spname{Absconditabacteria} & Stop$\to$Sense & \texttt{TGA$\to$G} & $907.66$ & Peer-reviewed ($590/926$ internal) \cite{campbell2013} \\
-13/13 \spname{Tardisphaeraceae} & Archaeal \texttt{f\_\_UBA168} & Sense$\to$Stop & \texttt{CGA$\to\ast$} & $163.2$--$652.6$ & Case study (\gene{aRF1} R123, $31.75\,$b) \\
-\texttt{GCA\_964031115.1} & \spname{Nriv7} Spiroplasma & Stop$\to$Sense & \texttt{TGA$\to$W} & $414.64$ & Peer-reviewed ($282/504$ internal) \\
-\texttt{GCA\_963931085.1} & \spname{TANB77} (\spname{UMGS1994}) & Frameshift & \texttt{+1:CGG} & $117.93$ & Prior report ($29/42$ at \texttt{CGG}) \cite{xu2026} \\
-\texttt{GCA\_029210625.1} & Background max ($\mathrm{GC}_3=0.90$) & Null outlier & \texttt{CCT} & $102.72$ & Max canonical background \\
-\texttt{SVU28974}, \texttt{X51344} & \spname{Spiroplasma} phages & Stop$\to$Sense & \texttt{TGA$\to$W} & $129.07, 123.63$ & Peer-reviewed plectroviruses \cite{renaudin1990} \\
-\texttt{MG676225}, \texttt{MG676224} & \spname{Aeromonas} Shenzhenviruses & Stop$\to$Sense & \texttt{TAG$\to$A} & $20.65, 19.96$ & Known amber-recoded phages \\
+\texttt{GCA\_000011445.1} & \spname{Mycoplasma mycoides} & \texttt{TGA->W} & $198$ & $3,280.2$ & $3,275.8$ & Peer-reviewed Table~4 control \cite{yamao1985} \\
+\texttt{GCA\_965214965.1} & \texttt{o\_\_CBDATW01} (table \texttt{none}) & \texttt{TGA->W} & $142$ & $1,152.0$ & $1,147.6$ & Novel clade; \gene{RF2} absent, \gene{RF1} intact \\
+\texttt{GCA\_000503875.1} & \spname{Absconditabacteria} SR1 & \texttt{TGA->G} & $116$ & $999.5$ & $995.1$ & Peer-reviewed Table~25 control \cite{campbell2013} \\
+\texttt{GCA\_963931085.1} & \spname{TANB77} (\spname{UMGS1994}) & \texttt{+1:CGG} & $27$ & $366.3$ & $0.0$ & Prior report by Xu \cite{xu2026}; $29/33$ at \texttt{CGG} \\
+\texttt{GCA\_049966815.1} & \spname{Tardisphaeraceae} (top of 13) & \texttt{CGA->*} & N/A & $185.7$ & $0.0$ & Archaea 4-stop validation cohort \\
+\texttt{GCA\_038131935.1} & \texttt{o\_\_UBA8317} (table \texttt{none}) & \texttt{+1:TGA} & $8$ & $79.8$ & $0.0$ & Cand.\ \texttt{+1:TGA}; disrupted \gene{RF2} \\
+\texttt{GCA\_963728315.1} & \texttt{f\_\_CAVSKA01} (table \texttt{none}) & \texttt{+1:TGA} & $7$ & $76.0$ & $0.0$ & Cand.\ \texttt{+1:TGA}; \gene{RF2} plus 6 loci \\
+\texttt{GCA\_024275075.1} & \texttt{c\_\_JAJRXV01} (table \texttt{none}) & \texttt{TAG->E} & $32$ & $29.4$ & $25.0$ & Novel clade; 32 housekeeping loci \\
+\texttt{GCA\_040754215.1} & \texttt{o\_\_JACPPY01} & \texttt{TGA->C} & $11$ & $30.2$ & $25.7$ & Audited artifact (selenoprotein cluster) \\
+\texttt{GCA\_026989495.1} & \texttt{o\_\_S144-34} ($\mathrm{GC}_3=0.90$) & \texttt{AGG:R->K} & $489$ & $109.0$ & $105.8$ & Audited artifact (Shulgina--Eddy \cite{shulgina2021}) \\
+\texttt{GCA\_029210625.1} & High-GC canonical control & Canonical & $0$ & $0.0$ & $0.0$ & Hard negative crushed ($102.7\,$b in v1) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 % ============================================================================
-\section{Prokaryotic and Phage Overprinting and Cross-Frame Shadowing}
+% SECTION 5
 % ============================================================================
+\section{Prokaryotic/Phage Dual-Coding and Conditioned Shadowing Validation}
 
-When whole-genome multi-species alignments are unavailable, RESCODE builds reference-anchored Star-MSAs directly from Swiss-Prot BTOP alignments and scans all five alternative frames. Screening $1,197$ prokaryotic families in $132.0\,$s and $552$ bacteriophage families in $36.5\,$s identifies $9$ prokaryotic and $10$ phage hits at $\LambdaStar \ge 15\,$bits (Figure~\ref{fig3}A, Table~\ref{tab3}).
+We next projected homology-clustered Swiss-Prot families across prokaryotic genomes and 929 INPHARED phage clusters into Frame-0 Star-MSAs (Figure~\ref{fig3}A). All v1 high-GC false positives that plagued uncalibrated phase scoring (\texttt{VG28}, \texttt{VG20}, \texttt{VG26}, and bacterial \texttt{COBT}) collapse below zero in RESCODE v2 ($\LambdaStar = -4.5$ to $-4.8\,$bits). Simultaneously, RESCODE blindly recovers the peer-reviewed bacteriophage Rz/Rz1 spanin families \cite{summer2007} in frame $+1$, scoring \texttt{SPAN1\_BPT7} at $30.72\,$bits and \texttt{SPAN1\_BPT3} at $24.84\,$bits. BLASTP confirms that both translated $+1$ peptides match annotated \texttt{SPAN2} lysis proteins at $96\%$--$98\%$ identity.
 
-Blind phage scanning validates RESCODE directly on three classic peer-reviewed overlapping gene families without prior annotation. It recovers the Microviridae Gene~A / Gene~B internal scaffolding overlap \texttt{VGA} in frame $+2$ at $\LambdaStar = 84.49\,$bits across $111\,$aa with $0.00$ observed vs.\ $8.90$ expected stops \cite{sanger1977}, alongside the two nested $+1$ Rz/Rz1 spanin families \texttt{SPAN1\_348} at $71.73\,$bits and \texttt{SPAN1\_460} at $16.94\,$bits \cite{summer2007}. Beyond these peer-reviewed benchmarks, RESCODE discovers a novel sense-strand $+2$ candidate inside Cluster~A mycobacteriophage gene~63, \texttt{VG63}, spanning $88\,$aa across $31$ genomes at $\LambdaStar = 34.86\,$bits and $\Delta_{\mathrm{4D}} = +0.285$, with no prior overlapping-gene annotation in Europe PMC or X/Twitter (Supplementary Table~S4). Confirming prior bacterial overprinting literature \cite{mir2012,nelson2020}, the remaining full-length $-0$ antisense hits in high-GC mycobacteriophages and bacterial sub-clades reflect the scarcity of antisense stop codons \texttt{TTA}, \texttt{CTA}, and \texttt{TCA} in GC-rich genomes. Subsets showing elevated phase preservation, such as \texttt{ATPG}, \texttt{COBT}, \texttt{GSPG}, and \texttt{BFR}, warrant GC-matched phylogenetic and Ribo-seq follow-up (Supplementary Table~S4).
+Among unannotated sense-strand candidates absent from Swiss-Prot, RESCODE identifies an ancient 114-aa $+1$ overlap inside cyanophage photosystem~II D2 protein \texttt{PSBD\_BPSYS} at $43.45\,$bits (Supplementary Table~S4), alongside Cluster~A mycobacteriophage gene~58 \texttt{VG58\_BPML5} ($+1$, $69.83\,$bits across $58\,$aa) and HK97 portal \texttt{PORTL\_BPHK7} ($+2$, $18.24\,$bits across $42\,$aa). Prokaryotic families surface conserved sense overlaps led by \texttt{ZRAR} at $156.25\,$bits in $+2$, \texttt{HYFB} at $93.12\,$bits in $+1$, \texttt{LYSN} at $58.03\,$bits in $+2$, and nitrilase \texttt{NIT1} at $27.93\,$bits in $+1$. Consistent with v1, antisense bacterial calls lack genomic exon boundaries and remain unverified without Ribo-seq evidence.
 
 \begin{figure}[t!]
   \centering
-  \includegraphics[width=\textwidth]{figures/rendered/fig3.pdf}
-  \caption{\textbf{Prokaryotic and phage overprinting, Conditioned Shadowing validation, and phage P1 switches.}
-  (\textbf{A}) Ranked $\LambdaStar$ scores across Arch-1 C5-MTases ($+1$), INPHARED phage Star-MSAs (recovering Microviridae \texttt{VGA/B}, Rz/Rz1 \texttt{SPAN1\_348}, and novel Cluster~A \texttt{VG63} $+2$), and prokaryotic Star-MSAs, alongside complete suppression of the Arch-1 $-0$ mirror shadow ($-3.0\,$bits).
-  (\textbf{B}) Empirical validation of Theorem~2 across 26 Arch-1 C5-MTases, 26 controls, and 80 simulated $+1$ replicates. Conditioning drops expected $-0$ stops down toward observed medians.
-  (\textbf{C}) Automated Frame-0-silent / $+1$-amber CRISPR switches generated across phage P1 \gene{dmt}.}
+  \includegraphics[width=0.97\textwidth]{figures/rendered/fig3.pdf}
+  \caption{\textbf{Prokaryotic/phage overprinting, corrected Conditioned Shadowing, and hard-negative rejection.}
+  (\textbf{A}) Ranked $\LambdaStar$ scores across Arch-1 C5-MTases ($+1$), peer-reviewed T7/T3 Rz/Rz1 spanins, unannotated sense-strand leads, and crushed v1 high-GC false positives (\texttt{VG28}, \texttt{COBT}, \texttt{VG20}).
+  (\textbf{B}) Corrected Theorem~2 validation across 26 Arch-1 C5-MTases, 26 controls, and 80 CTMC-simulated $+1$ replicates: conditioning pulls expected $-0$ stops strictly downward toward observed medians.
+  (\textbf{C}) False-positive rates across four hard-negative panels comparing RESCODE v2 against FRESCO, PhyloCSF, and OLGenie.}
   \label{fig3}
 \end{figure}
 
-To test Theorem~2 conditioned shadowing on a full codon alignment, we also audited 26 Arch-1 C5-cytosine DNA methyltransferases against 26 matched negative-control methyltransferases as a recent case study. RESCODE isolates the $+1$ overprinted gene across $136\,$aa at $\LambdaStar = 151.26\,$bits and $\Delta_{\mathrm{4D}} = +0.203$, averaging $0.35$ observed vs.\ $5.34$ expected stops while producing zero hits across the 26 controls (Figure~\ref{fig3}A, Table~\ref{tab3}). Before conditioning, the opposite-strand $-0$ mirror frame of Arch-1 displays weak apparent enrichment at $\Lambda_{\mathrm{vs}\,\Gamma_0} = 8.78\,$bits. Applying Theorem~2 lowers its conditioned $-0$ stop expectation per locus from $4.45$ to $3.14$ stops, matching the observed median of $3.0$ across single-locus scans and dropping the full-MSA $-0$ call to $\LambdaStar = -3.02\,$bits. Eighty simulated $+1$ shadowing replicates confirm this mechanism, with conditioning accounting for $-0$ stop depletion from $3.14$ to $2.58$ stops (Figure~\ref{fig3}B). For phage P1 \gene{dmt}, RESCODE emits six Frame-0-synonymous / $+1$-amber switches for functional perturbation (Figure~\ref{fig3}C, Supplementary Table~S7).
+We also resolved the empirical shadowing benchmark on 26 Arch-1 C5-methyltransferases ($155.87\,$bits vs.\ $0/26$ matched controls) and 80 CTMC-simulated $+1$ overprints using the v2 dinucleotide transfer matrix (Figure~\ref{fig3}B). In Arch-1, observed $-0$ stops have a median of $3.00$ per locus; unconditioned expectations stand at $4.53$, and Theorem~2 conditioning lowers the expectation to $2.97$, matching the observed median within $0.03$ stops per locus. Crucially, across 80 CTMC-simulated $+1$ replicates, conditioning lowers the median $-0$ stop expectation from $2.78$ to $2.29$ toward the observed median of $2.00$ (mean $2.94 \to 2.39$ vs.\ observed $2.40$), correcting the data-versus-text mismatch present in v1.
+
+% ============================================================================
+% SECTION 6
+% ============================================================================
+\section{Human 100-Vertebrate Audit, Empirical Decoy FDR, and gnomAD v4.1}
 
 \begin{table}[t!]
 \centering
-\caption{\textbf{Prokaryotic/phage dual-coding benchmarks, unreported phage lead, and Arch-1 C5-MTase audit.}}
+\caption{\textbf{Selected human controls, literature validations, curated novel leads, and gnomAD v4.1 CMH results.}}
 \label{tab3}
-\small
-\begin{tabularx}{\textwidth}{Xllrrrr}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{llllrrrrX}
 \toprule
-\textbf{Cohort / Locus} & \textbf{Frame} & \textbf{Span / Len} & \textbf{$\Lambda_{\mathrm{vs}\,\Gamma_0}$} & \textbf{$\LambdaStar$} & \textbf{$\Delta_{\mathrm{4D}}$} & \textbf{Classification / Stops} \\
+\textbf{Gene} & \textbf{Class} & \textbf{Frame} & \textbf{Len} & \textbf{$\LambdaStar$} & \textbf{$\ell_{\mathrm{MRF}}$} & \textbf{gnomAD Stop} & \textbf{$P_{\mathrm{CMH}}$} & \textbf{Notes / Prior Literature} \\
 \midrule
-Arch-1 C5-MTases ($n=26$) & \texttt{+1} & $136\,$aa & $177.86$ & $151.26$ & $+0.203$ & Case study ($0.35 / 5.34$) \\
-Arch-1 $-0$ shadow ($n=26$) & \texttt{-0} & $51\,$aa & $8.78$ & $-3.02$ & $+0.279$ & Shadowed ($0.35 / 1.29$) \\
-Matched controls ($n=26$) & all 5 & $0$ hits & --- & $<0$ & --- & Null ($9.00 / 10.57$) \\
-Phage \texttt{VGA/B} ($n=14$) & \texttt{+2} & $111\,$aa & $93.70$ & $84.49$ & $+0.027$ & Peer-reviewed A/B \cite{sanger1977} \\
-Phage \texttt{SPAN1\_348} ($n=104$) & \texttt{+1} & $59\,$aa & $111.10$ & $71.73$ & $+0.397$ & Peer-reviewed Rz/Rz1 \cite{summer2007} \\
-Phage \texttt{VG63} ($n=31$) & \texttt{+2} & $88\,$aa & $71.24$ & $34.86$ & $+0.285$ & Novel lead ($0.68 / 5.17$) \\
-Prok.\ \texttt{COBT}, \texttt{ATPG} & \texttt{-0} & $605, 280\,$aa & $131.6, 50.6$ & $67.7, 34.2$ & $+0.19, +0.08$ & High-GC sub-clade \cite{mir2012} \\
+\gene{HEXD} & Control & \texttt{+2} & $147$ & $143.0$ & $1.39$ & $4/13$ & $0.787$ & Peer-reviewed control \\
+\gene{PRRC2A} & Case study & \texttt{+2} & $142$ & $60.0$ & $10.86$ & $1/24$ & $0.0019$ & Case study ($\hat{\psi}=0.056$) \\
+\gene{PRRC2B} & Case study & \texttt{+2} & $158$ & $54.1$ & $11.82$ & $1/25$ & $0.0020$ & Case study ($\hat{\psi}=0.053$) \\
+\gene{CAMKK2} & Lit.\ preprint & \texttt{+1} & $37$ & $32.6$ & $2.11$ & $2/3$ & $0.985$ & Goubert et al.\ 2026 \cite{goubert2026} \\
+\gene{POLG} & Control & \texttt{+2} & $241$ & $32.2$ & $12.51$ & $8/30$ & $0.0207$ & Khan et al.\ 2020 \cite{khan2020} \\
+\midrule
+\gene{HTR3D} & Novel lead & \texttt{+2} & $59$ & $79.8$ & $2.06$ & $3/9$ & $0.741$ & E4--5, \texttt{ATG}+13 ($z_{\mathrm{blk}}=4.04$) \\
+\gene{REST} & Novel (rep.) & \texttt{+2} & $112$ & $58.7$ & $5.71$ & $1/5$ & $0.636$ & E3/3; over 21-aa tandem repeat \\
+\gene{C1orf167} & Novel lead & \texttt{+1} & $99$ & $46.1$ & $2.86$ & $1/9$ & $0.317$ & E19--21, \texttt{ATG}+3 ($\hat{\psi}=0.37$) \\
+\gene{MRPL24} & Novel lead & \texttt{+1} & $74$ & $38.5$ & $2.73$ & $3/10$ & $0.894$ & E3--5, \texttt{GTG}+2 \\
+\gene{PDGFD} & Novel lead & \texttt{+2} & $62$ & $26.4$ & $4.27$ & $0/12$ & $0.0350$ & E6/7, $0/12$ alt-stops ($\hat{\psi}=0$) \\
+\gene{TMEM131} & Novel lead & \texttt{+2} & $57$ & $25.6$ & $1.91$ & $1/8$ & $0.285$ & E31/41 ($\hat{\psi}=0.34$) \\
+Pooled Novel & Cohort ($n=16$) & \texttt{+1/+2} & $35$--$112$ & $\ge 17.1$ & $\ge 1.81$ & $26/131$ & $0.231$ & Excl.\ \gene{CAMKK2} ($\hat{\psi}=0.812$) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-% ============================================================================
-\section{Human 100-Vertebrate Audit, Population Selection, and Novel Leads}
-% ============================================================================
-
-Scanning all $20,919$ UCSC \texttt{knownCanonical} transcripts across the 100-vertebrate alignment in $1,066.5\,$s on 8 threads identifies $1,287$ unique genes at $\LambdaStar \ge 10\,$bits, $741$ at $\ge 15\,$bits, and $432$ at $\ge 20\,$bits, including $78$ microprotein-scale intervals spanning $35$--$49\,$aa (Figure~\ref{fig4}A, Table~\ref{tab4}).
+Scanning all $20,919$ UCSC \texttt{knownCanonical} human transcripts alongside $1,000$ matched real-data decoys generated by reversing codon order inside every coding exon isolates both real biology and residual calibration structure (Figure~\ref{fig4}A, Supplementary Table~S5). On raw scores without joint gating, 325 human transcripts and 13 real decoys reach $\LambdaStar \ge 15\,$bits, including an exon-reversed \gene{RBFOX2} decoy at $77.44\,$bits whose individual Frame-0 columns retain codon-wise conservation ($\Delta_{\mathrm{4D}} = +0.377$) even though junction stop depletion vanishes ($\ell_{\mathrm{MRF}} = 0.32\,$bits). Requiring joint evidence from both non-overlapping Layer~2 likelihoods in sense frames ($\LambdaStar \ge 17\,$bits, $\ell_{\mathrm{MRF}} \ge 1.5\,$bits, $z_{\mathrm{block}} \ge 1.75$) drops real-data decoy false positives to \textbf{$0/1,000$} across every threshold from $12$ to $30\,$bits while retaining $76$ human loci (Figure~\ref{fig4}C, Supplementary Table~S5).
 
 \begin{figure}[t!]
   \centering
   \includegraphics[width=\textwidth]{figures/rendered/fig4.pdf}
-  \caption{\textbf{Genome-wide human 100-vertebrate RESCODE audit, exact gnomAD CMH test, and CBE switches.}
-  (\textbf{A}) Ranked $\LambdaStar$ scores across mis-framed canonical isoforms (plum), six novel normal-GC dual-coding leads (orange), \gene{PRRC2A/B} case study benchmarks (red), peer-reviewed dual-coding controls (blue), and rejected cis-RNA/editing/bias controls (gray).
-  (\textbf{B}) Exact 3-stratum CpG-aware CMH odds ratios and $95\%$ confidence intervals for Frame-0-synonymous / alternative-frame nonsense sites in gnomAD v4.1.
-  (\textbf{C}) Automated bystander-free SpCas9-NGG and SpCas9-NG CBE single-nucleotide switches for \gene{PRRC2A/B} and top novel human leads.}
+  \caption{\textbf{Genome-wide 20,919-transcript human audit, gnomAD v4.1 selection, and empirical decoy triage.}
+  (\textbf{A}) $\LambdaStar$ versus Theorem~1 dinucleotide-MRF stop surprise $\ell_{\mathrm{MRF}}$ across human sense hits and $1,000$ real exon-reversed decoys, showing $0/1,000$ decoys inside the joint calibrated region.
+  (\textbf{B}) Theorem~4 exact 3-stratum gnomAD v4.1 CMH odds ratios and $95\%$ confidence intervals for Frame-0-synonymous / alternative-frame nonsense sites across controls and top novel human leads.
+  (\textbf{C}) Transparent triage of the 76 human hits passing the $0/1,000$-decoy gate alongside verified exclusions.}
   \label{fig4}
 \end{figure}
 
-As primary peer-reviewed validations in the human genome, RESCODE blindly recovers classic published dual-coding and frameshift loci. These are led by Swiss-Prot-verified \gene{LFTY1} in frame $+1$ at $82.45\,$bits across $176\,$aa, \gene{HEXD} in frame $+2$ at $61.13\,$bits across $147\,$aa, and the canonical IRE1-regulated $+1$ dual-coding transcription factor \gene{XBP1} at $55.23\,$bits across $94\,$aa with zero observed stops vs.\ $2.9$ expected \cite{yoshida2001}. Simultaneously, the adversarial $\GammaCis$ margin rejects established cis-acting RNA hairpins in \gene{SRSF3}, \gene{TRA2B}, and \gene{NOVA1}, the A-to-I editing duplex in \gene{GRIA2}, phase-bias control \gene{TAOK3}, and the non-dual-coding paralogous \gene{PRRC2C} N-terminal span at $-4.44\,$bits (Figure~\ref{fig4}A, Supplementary Table~S5).
+Triage of those 76 sense hits, together with \gene{HEXD} at $\ell_{\mathrm{MRF}}=1.39\,$bits, cleanly separates known annotations, literature controls, and novel leads (Figure~\ref{fig4}C, Supplementary Table~S6). Forty hits match annotated Swiss-Prot alternative isoforms or readthroughs, correctly reclassifying v1's \texttt{ENSG00000255835} readthrough and \gene{PLEKHA1} as known protein isoforms rather than hidden controls or novel microproteins. Nine hits lie in zinc-finger arrays or GC-rich tracts ($\mathrm{GC}_3 > 0.80$). Two represent our prior case studies \gene{PRRC2A} ($59.95\,$bits) and \gene{PRRC2B} ($54.05\,$bits), two recover peer-reviewed controls \gene{HEXD} ($143.04\,$bits) and \gene{POLG/POLGARF} ($32.18\,$bits) \cite{khan2020}, and \gene{CAMKK2} ($32.57\,$bits in $+1$) independently validates the dual-coding exon recently reported by Goubert et al.\ \cite{goubert2026}.
 
-As a recent human case study demonstrating joint evolutionary and population-genetic auditing, RESCODE ranks \gene{PRRC2B} at \#30 with $66.48\,$bits across $158\,$aa and \gene{PRRC2A} at \#54 with $51.68\,$bits across $142\,$aa. Applying Theorem~4 to gnomAD v4.1 variation across $807,162$ individuals \cite{chen2024} demonstrates strong purifying selection against Frame-0-synonymous / $+2$-nonsense variants in both \gene{PRRC2A}, with $\hat{\psi}_{\mathrm{MLE}} = 0.0429$ and $P = 1.15 \times 10^{-3}$, and \gene{PRRC2B}, with $\hat{\psi}_{\mathrm{MLE}} = 0.0602$ and $P = 1.10 \times 10^{-2}$. Together they yield a pooled odds ratio of $0.0414$ at $P = 9.06 \times 10^{-6}$ (Figure~\ref{fig4}B), whereas the paralogous \gene{PRRC2C} region shows neutral tolerance at $P = 0.549$ (Supplementary Table~S6). Pass-2 GTEx splice auditing excludes internal splicing across both loci with at least $98.95\%$ canonical junctions and identifies the suboptimal $+4\mathrm{T}$ Frame-0 initiation context and $183$-nt uoORF reinitiation spacer upstream of $+2$ \gene{alt-PRRC2A/B}.
+After removing all known isoforms, repeats, and prior literature, 16 clean novel human candidates survive (Table~\ref{tab3}, Supplementary Table~S6), none of which appear in GENCODE Phase-1 Ribo-seq ORFs \cite{mudge2022,chothani2026}, OpenProt~2.0 \cite{leblanc2024}, or X/Twitter posts. Fourteen translate non-repetitive peptides, led by serotonin receptor \gene{HTR3D} ($+2$, $79.84\,$bits) with a $59$-aa conserved span inside a $73$-aa stop-free ORF bearing an in-frame \texttt{ATG} at codon $+13$. Additional strong candidates include \gene{C1orf167} ($+1$, $99\,$aa with \texttt{ATG} at $+3$), \gene{MRPL24} ($+1$, $74\,$aa), \gene{PDGFD} ($+2$, $62\,$aa), and \gene{TMEM131} ($+2$, $57\,$aa). Two surviving loci are flagged explicitly for low-complexity repeats that warrant caution: \gene{REST} spans a 21-aa Frame-0 tandem repeat, and uncharacterized \gene{LTV1}-family fragment \texttt{ENSG00000280148} spans an acidic Asp/Glu tract.
 
-Auditing the remaining high-complexity human hits ($\mathrm{entropy} > 3.25$, $\Delta_{\mathrm{4D}} \ge 0.08$) against Ensembl GRCh38, GENCODE Ribo-seq ORFs \cite{mudge2022,chothani2026}, OpenProt~2.0 \cite{leblanc2024}, and prior dual-coding screens \cite{chung2007,lin2011,khan2020,nelson2020} validates known annotation phenomena while isolating genuinely novel leads (Table~\ref{tab4}). First, RESCODE catches canonical reference-isoform framing errors inside \texttt{knownCanonical}. For instance, \gene{ZNF781} scores $288.13\,$bits in frame $+2$ because \texttt{knownCanonical} retained a frameshifted zinc-finger isoform that GENCODE later reclassified as transcribed unprocessed pseudogene \texttt{NR\_173330.1}; similarly, \texttt{ENSG00000286098}, \gene{ZNF844}, and \gene{OR5G3} shift canonical zinc-finger or olfactory receptor sequences into $+2$. Second, exon-level and local-$\mathrm{GC}_3$ auditing separates two recognized genomic confounders documented in Supplementary Table~S5: Exon-1 CpG-island $\mathrm{GC}_3$ elevation across seven genes including \gene{SVEP1} and \gene{FAM174B}, and spliced multi-exon antisense overlaps such as \gene{ABI2} overlapping \gene{RAPH1}. Gene-level GENCODE Ribo-seq entries on those loci map to $5'$ UTR uORFs rather than internal alternative frames.
-
-Third, after removing all benchmarks, isoform errors, and compositional confounders, RESCODE discovers six novel, normal-GC human microprotein and overlap candidates (Table~\ref{tab4}). None appear in prior dual-coding screens, OpenProt~2.0, GENCODE Ribo-seq catalogs, X/Twitter searches, or any of the 299 Ensembl protein isoforms annotated across these six genes. The leading candidate in \gene{CCNI} spans $48\,$aa completely inside coding Exon~7 at $72.77\,$bits and stays $95\%$ stop-free, followed by \gene{CKAP2} at $44.03\,$bits in $+1$ with an in-frame \texttt{ATG} encoding a 47-aa peptide and \gene{CAMK4} at $37.92\,$bits inside a $100\%$ stop-free 87-aa span. Three compact candidates complete the set: \gene{KATNAL1} in $+2$ at $33.75\,$bits, AT-rich antisense \gene{S100PBP} completely inside coding Exon~3 at $31.81\,$bits with $z_{\mathrm{phase}} = +5.42$, and \gene{PLEKHA1} inside Exon~12 at $29.63\,$bits and $\Delta_{\mathrm{4D}} = +0.316$. Automatically designed bystander-free SpCas9-NGG and SpCas9-NG CBE knockout switches provide immediate reagents for experimental testing (Figure~\ref{fig4}C, Supplementary Table~S7).
-
-\begin{table}[t!]
-\centering
-\caption{\textbf{Human 100-vertebrate RESCODE audit across benchmarks, controls, isoform errors, and novel normal-GC leads.}}
-\label{tab4}
-\small
-\begin{tabularx}{\textwidth}{llrrrrrX}
-\toprule
-\textbf{Gene} & \textbf{Frame (Len)} & \textbf{$\LambdaStar$} & \textbf{$\Delta_{\mathrm{4D}}$} & \textbf{$z_{\mathrm{ph}}$} & \textbf{$\mathrm{GC}_{3,\mathrm{in}}$} & \textbf{Exons} & \textbf{Classification / Literature Audit} \\
-\midrule
-\gene{ZNF781} & \texttt{+2} ($185\,$aa) & $288.13$ & $+0.394$ & $+7.41$ & $0.45$ & --- & Mis-framed \texttt{NR\_173330.1} C2H2 ZF \\
-\texttt{ENSG..286098} & \texttt{+2} ($225\,$aa) & $143.83$ & $+0.172$ & $+7.75$ & $0.45$ & --- & Mis-framed C2H2 ZF isoform \\
-\gene{LFTY1} & \texttt{+1} ($176\,$aa) & $82.45$ & $+0.325$ & $+15.1$ & $0.46$ & --- & Peer-reviewed Swiss-Prot ($98.8\%$) \\
-\gene{CCNI} & \texttt{+2} ($48\,$aa) & $72.77$ & $+0.137$ & $+1.74$ & $0.54$ & $1$ (Ex7) & Novel lead ($95\%$ stop-free; $0/41$ ENSP) \\
-\gene{PRRC2B} & \texttt{+2} ($158\,$aa) & $66.48$ & $+0.269$ & $+7.27$ & $0.57$ & $1$ & Case study (gnomAD $P=0.011$) \\
-\gene{HEXD} & \texttt{+2} ($147\,$aa) & $61.13$ & $+0.306$ & $+7.78$ & $0.72$ & --- & Peer-reviewed dual-coding ($100\%$) \\
-\gene{XBP1} & \texttt{+1} ($94\,$aa) & $55.23$ & $+0.292$ & $+7.89$ & $0.53$ & --- & Peer-reviewed IRE1 frameshift \cite{yoshida2001} \\
-\gene{PRRC2A} & \texttt{+2} ($142\,$aa) & $51.68$ & $+0.221$ & $+5.69$ & $0.56$ & $1$ & Case study ($P=1.15\times 10^{-3}$) \\
-\gene{CKAP2} & \texttt{+1} ($48\,$aa) & $44.03$ & $+0.074$ & $+3.93$ & $0.29$ & $2$ & Novel \texttt{ATG}-init.\ 47-aa lead ($0/15$ ENSP) \\
-\gene{CAMK4} & \texttt{+2} ($49\,$aa) & $37.92$ & $+0.162$ & $+2.21$ & $0.59$ & $3$ & Novel lead ($100\%$ stop-free; $0/13$ ENSP) \\
-\gene{KATNAL1} & \texttt{+2} ($39\,$aa) & $33.75$ & $+0.229$ & $+2.36$ & $0.31$ & $2$ & Novel lead ($87\%$ stop-free; $0/22$ ENSP) \\
-\gene{S100PBP} & \texttt{-0} ($46\,$aa) & $31.81$ & $+0.085$ & $+5.42$ & $0.37$ & $1$ (Ex3) & Novel AT-rich antisense lead ($0/45$ ENSP) \\
-\gene{PLEKHA1} & \texttt{+2} ($43\,$aa) & $29.63$ & $+0.316$ & $+2.63$ & $0.56$ & $1$ (Ex12) & Novel lead ($91\%$ stop-free; $0/61$ ENSP) \\
-\gene{PRRC2C}, \gene{SRSF3} & \texttt{+2},\texttt{+1} & $-4.4, -5.0$ & $+0.14, 0.03$ & --- & --- & --- & Rejected paralog / cis-RNA controls \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Applying Theorem~4 across gnomAD v4.1 variants yields zero reference-base mismatches across all 21 tested loci (Supplementary Table~S7) and validates purifying selection across the long dual-coding controls. Pooled controls show an exact odds ratio of $\hat{\psi}_{\mathrm{MLE}} = 0.238$ at $P = 7.98 \times 10^{-6}$, driven individually by \gene{PRRC2A} ($P = 0.0019$), \gene{PRRC2B} ($P = 0.0020$), and peer-reviewed \gene{POLG} ($\hat{\psi} = 0.343$, $P = 0.0207$ at $\mathrm{AC} \ge 1$ and $P = 0.0124$ at $\mathrm{AC} \ge 2$). Among the 16 novel candidates, platelet-derived growth factor \gene{PDGFD} shows zero observed $+2$-nonsense variants across all 12 possible Frame-0-synonymous sites in 807,162 individuals versus $28$ of $111$ alt-sense variants ($\hat{\psi} = 0.00$, $P = 0.0350$). Both \gene{C1orf167} ($\hat{\psi} = 0.374$) and \gene{TMEM131} ($\hat{\psi} = 0.336$) also show modest stop depletion, though neither reaches statistical significance individually. Across the pooled cohort of 16 novel loci, however, stop-variant density does not depart from neutrality ($\hat{\psi} = 0.812$, $P = 0.231$, Table~\ref{tab3}), reflecting both the limited power of $3$--$15$ stop sites per short exon and the likelihood that a subset of conserved mammalian overlaps experience non-coding rather than protein-level constraint in humans.
 
 % ============================================================================
-\section{Discussion, Limitations, and Software Availability}
+% SECTION 7
 % ============================================================================
+\section{Limitations, Boundaries, and Code Availability}
 
-RESCODE brings genetic code shifts, programmed frameshifting, overlapping genes, and autoregulatory recoding locks together under one Minimum Description Length framework. Replacing Monte Carlo permutation with an exact $O(L)$ transfer-matrix lattice enables genome-wide conditioned shadowing across all alternative frames, while pairing the 3-phase transition tensor with an adversarial $\GammaCis$ baseline suppresses false positives from conserved RNA structures without external structure predictors.
-
-Our post-hoc literature and genomic audits also clarify three practical boundaries for genome-wide residual screens. First, whole-transcript codon priors can overestimate stop-depletion significance inside vertebrate Exon-1 CpG islands, where local $\mathrm{GC}_3$ reaches $0.70$--$0.90$, and across high-GC bacterial sub-clades in pan-family alignments, motivating local window-matched $\mathrm{GC}_3$ nulls in future releases. Second, antisense calls on spliced mRNA alignments must be intersected against coding exon boundaries to filter multi-exon spliced antisense artifacts in loci such as \gene{ABI2} and \gene{AMBN}, while repetitive coiled-coil tracts such as \gene{PRRC2C} (Supplementary Table~S5) require Shannon complexity filtering and population-genetic verification. Third, strict cis-resistance reduces sensitivity for very short microproteins under $45\,$aa unless offset by deep phylogenetic sampling as in phage spanins and the six prioritized human microprotein leads. Complete code, C++17 kernels, unit tests, and benchmark scripts are released under the MIT license at \url{https://github.com/koppikarp/rescode}.
+Honest benchmarking defines exact biological boundaries for RESCODE v2. First, requiring stronger amino-acid conservation than a protein-free RNA stem intentionally trades recall on lineage-young or intrinsically disordered overlapping proteins whose alternative frames evolve fast: experimentally validated \gene{CDKN2A} ($p14^{\mathrm{ARF}}$), \gene{ATXN1} (\gene{Alt-ATXN1}), \gene{PRNP}, and \gene{GNAS} score below zero under $\LambdaStar$, whereas \gene{FUS} scores $18.25\,$bits in $-0$ (Supplementary Table~S2). Programmed ribosomal frameshift junctions such as \gene{OAZ1} and \gene{PEG10} join sequential ORFs rather than long dual-coding overlaps and belong outside overlapping-gene panels. Second, although real-data exon reversal calibrates column-wise GC and amino-acid bias, it tests single-codon properties while scrambling stop junctions; multi-codon RNA stems remain best adjudicated experimentally. Third, candidate bacterial frameshift assemblies (\texttt{GCA\_038131935.1} and \texttt{GCA\_963728315.1}) and human leads such as \gene{PDGFD} and \gene{HTR3D} require Ribo-seq, proteomics, or sister-lineage sequencing for definitive confirmation. Complete source code, C++17 kernels, unit tests, and benchmark scripts are released under the MIT license at \url{https://github.com/koppikarp/rescode}, alongside all automated editing switch designs in Supplementary Table~S8.
 
 \subsection*{Use of AI-assisted tools}
 Large language model tools (Gemini 4 Neon) were used at the author's direction for exploratory screening, computational pipeline and figure-script generation, and initial manuscript drafting. The author independently verified all code, underlying datasets, statistical analyses, and scientific claims, and takes full responsibility for the content of the manuscript.
 
+% ============================================================================
+% REFERENCES
 % ============================================================================
 \begin{thebibliography}{99}
 \setlength{\itemsep}{2.0pt}
@@ -429,29 +409,24 @@ Large language model tools (Gemini 4 Neon) were used at the author's direction f
 \bibitem{nelson2020} Nelson, C. W., Ardern, Z. \& Wei, X. OLGenie: estimating natural selection to predict functional overlapping genes. \emph{Mol. Biol. Evol.} \textbf{37}, 2440--2449 (2020).
 \bibitem{sealfon2015} Sealfon, R. S. et al. FRESCO: finding regions of excess synonymous constraint in diverse viruses. \emph{Genome Biol.} \textbf{16}, 38 (2015).
 \bibitem{firth2014} Firth, A. E. Mapping overlapping functional elements embedded within the protein-coding regions of RNA viruses. \emph{Nucleic Acids Res.} \textbf{42}, 12425--12439 (2014).
-\bibitem{rissanen1978} Rissanen, J. Modeling by shortest data description. \emph{Automatica} \textbf{14}, 465--471 (1978).
-\bibitem{grunwald2007} Gr\"unwald, P. D. \emph{The Minimum Description Length Principle} (MIT Press, 2007).
-\bibitem{gerstein1994} Gerstein, M., Sonnhammer, E. L. L. \& Chothia, C. Volume changes in protein evolution. \emph{J. Mol. Biol.} \textbf{236}, 1067--1078 (1994).
 \bibitem{buchfink2021} Buchfink, B., Reuter, K. \& Drost, H.-G. Sensitive protein alignments at tree-of-life scale using DIAMOND. \emph{Nat. Methods} \textbf{18}, 366--368 (2021).
 \bibitem{uniprot2023} The UniProt Consortium. UniProt: the Universal Protein Knowledgebase in 2023. \emph{Nucleic Acids Res.} \textbf{51}, D523--D531 (2023).
+\bibitem{chen2024} Chen, S. et al. A genomic mutational constraint map using variation in 76,156 human genomes (gnomAD v4). \emph{Nature} \textbf{625}, 92--100 (2024).
+\bibitem{felsenstein1981} Felsenstein, J. Evolutionary trees from DNA sequences: a maximum likelihood approach. \emph{J. Mol. Evol.} \textbf{17}, 368--376 (1981).
+\bibitem{pace2011} Pace, L., Salvan, A. \& Sartori, N. Adjusting composite likelihood ratio statistics. \emph{Stat. Sin.} \textbf{21}, 129--148 (2011).
 \bibitem{fisher1935} Fisher, R. A. The logic of inductive inference. \emph{J. R. Stat. Soc.} \textbf{98}, 39--82 (1935).
 \bibitem{cochran1954} Cochran, W. G. Some methods for strengthening the common $\chi^2$ tests. \emph{Biometrics} \textbf{10}, 417--451 (1954).
-\bibitem{gtex2020} GTEx Consortium. The GTEx Consortium atlas of genetic regulatory effects across human tissues. \emph{Science} \textbf{369}, 1318--1330 (2020).
 \bibitem{cook2021} Cook, R. et al. INfrastructure for a PHAge REference Database: identification of large-scale biases in the current collection of cultured phage genomes. \emph{PHAGE} \textbf{2}, 214--223 (2021).
-\bibitem{chen2024} Chen, S. et al. A genomic mutational constraint map using variation in 76,156 human genomes (gnomAD v4). \emph{Nature} \textbf{625}, 92--100 (2024).
-\bibitem{mir2012} Mir, K., Neuhaus, K., Scherer, S., Bossert, M. \& Schober, S. Predicting statistical properties of open reading frames in bacterial genomes. \emph{PLoS ONE} \textbf{7}, e45103 (2012).
-\bibitem{chung2007} Chung, W.-Y., Wadhawan, S., Szklarczyk, R., Pond, S. K. \& Nekrutenko, A. A first look at ARFome: dual-coding genes in mammalian genomes. \emph{PLoS Comput. Biol.} \textbf{3}, e91 (2007).
-\bibitem{khan2020} Khan, Y. A. et al. Evidence for a novel overlapping coding sequence in \emph{POLG} initiated at a CUG start codon. \emph{BMC Biol.} \textbf{18}, 25 (2020).
-\bibitem{mudge2022} Mudge, J. M. et al. Standardized annotation of translated open reading frames. \emph{Nat. Biotechnol.} \textbf{40}, 994--999 (2022).
-\bibitem{leblanc2024} Leblanc, S. et al. OpenProt 2.0 builds a path to the functional characterization of alternative proteins. \emph{Nucleic Acids Res.} \textbf{52}, D522--D528 (2024).
-\bibitem{chothani2026} Chothani, S. et al. An expanded reference catalog of translated open reading frames for biomedical research. \emph{Nucleic Acids Res.} \textbf{54}, gkag234 (2026).
 \bibitem{yamao1985} Yamao, F. et al. UGA is read as tryptophan in \emph{Mycoplasma capricolum}. \emph{Proc. Natl. Acad. Sci. U.S.A.} \textbf{82}, 2306--2309 (1985).
 \bibitem{campbell2013} Campbell, J. H. et al. UGA is an additional glycine codon in uncultured SR1 bacteria from the human microbiota. \emph{Proc. Natl. Acad. Sci. U.S.A.} \textbf{110}, 5540--5545 (2013).
 \bibitem{renaudin1990} Renaudin, J., Aullo, P., Vignault, J. C. \& Bove, J. M. Complete nucleotide sequence of the genome of \emph{Spiroplasma citri} virus SpV1-R8A2 B. \emph{Nucleic Acids Res.} \textbf{18}, 1293 (1990).
-\bibitem{sanger1977} Sanger, F. et al. Nucleotide sequence of bacteriophage $\phi$X174 DNA. \emph{Nature} \textbf{265}, 687--695 (1977).
-\bibitem{summer2007} Summer, E. J. et al. Rz/Rz1 lysis gene equivalents in phages of Gram-negative hosts. \emph{J. Mol. Biol.} \textbf{373}, 1098--1112 (2007).
-\bibitem{yoshida2001} Yoshida, H., Matsui, T., Yamamoto, A., Okada, T. \& Mori, K. XBP1 mRNA is induced by ATF6 and spliced by IRE1 in response to ER stress to produce a highly active transcription factor. \emph{Cell} \textbf{107}, 881--891 (2001).
 \bibitem{xu2026} Xu, R. (\texttt{@small\_LM}). Programmed \texttt{+1:CGG} ribosomal frameshifting in uncultured \emph{Clostridia} order TANB77. X/Twitter post, \url{https://x.com/small_LM/status/2122396301539115056} (2026).
+\bibitem{summer2007} Summer, E. J. et al. Rz/Rz1 lysis gene equivalents in phages of Gram-negative hosts. \emph{J. Mol. Biol.} \textbf{373}, 1098--1112 (2007).
+\bibitem{khan2020} Khan, Y. A. et al. Evidence for a novel overlapping coding sequence in \emph{POLG} initiated at a CUG start codon. \emph{BMC Biol.} \textbf{18}, 25 (2020).
+\bibitem{goubert2026} Goubert, D. et al. Alternatively spliced dual-coding regions contribute to the human gene regulatory program. \emph{bioRxiv} (2026).
+\bibitem{mudge2022} Mudge, J. M. et al. Standardized annotation of translated open reading frames. \emph{Nat. Biotechnol.} \textbf{40}, 994--999 (2022).
+\bibitem{chothani2026} Chothani, S. et al. An expanded reference catalog of translated open reading frames for biomedical research. \emph{Nucleic Acids Res.} \textbf{54}, gkag234 (2026).
+\bibitem{leblanc2024} Leblanc, S. et al. OpenProt 2.0 builds a path to the functional characterization of alternative proteins. \emph{Nucleic Acids Res.} \textbf{52}, D522--D528 (2024).
 \end{thebibliography}
 
 \end{document}

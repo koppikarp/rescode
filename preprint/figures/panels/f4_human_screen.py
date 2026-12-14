@@ -1,91 +1,87 @@
-"""Figure 4, Panel A: Genome-wide human 100-vertebrate RESCODE Lambda* across controls and novel leads."""
+"""Figure 4, Panel A: Genome-wide 20,919-transcript human scan vs 1,000 real exon-reversed decoys."""
 import json
 import numpy as np
-import matplotlib.patches as mpatches
 from style import PAL, RES_DIR
 
 
 def draw(fig):
     ax = fig.add_subplot(111)
-    d = json.loads((RES_DIR / "master_rescode_results.json").read_text())["human_100way_audit"]
-    nc = d["named_controls"]
-    hc = d["high_complexity_d4d_leads"]
+    g3h = json.loads((RES_DIR / "gate3_dual_sweep.json").read_text())["human"]
+    tr = json.loads((RES_DIR / "gate3c_human_triage.json").read_text())["classes"]
 
-    micro = d["novel_microproteins_35_49aa"]
+    hits = g3h["hits_ge12b"]
+    decoys = g3h["decoy_hits_ge10b"]
 
-    picked = []
-    seen = set()
+    # Background sense hits that did not pass or other classes (gray)
+    # Highlight: Peer-reviewed (blue), Goubert 2026 CAMKK2 (green), PRRC2A/B (red), Clean novel leads (orange), Decoys (black x)
+    ctrl_genes = {r["gene"] for r in tr["peer_reviewed_control"]}
+    prrc_genes = {r["gene"] for r in tr["prior_preprint_prrc2"]}
+    novel_all = {r["gene"] for r in tr["clean_novel_human_lead"]} - {"CAMKK2"}
 
-    def add_item(lbl, rec, cat):
-        if lbl in seen:
-            return
-        seen.add(lbl)
-        picked.append((lbl, rec["lambda_star"], rec["delta_4d"], cat, rec["frame"], rec["len_aa"]))
+    # Plot all sense hits >= 12b in light gray
+    bg_x = [h["ell_mrf_bits"] for h in hits if h["frame"] in ("+1", "+2") and h["gene"] not in (ctrl_genes | prrc_genes | novel_all | {"CAMKK2"})]
+    bg_y = [h["lambda_star"] for h in hits if h["frame"] in ("+1", "+2") and h["gene"] not in (ctrl_genes | prrc_genes | novel_all | {"CAMKK2"})]
+    ax.scatter(bg_x, bg_y, s=11, color=PAL["gamma0"], alpha=0.65, edgecolors="none", label="Other sense hits (isoforms/GC/ZNF)", zorder=2)
 
-    for g in ("PRRC2B", "PRRC2A"):
-        add_item(g, nc[g], "prrc2")
-    for g in ("ZNF781", "ENSG00000286098"):
-        for r in hc:
-            if r["gene"] == g:
-                add_item(f"{g} (iso)" if g != "ENSG00000286098" else "ENSG..286098 (iso)", r, "isoform")
-                break
-    for g in ("CCNI", "CKAP2", "CAMK4", "KATNAL1", "S100PBP", "PLEKHA1"):
-        for r in list(hc) + list(micro):
-            if r["gene"] == g:
-                add_item(g, r, "novel")
-                break
-    for r in hc:
-        if r.get("known_human_sprot"):
-            sname = r["sprot_match"]["sseqid"].split("|")[-1].split("_")[0]
-            if sname in ("LFTY1", "XBP1", "HEXD"):
-                add_item(f"{sname} (known)", r, "known")
-    for g, lbl in (
-        ("NOVA1", "NOVA1 (cis)"),
-        ("GRIA2", "GRIA2 (edit)"),
-        ("TAOK3", "TAOK3 (bias)"),
-        ("TRA2B", "TRA2B (cis)"),
-        ("PRRC2C_paralog_span", "PRRC2C (ctrl)"),
-        ("SRSF3", "SRSF3 (cis)"),
-    ):
-        if g in nc:
-            add_item(lbl, nc[g], "ctrl")
+    # Decoys >= 10b
+    dx = [d["ell_mrf_bits"] for d in decoys if d["frame"] in ("+1", "+2")]
+    dy = [d["score"] for d in decoys if d["frame"] in ("+1", "+2")]
+    dx_anti = [d["ell_mrf_bits"] for d in decoys if d["frame"] not in ("+1", "+2")]
+    dy_anti = [d["score"] for d in decoys if d["frame"] not in ("+1", "+2")]
+    ax.scatter(dx_anti, dy_anti, s=18, marker="x", color=PAL["rule"], lw=0.8, label="Real decoys (antisense)", zorder=3)
+    ax.scatter(dx, dy, s=24, marker="x", color=PAL["ink"], lw=1.0, label="Real decoys (sense)", zorder=4)
 
-    picked.sort(key=lambda x: x[1], reverse=True)
-    x = np.arange(len(picked))
-    vals = [p[1] for p in picked]
-    cat_col = {
-        "prrc2": PAL["tard"],
-        "novel": PAL["ochre"],
-        "isoform": PAL["plum"],
-        "known": PAL["rescode"],
-        "ctrl": PAL["gamma0"],
-    }
-    cols = [cat_col[p[3]] for p in picked]
+    def _pts(recs):
+        return [float(r["ell_mrf_bits"]) for r in recs], [float(r["lambda_star"]) for r in recs]
 
-    ax.bar(x, vals, color=cols, width=0.66)
-    ax.axhline(0, color=PAL["ink"], lw=0.6)
-    ax.axhline(15, ls="--", color=PAL["rule"], lw=0.7)
+    px, py = _pts(tr["peer_reviewed_control"])
+    ax.scatter(px, py, s=36, color=PAL["rescode"], edgecolors=PAL["ink"], linewidths=0.5, label="Peer-reviewed (HEXD, POLG)", zorder=6)
 
-    for xi, (lbl, v, d4d, cat, fr, laa) in enumerate(picked):
-        if v >= 0:
-            y_pos = max(v + 6, 17.5 if v < 10 else v + 6)
-            ax.text(xi, y_pos, f"{v:.0f}", ha="center", va="bottom", fontsize=5.3, color=PAL["ink"],
-                    fontweight="bold" if cat in ("prrc2", "novel", "isoform") else "normal")
-        else:
-            ax.text(xi, v - 6, f"{v:.1f}", ha="center", va="top", fontsize=5.3, color=PAL["ink"])
+    rx, ry = _pts(tr["prior_preprint_prrc2"])
+    ax.scatter(rx, ry, s=36, color=PAL["tard"], edgecolors=PAL["ink"], linewidths=0.5, label="PRRC2A/B (prior preprint)", zorder=6)
 
-    ax.set_xticks(x)
-    ax.set_xticklabels([f"{p[0]}\n({p[4]},{p[5]}aa)" for p in picked],
-                       fontsize=5.2, rotation=32, ha="right", color=PAL["ink"])
-    ax.set_ylim(-28, 325)
-    ax.set_ylabel(r"Adversarial MDL $\Lambda^*$ (bits)", fontsize=7.0, color=PAL["ink"])
-    ax.tick_params(axis="y", labelsize=6.0, colors=PAL["ink"])
+    cam_recs = [r for r in tr["clean_novel_human_lead"] if r["gene"] == "CAMKK2"]
+    cx, cy = _pts(cam_recs)
+    ax.scatter(cx, cy, s=36, color=PAL["c5"], edgecolors=PAL["ink"], linewidths=0.5, label="CAMKK2 (Goubert et al. 2026)", zorder=6)
 
-    handles = [
-        mpatches.Patch(fc=PAL["ochre"], label="Novel normal-GC leads"),
-        mpatches.Patch(fc=PAL["plum"], label="Mis-framed canonical isoforms"),
-        mpatches.Patch(fc=PAL["tard"], label="PRRC2A/B case study (+2)"),
-        mpatches.Patch(fc=PAL["rescode"], label="Peer-reviewed benchmarks"),
-        mpatches.Patch(fc=PAL["gamma0"], label="Rejected controls / cis-RNA"),
+    nov_recs = [r for r in tr["clean_novel_human_lead"] if r["gene"] != "CAMKK2"]
+    nx, ny = _pts(nov_recs)
+    ax.scatter(nx, ny, s=32, color=PAL["ochre"], edgecolors=PAL["ink"], linewidths=0.5, label="Clean novel human leads (n=16)", zorder=5)
+
+    # Label key points cleanly without crowding
+    annots = [
+        ("HEXD", 1.39, 143.04, (2.2, 147)),
+        ("HTR3D", 14.3, 79.84, (4.3, 93)),
+        ("PRRC2A", 10.86, 59.95, (7.8, 66)),
+        ("PRRC2B", 11.82, 54.05, (13.8, 50)),
+        ("REST (rep.)", 8.9, 58.71, (5.2, 74)),
+        ("C1orf167", 7.1, 46.14, (4.8, 52)),
+        ("MRPL24", 4.6, 38.51, (3.2, 43)),
+        ("CAMKK2", 6.2, 32.63, (6.5, 36)),
+        ("POLG", 12.5, 32.18, (13.6, 36)),
+        ("PDGFD", 7.2, 26.36, (7.6, 26)),
+        ("RBFOX2 decoy (+2)", 0.32, 77.44, (1.2, 102)),
     ]
-    ax.legend(handles=handles, frameon=False, fontsize=5.8, loc="upper right", ncol=2, labelcolor=PAL["ink"])
+    # Look up exact coords for named points
+    by_gene = {r["gene"]: r for r in tr["peer_reviewed_control"] + tr["prior_preprint_prrc2"] + tr["clean_novel_human_lead"]}
+    for gname, _, _, (tx, ty) in annots:
+        if gname.startswith("RBFOX2"):
+            x0, y0 = 0.322, 77.439
+        else:
+            gk = gname.split()[0]
+            r = by_gene[gk]
+            x0, y0 = float(r["ell_mrf_bits"]), float(r["lambda_star"])
+        ax.annotate(gname, xy=(x0, y0), xytext=(tx, ty), fontsize=5.1, color=PAL["ink"],
+                    fontweight="bold" if gname in ("HEXD", "POLG", "HTR3D", "PRRC2A", "PRRC2B", "PDGFD") else "normal",
+                    arrowprops=dict(arrowstyle="-", color=PAL["ink"], lw=0.45, shrinkA=0, shrinkB=2))
+
+    ax.axvline(1.5, ls="--", color=PAL["rescode"], lw=0.8)
+    ax.axhline(17.0, ls="--", color=PAL["rescode"], lw=0.8)
+    ax.text(1.75, 118, "Calibrated gate:\n0/1,000 decoys", fontsize=5.4, fontweight="bold", color=PAL["ink"])
+
+    ax.set_xlim(-0.5, 21.5)
+    ax.set_ylim(8, 165)
+    ax.set_xlabel(r"Theorem 1 dinucleotide-MRF stop surprise $\ell_{\mathrm{MRF}}$ (bits)", fontsize=7.0, color=PAL["ink"])
+    ax.set_ylabel(r"Adversarial composite margin $\Lambda^*$ (bits)", fontsize=7.0, color=PAL["ink"])
+    ax.tick_params(labelsize=6.0, colors=PAL["ink"])
+    ax.legend(frameon=False, fontsize=5.1, loc="upper right", ncol=2, columnspacing=0.6, labelcolor=PAL["ink"])

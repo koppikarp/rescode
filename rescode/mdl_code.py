@@ -26,12 +26,46 @@ from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 import numpy as np
 from scipy import stats
 
-from rescode.genetics import CODONS, PROK_STARTS, STANDARD_TABLE_STR, revcomp
+from rescode.genetics import (
+    AA_LIST,
+    AA_TO_INT,
+    CODONS,
+    CODON_TO_IDX,
+    LG_PI,
+    PROK_STARTS,
+    STANDARD_TABLE_STR,
+    lg_transition_matrix,
+    revcomp,
+)
 
 VALID_BASES = set("ACGT")
 STOPS_STD = {"TAA", "TAG", "TGA"}
 BS = chr(92)
 BTOP_RE = re.compile(r"(\d+|\\-|/-|[A-Z*-]{2})")
+
+# Precompute binned evolutionary LG mixture log2-likelihood tables for pident 30..100 (5% bins)
+_PIDENT_BINS = np.arange(30.0, 101.0, 5.0, dtype=np.float64)  # 15 bins
+_N_PBINS = len(_PIDENT_BINS)
+_LG_EPS = 0.05
+_LOG2_PI_LG = np.log2(np.maximum(LG_PI, 1e-12))
+_LOG2_M_LG = np.zeros((_N_PBINS, 20, 20), dtype=np.float64)  # [bin, anc_aa, obs_aa]
+for _bi, _pid in enumerate(_PIDENT_BINS):
+    _pid_frac = min(max(_pid / 100.0, 0.25), 0.96)
+    _t = -0.85 * math.log(max((_pid_frac - 0.05) / 0.95, 0.15))
+    _p_lg = lg_transition_matrix(_t)
+    _mix = (1.0 - _LG_EPS) * _p_lg + _LG_EPS * LG_PI[None, :]
+    _LOG2_M_LG[_bi] = np.log2(np.maximum(_mix, 1e-12))
+
+# Precomputed canonical AA integer index for all 64 codons (-1 for stops)
+_STD_AA_INT = np.array(
+    [-1 if STANDARD_TABLE_STR[c] == "*" else AA_TO_INT[STANDARD_TABLE_STR[c]] for c in CODONS],
+    dtype=np.int32,
+)
+
+
+def _pident_to_bin(pident: float) -> int:
+    idx = int(round((min(max(pident, 30.0), 100.0) - 30.0) / 5.0))
+    return min(max(idx, 0), _N_PBINS - 1)
 
 
 def read_fasta_any(path: str | Path) -> Dict[str, str]:
@@ -270,8 +304,20 @@ def score_genome_code_residuals(
     min_aligned_codons: int = 3000,
 ) -> Dict[str, object]:
     """
-    Score all 4 symbol-table residual classes (sense->stop, stop->sense, sense->sense,
-    codon-specific +-1 frameshift) for a single genome or phage from its DIAMOND hits.
+    Composition-invariant, homopolymer-masked evolutionary likelihood & conditional
+    decoding-table residual engine (RESCODE v2 Gamma_code vs Gamma_0).
+
+    Evaluates four strictly conditional, non-double-counting channels:
+      1. Sense->Stop (c -> *): Disjoint C-terminal capture (Event A) + premature
+         truncation (Event B) against c's own interior rate + internal LG bleed-through
+         likelihood against canonical AA conservation (Event C).
+      2. Stop->Sense (s -> a): Evolutionary LG mixture likelihood ratio over background
+         LG stationary frequencies across internal stop codons (no arbitrary gene bonuses).
+      3. Sense->Sense (c -> a'): Evolutionary LG mixture likelihood ratio over canonical
+         C_0(c) across conserved internal sites (length- and GC3-invariant).
+      4. Programmed Frameshift (+1/-1 at c): Homopolymer-masked (>= 4 nt) per-occurrence
+         slip-rate Binomial LLR against genome-wide non-homopolymer indel rate plus
+         post-slip conserved amino-acid specificity.
     """
     hits_sorted = sorted(hits, key=lambda h: h["bitscore"], reverse=True)
     kept_hits: List[dict] = []
@@ -294,33 +340,43 @@ def score_genome_code_residuals(
         intervals_by_cs[(c, strand)].append((s, e))
         kept_hits.append(h)
 
-    cod_to_aa: Dict[str, Counter] = defaultdict(Counter)
-    cod_total: Counter = Counter()
+    # Counts matrix [codon 0..63, pident_bin 0..14, obs_aa 0..19]
+    obs_counts_by_bin = np.zeros((64, _N_PBINS, 20), dtype=np.int64)
+    cod_total = np.zeros(64, dtype=np.int64)
+    cod_genes: List[set] = [set() for _ in range(64)]
+
+    # Disjoint C-terminal (Event A) and premature truncation (Event B) counts
     cterm_exact_next: Counter = Counter()
     cterm_win_codons: Counter = Counter()
     premature_next_cod: Counter = Counter()
-    cterm_dn_seqs: Dict[str, List[str]] = defaultdict(list)
-    int_dn_seqs: Dict[str, List[str]] = defaultdict(list)
 
-    internal_stop_aa: Dict[str, Counter] = defaultdict(Counter)
+    # Stop->Sense internal observations
+    internal_stop_bins = np.zeros((3, _N_PBINS, 20), dtype=np.int64)  # TAA, TAG, TGA
     internal_stop_genes: Dict[str, set] = defaultdict(set)
+    stop_to_slot = {"TAA": 0, "TAG": 1, "TGA": 2}
 
+    # Homopolymer-masked (>= 4 nt) +-1 frameshift events + post-slip AA context
     plus1_cod: Counter = Counter()
     minus1_cod: Counter = Counter()
+    plus1_genes: Dict[str, set] = defaultdict(set)
+    minus1_genes: Dict[str, set] = defaultdict(set)
+    plus1_post_aa: Dict[str, Counter] = defaultdict(Counter)
+    minus1_post_aa: Dict[str, Counter] = defaultdict(Counter)
     total_plus1 = 0
     total_minus1 = 0
 
     for h in kept_hits:
         c = h["contig"]
+        sseqid = h["sseqid"]
         qframe = h["qframe"]
         dna = revcomp(h["qseq"]) if qframe < 0 else h["qseq"]
         dna = dna.upper()
         dna_len = len(dna)
         btop = h["btop"]
-        pident = h["pident"]
-        sstart, send, slen = h["sstart"], h["send"], h["slen"]
+        pident = float(h["pident"])
+        pbin = _pident_to_bin(pident)
+        send, slen = h["send"], h["slen"]
 
-        # Downstream helper if contigs provided; otherwise only internal stats + qseq bounds
         dn = ""
         if contigs is not None and c in contigs:
             ctg_seq = contigs[c]
@@ -332,84 +388,111 @@ def score_genome_code_residuals(
                 p1 = h["qend"] - 1
                 dn = revcomp(ctg_seq[max(0, p1 - 60) : p1])
 
+        # Disjoint boundary capture (Event A: send >= slen - 2; Event B: send <= slen - 20)
         if pident >= 38.0 and dn:
-            if send >= slen - 3:
+            if send >= slen - 2:
                 off = (slen - send) * 3
                 if off + 4 <= len(dn):
                     ec = dn[off : off + 3]
                     if set(ec) <= VALID_BASES:
                         cterm_exact_next[ec] += 1
-                        cterm_dn_seqs[ec].append(dn[off + 3 : off + 35])
                 found_canon_stop = False
-                for k in range(0, min(len(dn) - 3, 30), 3):
+                for k in range(0, min(len(dn) - 3, 24), 3):
                     cod = dn[k : k + 3]
                     if cod in STOPS_STD:
-                        if k <= off + 12:
+                        if k <= off + 6:
                             found_canon_stop = True
                         break
                 if not found_canon_stop:
-                    for k in range(off, min(len(dn) - 2, off + 15), 3):
+                    for k in range(off, min(len(dn) - 2, off + 12), 3):
                         wc = dn[k : k + 3]
                         if len(wc) == 3 and set(wc) <= VALID_BASES:
                             cterm_win_codons[wc] += 1
-            elif send < slen - 25 and h["aln_len"] >= 70 and len(dn) >= 3:
+            elif send <= slen - 20 and h["aln_len"] >= 70 and len(dn) >= 3:
                 pc = dn[0:3]
                 if set(pc) <= VALID_BASES:
                     premature_next_cod[pc] += 1
 
-        # Walk BTOP
+        # Walk BTOP tokens
         nt = 0
         aa_idx = 0
         aln_aa_est = h["aln_len"]
         margin = 10
         tokens = BTOP_RE.findall(btop)
-        for t in tokens:
+        n_tok = len(tokens)
+        for ti, t in enumerate(tokens):
             if t[0].isdigit():
                 k = int(t)
                 if pident >= 40.0:
-                    for j in range(k):
-                        pos_aa = aa_idx + j
-                        if margin <= pos_aa < aln_aa_est - margin:
-                            cod = dna[nt + 3 * j : nt + 3 * j + 3]
-                            if len(cod) == 3 and set(cod) <= VALID_BASES:
-                                aa = STANDARD_TABLE_STR[cod]
-                                if aa != "*":
-                                    cod_to_aa[cod][aa] += 1
-                                    cod_total[cod] += 1
-                                    if len(int_dn_seqs[cod]) < 400 and nt + 3 * j + 33 <= dna_len:
-                                        int_dn_seqs[cod].append(dna[nt + 3 * j + 3 : nt + 3 * j + 33])
+                    j_lo = max(0, margin - aa_idx)
+                    j_hi = min(k, (aln_aa_est - margin) - aa_idx)
+                    for j in range(j_lo, j_hi):
+                        cod = dna[nt + 3 * j : nt + 3 * j + 3]
+                        cidx = CODON_TO_IDX.get(cod)
+                        if cidx is not None:
+                            aa_int = int(_STD_AA_INT[cidx])
+                            if aa_int >= 0:
+                                obs_counts_by_bin[cidx, pbin, aa_int] += 1
+                                cod_total[cidx] += 1
+                                cod_genes[cidx].add(sseqid)
                 nt += 3 * k
                 aa_idx += k
             elif t == BS + "-":
                 if margin <= aa_idx < aln_aa_est - margin and 6 <= nt <= dna_len - 7:
                     _, hl = _max_homopolymer_around(dna, nt)
-                    if hl < 6:
+                    if hl < 4:
                         total_plus1 += 1
                         cod = dna[nt : nt + 3]
                         if set(cod) <= VALID_BASES:
                             plus1_cod[cod] += 1
+                            plus1_genes[cod].add(sseqid)
+                            # Check next residue amino acid after +1 slip
+                            if ti + 1 < n_tok:
+                                nxt_tok = tokens[ti + 1]
+                                if nxt_tok[0].isdigit() and nt + 4 <= dna_len:
+                                    post_c = dna[nt + 1 : nt + 4]
+                                    if set(post_c) <= VALID_BASES:
+                                        paa = STANDARD_TABLE_STR[post_c]
+                                        if paa != "*":
+                                            plus1_post_aa[cod][paa] += 1
+                                elif len(nxt_tok) == 2 and nxt_tok[1] in AA_TO_INT and nxt_tok[1] != "*":
+                                    plus1_post_aa[cod][nxt_tok[1]] += 1
                 nt += 1
             elif t == "/-":
                 if margin <= aa_idx < aln_aa_est - margin and 6 <= nt <= dna_len - 7:
                     _, hl = _max_homopolymer_around(dna, nt - 1)
-                    if hl < 6:
+                    if hl < 4:
                         total_minus1 += 1
                         cod = dna[nt - 3 : nt]
                         if set(cod) <= VALID_BASES:
                             minus1_cod[cod] += 1
+                            minus1_genes[cod].add(sseqid)
+                            if ti + 1 < n_tok:
+                                nxt_tok = tokens[ti + 1]
+                                if nxt_tok[0].isdigit() and nt + 2 <= dna_len:
+                                    post_c = dna[nt - 1 : nt + 2]
+                                    if set(post_c) <= VALID_BASES:
+                                        paa = STANDARD_TABLE_STR[post_c]
+                                        if paa != "*":
+                                            minus1_post_aa[cod][paa] += 1
+                                elif len(nxt_tok) == 2 and nxt_tok[1] in AA_TO_INT and nxt_tok[1] != "*":
+                                    minus1_post_aa[cod][nxt_tok[1]] += 1
                 nt -= 1
             else:
                 q_ch, s_ch = t[0], t[1]
                 if q_ch != "-" and s_ch != "-":
                     if margin <= aa_idx < aln_aa_est - margin and nt + 3 <= dna_len:
                         cod = dna[nt : nt + 3]
-                        if set(cod) <= VALID_BASES:
-                            if pident >= 40.0 and s_ch != "*":
-                                cod_to_aa[cod][s_ch] += 1
-                                cod_total[cod] += 1
-                            if cod in STOPS_STD and s_ch != "*":
-                                internal_stop_aa[cod][s_ch] += 1
-                                internal_stop_genes[cod].add(h["sseqid"])
+                        cidx = CODON_TO_IDX.get(cod)
+                        if cidx is not None and s_ch in AA_TO_INT and s_ch != "*":
+                            s_ai = AA_TO_INT[s_ch]
+                            if pident >= 40.0 and _STD_AA_INT[cidx] >= 0:
+                                obs_counts_by_bin[cidx, pbin, s_ai] += 1
+                                cod_total[cidx] += 1
+                                cod_genes[cidx].add(sseqid)
+                            if cod in stop_to_slot and pident >= 38.0:
+                                internal_stop_bins[stop_to_slot[cod], pbin, s_ai] += 1
+                                internal_stop_genes[cod].add(sseqid)
                     nt += 3
                     aa_idx += 1
                 elif q_ch != "-":
@@ -417,107 +500,68 @@ def score_genome_code_residuals(
                 elif s_ch != "-":
                     aa_idx += 1
 
-    tot_aligned_codons = sum(cod_total.values())
+    tot_aligned_codons = int(np.sum(cod_total))
     tot_cterm_exact = sum(cterm_exact_next.values())
     tot_cterm_win = sum(cterm_win_codons.values())
+    tot_premature = sum(premature_next_cod.values())
 
-    # Estimate GC3 from conserved aligned codons for zero-external-prior synonymous baseline
-    gc3_cnt = sum(cod_total[c] for c in CODONS if c not in STOPS_STD and c[2] in ("G", "C"))
+    gc3_cnt = int(sum(int(cod_total[i]) for i, c in enumerate(CODONS) if c not in STOPS_STD and c[2] in ("G", "C")))
     gc3 = gc3_cnt / tot_aligned_codons if tot_aligned_codons > 0 else 0.5
     gc3 = min(max(gc3, 0.10), 0.90)
 
-    # Synonymous family totals
-    aa_totals: Dict[str, int] = defaultdict(int)
-    for c, cnt in cod_total.items():
-        aa_totals[STANDARD_TABLE_STR[c]] += cnt
+    # Vectorized exact evolutionary LG log2-likelihoods for all 64 codons across 20 target AAs!
+    # ll_vs_bg[c, a] = sum_{i in int(c)} log2( M_LG(b_i | a, t_i) / pi_LG(b_i) )
+    ll_vs_bg = np.einsum("cpo,pao->ca", obs_counts_by_bin.astype(np.float64), _LOG2_M_LG)
+    bg_term = np.einsum("cpo,o->c", obs_counts_by_bin.astype(np.float64), _LOG2_PI_LG)
+    ll_vs_bg = ll_vs_bg - bg_term[:, None]
 
-    # 1. Sense-to-stop MDL scoring across all 61 sense codons
+    # 1. Sense-to-Stop (Disjoint Event A + Event B + Event C internal bleed likelihood)
     best_s2stop_mdl = 0.0
     best_s2stop_cod = ""
     best_s2stop_detail: Dict[str, object] = {}
 
-    if tot_aligned_codons >= min_aligned_codons and (tot_cterm_exact >= 12 or tot_cterm_win >= 15):
-        for cod in CODONS:
-            if cod in STOPS_STD:
+    if tot_aligned_codons >= min_aligned_codons and (tot_cterm_exact >= 10 or tot_cterm_win >= 12):
+        for cidx, cod in enumerate(CODONS):
+            a0 = int(_STD_AA_INT[cidx])
+            if a0 < 0:
                 continue
-            k_int = cod_total[cod]
-            int_rate = k_int / tot_aligned_codons
+            k_int = int(cod_total[cidx])
+            int_rate = k_int / max(tot_aligned_codons, 1)
             ct_cnt = cterm_exact_next[cod]
             win_cnt = cterm_win_codons[cod]
             pm_cnt = premature_next_cod[cod]
-
-            # Must show substantial C-terminal signal and internal rarity
             if ct_cnt < 4 and win_cnt < 6:
                 continue
-            enr1 = (
-                (ct_cnt / tot_cterm_exact) / max(int_rate, 1e-5)
-                if (tot_cterm_exact >= 12 and ct_cnt >= 4)
-                else 0.0
-            )
-            enr2 = (
-                (win_cnt / tot_cterm_win) / max(int_rate, 1e-5)
-                if (tot_cterm_win >= 15 and win_cnt >= 6)
-                else 0.0
-            )
+
+            enr1 = ((ct_cnt / tot_cterm_exact) / max(int_rate, 1e-6)) if (tot_cterm_exact >= 10 and ct_cnt >= 4) else 0.0
+            enr2 = ((win_cnt / tot_cterm_win) / max(int_rate, 1e-6)) if (tot_cterm_win >= 12 and win_cnt >= 6) else 0.0
             enr = max(enr1, enr2)
             if enr < 5.0:
                 continue
 
-            # C-terminal LLR (bits)
-            llr_term = max(
-                _binom_one_sided_llr_bits(ct_cnt, tot_cterm_exact, max(int_rate, 1e-5), greater=True)
-                if tot_cterm_exact >= 12 and ct_cnt >= 4
+            # Event A: C-terminal enrichment vs codon's OWN empirical interior rate
+            llr_a = max(
+                _binom_one_sided_llr_bits(ct_cnt, tot_cterm_exact, max(int_rate, 1e-6), greater=True)
+                if (tot_cterm_exact >= 10 and ct_cnt >= 4)
                 else 0.0,
-                _binom_one_sided_llr_bits(win_cnt, tot_cterm_win, max(int_rate, 1e-5), greater=True)
-                if tot_cterm_win >= 15 and win_cnt >= 6
+                _binom_one_sided_llr_bits(win_cnt, tot_cterm_win, max(int_rate, 1e-6), greater=True)
+                if (tot_cterm_win >= 12 and win_cnt >= 6)
                 else 0.0,
             )
 
-            # Internal synonymous depletion LLR against GC3-weighted synonymous family prior
-            aa = STANDARD_TABLE_STR[cod]
-            n_aa = aa_totals[aa]
-            syns = [c2 for c2 in CODONS if STANDARD_TABLE_STR[c2] == aa]
-            # GC3-derived prior inside synonymous family
-            raw_w = [gc3 / 2.0 if c2[2] in ("G", "C") else (1.0 - gc3) / 2.0 for c2 in syns]
-            sum_w = sum(raw_w)
-            pi_gc3 = raw_w[syns.index(cod)] / sum_w if sum_w > 0 else 1.0 / len(syns)
-            # Only reward internal depletion if codon is depleted vs GC3 prior
-            llr_int = (
-                _binom_one_sided_llr_bits(k_int, n_aa, pi_gc3, greater=False)
-                if len(syns) > 1 and n_aa >= 50
+            # Event B: Disjoint premature truncation boundary enrichment vs own interior rate
+            llr_b = (
+                _binom_one_sided_llr_bits(pm_cnt, tot_premature, max(int_rate, 1e-6), greater=True)
+                if (tot_premature >= 8 and pm_cnt >= 2)
                 else 0.0
             )
 
-            # Terminator poly-T + +4 entropy check
-            dn_list = cterm_dn_seqs.get(cod, [])
-            bg_list = int_dn_seqs.get(cod, [])
-            term_bits = 0.0
-            polyt_cterm = 0.0
-            polyt_bg = 0.0
-            h4 = 0.0
-            if len(dn_list) >= 4:
-                p4_counts = Counter(s[0] for s in dn_list if s and s[0] in VALID_BASES)
-                tot_p4 = sum(p4_counts.values())
-                if tot_p4 >= 4:
-                    h4 = -sum(
-                        (v / tot_p4) * math.log2(v / tot_p4)
-                        for v in p4_counts.values()
-                        if v > 0
-                    )
-                k_pt = sum(1 for s in dn_list if "TTTT" in s[:30])
-                polyt_cterm = k_pt / len(dn_list)
-                if len(bg_list) >= 20:
-                    k_bg = sum(1 for s in bg_list if "TTTT" in s[:30])
-                    polyt_bg = (k_bg + 0.5) / (len(bg_list) + 1.0)
-                    if polyt_cterm > polyt_bg:
-                        term_bits = _binom_one_sided_llr_bits(k_pt, len(dn_list), polyt_bg, greater=True)
+            # Event C: Internal conserved-AA likelihood log2(pi_LG / M_LG(a0)) = -ll_vs_bg[c, a0]
+            # Strictly negative whenever codon c translates as canonical a0 inside conserved interiors!
+            llr_c = -float(ll_vs_bg[cidx, a0])
 
-            # MDL complexity penalty: log2(61) + 0.5 * log2(N)
-            pen_bits = math.log2(61.0) + 0.5 * math.log2(max(tot_aligned_codons, 10))
-            prem_pen = 3.0 * pm_cnt
-            # Combine C-terminal capture + internal synonymous depletion (capped at 0.5 * llr_term to avoid
-            # extreme GC codon bias alone triggering without C-terminal signal) + terminator bits
-            mdl_bits = llr_term + min(llr_int, 2.0 * llr_term) + term_bits - prem_pen - pen_bits
+            pen_bits = math.log2(61.0) + math.log2(max(tot_cterm_exact, tot_cterm_win, 2) + 1.0)
+            mdl_bits = llr_a + llr_b + llr_c - pen_bits
 
             if mdl_bits > best_s2stop_mdl:
                 best_s2stop_mdl = mdl_bits
@@ -531,98 +575,128 @@ def score_genome_code_residuals(
                     "tot_win": tot_cterm_win,
                     "int_cnt": k_int,
                     "int_rate": round(int_rate, 6),
-                    "n_aa": n_aa,
-                    "pi_gc3": round(pi_gc3, 4),
-                    "llr_term_bits": round(llr_term, 2),
-                    "llr_int_bits": round(llr_int, 2),
-                    "term_bits": round(term_bits, 2),
-                    "polyt_cterm": round(polyt_cterm, 3),
-                    "polyt_bg": round(polyt_bg, 3),
-                    "h4_entropy": round(h4, 3),
+                    "llr_a_cterm_bits": round(llr_a, 2),
+                    "llr_b_trunc_bits": round(llr_b, 2),
+                    "llr_c_int_lg_bits": round(llr_c, 2),
                     "premature_cnt": pm_cnt,
                 }
 
-    # Optional 6-frame ORF restoration validation for top s2stop hit if contigs are supplied
-    if best_s2stop_cod and best_s2stop_mdl > 15.0 and contigs is not None:
+    if best_s2stop_cod and best_s2stop_mdl > 12.0 and contigs is not None:
         base_orf = compute_orf_restoration_stats(contigs, extra_stop=None)
         cand_orf = compute_orf_restoration_stats(contigs, extra_stop=best_s2stop_cod)
-        delta_med = cand_orf["median_aa"] - base_orf["median_aa"]
         best_s2stop_detail["orf_median_base_aa"] = base_orf["median_aa"]
         best_s2stop_detail["orf_median_cand_aa"] = cand_orf["median_aa"]
-        best_s2stop_detail["orf_delta_median_aa"] = round(delta_med, 1)
-        # If adding the stop severely fragments ORFs (delta_med < -30), reject as false sense-to-stop
-        if delta_med < -30.0:
-            best_s2stop_mdl = max(0.0, best_s2stop_mdl + delta_med)
+        best_s2stop_detail["orf_delta_median_aa"] = round(cand_orf["median_aa"] - base_orf["median_aa"], 1)
 
-    # 2. Stop-to-sense MDL scoring (TAA, TAG, TGA -> AA)
+    # 2. Stop-to-Sense (Exact LG evolutionary mixture likelihood ratio vs pi_LG)
     best_stop2s_mdl = 0.0
     best_stop2s_desc = ""
     best_stop2s_detail: Dict[str, object] = {}
-    for st in ("TAA", "TAG", "TGA"):
-        ng = len(internal_stop_genes[st])
-        tot_st = sum(internal_stop_aa[st].values())
-        if ng >= 4 and tot_st >= 6:
-            top_aa, top_c = internal_stop_aa[st].most_common(1)[0]
-            # Under null random readthrough/error across 20 AAs, max match is ~1/20 = 0.05 (or 0.15 conservative)
-            llr_aa = _binom_one_sided_llr_bits(top_c, tot_st, 0.15, greater=True)
-            # Also require multi-gene evidence
-            pen = math.log2(60.0) + 0.5 * math.log2(max(tot_st, 2))
-            mdl_st = llr_aa + 2.0 * min(ng, 50) - pen
-            if ng >= 8 and mdl_st > best_stop2s_mdl:
-                best_stop2s_mdl = mdl_st
-                best_stop2s_desc = f"{st}->{top_aa}({top_c}/{tot_st},{ng}g)"
-                best_stop2s_detail = {
-                    "stop": st,
-                    "alt_aa": top_aa,
-                    "top_count": top_c,
-                    "tot_internal": tot_st,
-                    "n_genes": ng,
-                    "mdl_bits": round(mdl_st, 2),
-                }
+    stop_ll_mat = np.einsum("spo,pao->sa", internal_stop_bins.astype(np.float64), _LOG2_M_LG)
+    stop_bg = np.einsum("spo,o->s", internal_stop_bins.astype(np.float64), _LOG2_PI_LG)
+    stop_llr_mat = stop_ll_mat - stop_bg[:, None]
 
-    # 3. Sense-to-sense MDL scoring
+    for s_idx, st in enumerate(("TAA", "TAG", "TGA")):
+        ng = len(internal_stop_genes[st])
+        tot_st = int(np.sum(internal_stop_bins[s_idx]))
+        if ng < 4 or tot_st < 6:
+            continue
+        best_a_idx = int(np.argmax(stop_llr_mat[s_idx]))
+        best_aa = AA_LIST[best_a_idx]
+        raw_llr = float(stop_llr_mat[s_idx, best_a_idx])
+        top_c = int(np.sum(internal_stop_bins[s_idx, :, best_a_idx]))
+        pen = 0.5 * math.log2(max(tot_st, 2)) + math.log2(60.0)
+        mdl_st = raw_llr - pen
+        if mdl_st > best_stop2s_mdl:
+            best_stop2s_mdl = mdl_st
+            best_stop2s_desc = f"{st}->{best_aa}({top_c}/{tot_st},{ng}g)"
+            best_stop2s_detail = {
+                "stop": st,
+                "alt_aa": best_aa,
+                "top_count": top_c,
+                "tot_internal": tot_st,
+                "n_genes": ng,
+                "raw_lg_llr_bits": round(raw_llr, 2),
+                "mdl_bits": round(mdl_st, 2),
+            }
+
+    # 3. Sense-to-Sense (Strictly conditional LG mixture likelihood ratio vs canonical a0)
     best_s2s_mdl = 0.0
     best_s2s_desc = ""
-    for cod in CODONS:
-        if cod in STOPS_STD:
+    min_s2s_genes = 4 if tot_aligned_codons < 8000 else 5
+    for cidx, cod in enumerate(CODONS):
+        a0 = int(_STD_AA_INT[cidx])
+        if a0 < 0:
             continue
-        tot = cod_total[cod]
-        if tot < 20:
+        tot_c = int(cod_total[cidx])
+        ng = len(cod_genes[cidx])
+        if tot_c < 12 or ng < min_s2s_genes:
             continue
-        std_aa = STANDARD_TABLE_STR[cod]
-        std_cnt = cod_to_aa[cod][std_aa]
-        nonstd = [(aa, cnt) for aa, cnt in cod_to_aa[cod].items() if aa != std_aa]
-        if not nonstd:
-            continue
-        nonstd.sort(key=lambda x: x[1], reverse=True)
-        alt_aa, alt_cnt = nonstd[0]
-        if alt_cnt > std_cnt and alt_cnt >= 10:
-            # Test against p0 = 0.50 (alt beats std!)
-            llr_s2s = _binom_one_sided_llr_bits(alt_cnt, alt_cnt + std_cnt, 0.50, greater=True)
-            pen = math.log2(61.0 * 19.0) + 0.5 * math.log2(tot)
-            mdl_s2s = llr_s2s - pen
-            if mdl_s2s > best_s2s_mdl:
-                best_s2s_mdl = mdl_s2s
-                best_s2s_desc = f"{cod}:{std_aa}->{alt_aa}({alt_cnt}/{tot},std={std_cnt})"
+        ll_canon = float(ll_vs_bg[cidx, a0])
+        diffs = ll_vs_bg[cidx] - ll_canon
+        diffs[a0] = -1e9
+        alt_idx = int(np.argmax(diffs))
+        raw_s2s = float(diffs[alt_idx])
+        pen = 0.5 * math.log2(max(tot_c, 2)) + math.log2(61.0 * 19.0)
+        mdl_s2s = raw_s2s - pen
+        if mdl_s2s > best_s2s_mdl:
+            best_s2s_mdl = mdl_s2s
+            alt_aa = AA_LIST[alt_idx]
+            std_aa = STANDARD_TABLE_STR[cod]
+            alt_cnt = int(np.sum(obs_counts_by_bin[cidx, :, alt_idx]))
+            std_cnt = int(np.sum(obs_counts_by_bin[cidx, :, a0]))
+            best_s2s_desc = f"{cod}:{std_aa}->{alt_aa}({alt_cnt}/{tot_c},std={std_cnt},{ng}g)"
 
-    # 4. Codon-specific +-1 frameshift MDL
+    # 4. Codon-Specific +-1 Frameshift (Homopolymer >= 4nt masked, per-occurrence slip rate vs eps_bg)
     best_fs_mdl = 0.0
     best_fs_desc = ""
-    for label, cnts, tot_fs in (
-        ("+1", plus1_cod, total_plus1),
-        ("-1", minus1_cod, total_minus1),
+    best_fs_detail: Dict[str, object] = {}
+    for label, cnts, genes_map, post_map, tot_fs in (
+        ("+1", plus1_cod, plus1_genes, plus1_post_aa, total_plus1),
+        ("-1", minus1_cod, minus1_genes, minus1_post_aa, total_minus1),
     ):
-        if tot_fs >= 10 and cnts:
-            top_cod, top_c = cnts.most_common(1)[0]
-            bg_p = max(cod_total.get(top_cod, 0) / max(tot_aligned_codons, 1), 1.0 / 61.0)
-            llr_fs = _binom_one_sided_llr_bits(top_c, tot_fs, min(0.25, max(bg_p, 0.02)), greater=True)
-            pen = math.log2(61.0) + 0.5 * math.log2(tot_fs)
-            mdl_fs = llr_fs - pen
-            if top_c >= 6 and mdl_fs > best_fs_mdl:
+        if tot_fs < 6 or not cnts or tot_aligned_codons <= 0:
+            continue
+        # Genome-wide background non-homopolymer slip rate per aligned codon
+        eps_bg = tot_fs / max(tot_aligned_codons + tot_fs, 1)
+        eps_bg = min(max(eps_bg, 1e-6), 0.25)
+        for cod, k_fs in cnts.most_common(5):
+            ng = len(genes_map[cod])
+            if k_fs < 6 or ng < 4:
+                continue
+            cidx = CODON_TO_IDX.get(cod)
+            k_int = int(cod_total[cidx]) if cidx is not None else 0
+            n_occ = k_int + k_fs
+            eps_codon = k_fs / max(n_occ, 1)
+            llr_rate = _binom_one_sided_llr_bits(k_fs, n_occ, eps_bg, greater=True)
+            if llr_rate < 10.0 or eps_codon < 0.08:
+                continue
+            # Post-slip conserved AA specificity (bonus if concentrated on 1 AA vs random 1/20)
+            post_cnts = post_map.get(cod)
+            aa_spec_bits = 0.0
+            if post_cnts:
+                tot_pa = sum(post_cnts.values())
+                if tot_pa >= 4:
+                    _, top_pa = post_cnts.most_common(1)[0]
+                    aa_spec_bits = _binom_one_sided_llr_bits(top_pa, tot_pa, 0.10, greater=True)
+            pen = 0.5 * math.log2(max(n_occ, 2)) + math.log2(122.0)
+            mdl_fs = llr_rate + aa_spec_bits - pen
+            if mdl_fs > best_fs_mdl:
                 best_fs_mdl = mdl_fs
-                best_fs_desc = f"{label}:{top_cod}({top_c}/{tot_fs})"
+                best_fs_desc = f"{label}:{cod}({k_fs}/{n_occ},{ng}g)"
+                best_fs_detail = {
+                    "dir": label,
+                    "codon": cod,
+                    "k_fs": k_fs,
+                    "k_int": k_int,
+                    "n_occ": n_occ,
+                    "n_genes": ng,
+                    "eps_codon": round(k_fs / max(n_occ, 1), 4),
+                    "eps_bg": round(eps_bg, 6),
+                    "llr_rate_bits": round(llr_rate, 2),
+                    "aa_spec_bits": round(aa_spec_bits, 2),
+                }
 
-    # Unified winning grammar perturbation
     candidates = [
         ("sense_to_stop", best_s2stop_mdl, best_s2stop_cod),
         ("stop_to_sense", best_stop2s_mdl, best_stop2s_desc),
@@ -650,4 +724,125 @@ def score_genome_code_residuals(
         "s2s_desc": best_s2s_desc,
         "fs_mdl_bits": round(float(best_fs_mdl), 2),
         "fs_desc": best_fs_desc,
+        "fs_detail": best_fs_detail,
+    }
+
+
+def score_genome_codetta_exact(
+    gid: str,
+    hits: List[dict],
+    min_aligned_codons: int = 1000,
+) -> Dict[str, object]:
+    """
+    Codetta-style triplet column-profile decoder (Shulgina & Eddy 2021 baseline):
+    Evaluates internal aligned Swiss-Prot residues for all 64 codons using the
+    exact LG mixture substitution profile (decoded to amino acids A vs canonical/stop),
+    without C-terminal sense->stop or +-1 frameshift channels.
+    Used for head-to-head Gate 2 benchmarking on the exact same alignments.
+    """
+    hits_sorted = sorted(hits, key=lambda h: h["bitscore"], reverse=True)
+    kept_hits: List[dict] = []
+    intervals_by_cs: Dict[Tuple[str, str], List[Tuple[int, int]]] = defaultdict(list)
+    for h in hits_sorted:
+        if h["pident"] < 32.0 or h["aln_len"] < 55:
+            continue
+        c = h["contig"]
+        strand = "+" if h["qframe"] > 0 else "-"
+        s, e = min(h["qstart"], h["qend"]), max(h["qstart"], h["qend"])
+        if any(min(e, oe) - max(s, os) + 1 > 0.30 * min(e - s + 1, oe - os + 1) for os, oe in intervals_by_cs[(c, strand)]):
+            continue
+        intervals_by_cs[(c, strand)].append((s, e))
+        kept_hits.append(h)
+
+    obs_bins = np.zeros((64, _N_PBINS, 20), dtype=np.int64)
+    cod_total = np.zeros(64, dtype=np.int64)
+    cod_genes: List[set] = [set() for _ in range(64)]
+
+    for h in kept_hits:
+        qframe = h["qframe"]
+        dna = (revcomp(h["qseq"]) if qframe < 0 else h["qseq"]).upper()
+        dna_len = len(dna)
+        pident = float(h["pident"])
+        if pident < 38.0:
+            continue
+        pbin = _pident_to_bin(pident)
+        sseqid = h["sseqid"]
+        nt = 0
+        aa_idx = 0
+        est = h["aln_len"]
+        margin = 10
+        for t in BTOP_RE.findall(h["btop"]):
+            if t[0].isdigit():
+                k = int(t)
+                for j in range(max(0, margin - aa_idx), min(k, (est - margin) - aa_idx)):
+                    cod = dna[nt + 3 * j : nt + 3 * j + 3]
+                    cidx = CODON_TO_IDX.get(cod)
+                    if cidx is not None and _STD_AA_INT[cidx] >= 0:
+                        obs_bins[cidx, pbin, int(_STD_AA_INT[cidx])] += 1
+                        cod_total[cidx] += 1
+                        cod_genes[cidx].add(sseqid)
+                nt += 3 * k
+                aa_idx += k
+            elif t[0] == BS:
+                nt += 1
+            elif t[0] == "/":
+                nt -= 1
+            else:
+                q_ch, s_ch = t[0], t[1]
+                if q_ch != "-" and s_ch != "-":
+                    if margin <= aa_idx < est - margin and nt + 3 <= dna_len:
+                        cod = dna[nt : nt + 3]
+                        cidx = CODON_TO_IDX.get(cod)
+                        if cidx is not None and s_ch in AA_TO_INT and s_ch != "*":
+                            obs_bins[cidx, pbin, AA_TO_INT[s_ch]] += 1
+                            cod_total[cidx] += 1
+                            cod_genes[cidx].add(sseqid)
+                    nt += 3
+                    aa_idx += 1
+                elif q_ch != "-":
+                    nt += 3
+                elif s_ch != "-":
+                    aa_idx += 1
+
+    tot_cod = int(np.sum(cod_total))
+    if tot_cod < min_aligned_codons:
+        return {"id": gid, "top_class": "canonical", "top_bits": 0.0, "top_label": ""}
+
+    ll_a = np.einsum("cpo,pao->ca", obs_bins.astype(np.float64), _LOG2_M_LG)
+    ll_bg = np.einsum("cpo,o->c", obs_bins.astype(np.float64), _LOG2_PI_LG)
+    # Posterior over 21 states (20 AAs via M_LG, 1 '?'/noncoding via pi_LG)
+    # Report highest non-canonical decoding LLR against canonical/noncoding baseline
+    best_bits = 0.0
+    best_cls = "canonical"
+    best_lbl = ""
+    for cidx, cod in enumerate(CODONS):
+        n_c = int(cod_total[cidx])
+        ng = len(cod_genes[cidx])
+        if n_c < 6 or ng < 4:
+            continue
+        a0 = int(_STD_AA_INT[cidx])
+        if a0 < 0:
+            # Stop codon -> look for best AA vs background
+            best_alt = int(np.argmax(ll_a[cidx]))
+            llr = float(ll_a[cidx, best_alt] - ll_bg[cidx]) - 0.5 * math.log2(n_c) - math.log2(64.0 * 20.0)
+            if llr > best_bits:
+                best_bits = llr
+                best_cls = "stop_to_sense"
+                best_lbl = f"{cod}->{AA_LIST[best_alt]}"
+        elif n_c >= 12:
+            # Sense codon -> look for non-canonical AA vs canonical a0
+            diffs = ll_a[cidx] - float(ll_a[cidx, a0])
+            diffs[a0] = -1e9
+            best_alt = int(np.argmax(diffs))
+            llr = float(diffs[best_alt]) - 0.5 * math.log2(n_c) - math.log2(64.0 * 20.0)
+            if llr > best_bits:
+                best_bits = llr
+                best_cls = "sense_to_sense"
+                best_lbl = f"{cod}:{STANDARD_TABLE_STR[cod]}->{AA_LIST[best_alt]}"
+
+    return {
+        "id": gid,
+        "top_class": best_cls if best_bits > 0 else "canonical",
+        "top_bits": round(float(best_bits), 2),
+        "top_label": best_lbl,
     }

@@ -105,6 +105,101 @@ def _load_cpp_lib():
     ]
     lib.kadane_mdl_segments.restype = ctypes.c_int32
 
+    lib.tm_zero_stop_log2p_di.argtypes = [
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.tm_zero_stop_log2p_di.restype = ctypes.c_double
+
+    lib.tm_stop_tail_log2_pmf_di.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.tm_stop_tail_log2_pmf_di.restype = None
+
+    lib.tm_expected_stops_di.argtypes = [
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+    ]
+    lib.tm_expected_stops_di.restype = ctypes.c_double
+
+    lib.tm_conditioned_shadow_expectation_di.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+    ]
+    lib.tm_conditioned_shadow_expectation_di.restype = ctypes.c_double
+
+    lib.ctmc_sym_eigh.argtypes = [
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.ctmc_sym_eigh.restype = None
+
+    lib.ctmc_batch_eigh.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.ctmc_batch_eigh.restype = None
+
+    lib.ctmc_rerooted_cond_loglik.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.ctmc_rerooted_cond_loglik.restype = None
+
     _LIB = lib
     return _LIB
 
@@ -186,6 +281,150 @@ def build_synonymous_chain(
     return n_states, syn_codons, syn_probs
 
 
+def compute_dinuc_potentials(
+    codons: np.ndarray,
+    mask: Optional[np.ndarray] = None,
+    bg_dinuc: Optional[np.ndarray] = None,
+    shrink_n: float = 60.0,
+) -> np.ndarray:
+    """
+    Compute empirical cross-codon boundary dinucleotide odds ratios
+      omega(b3, b1) = f(b3, b1) / (f(b3) * f(b1))
+    from valid coding codon boundaries (b3 of c_t, b1 of c_{t+1}).
+    Returns length-16 float64 array normalized to mean 1.0 (bounds [0.15, 4.0]).
+    """
+    n_cod = len(codons)
+    if bg_dinuc is None:
+        bg = np.ones(16, dtype=np.float64)
+    else:
+        bg = np.asarray(bg_dinuc, dtype=np.float64).reshape(16).copy()
+
+    pair_cnt = np.zeros((4, 4), dtype=np.float64)
+    b3_cnt = np.zeros(4, dtype=np.float64)
+    b1_cnt = np.zeros(4, dtype=np.float64)
+    tot = 0.0
+
+    for t in range(n_cod - 1):
+        if mask is not None and not (mask[t] and mask[t + 1]):
+            continue
+        c1 = int(codons[t])
+        c2 = int(codons[t + 1])
+        if 0 <= c1 < 64 and 0 <= c2 < 64:
+            u = c1 & 3
+            v = c2 >> 4
+            pair_cnt[u, v] += 1.0
+            b3_cnt[u] += 1.0
+            b1_cnt[v] += 1.0
+            tot += 1.0
+
+    if tot < 8.0:
+        out = np.clip(bg, 0.15, 4.0)
+        return out / float(np.mean(out))
+
+    p_b3 = (b3_cnt + 0.5) / (tot + 2.0)
+    p_b1 = (b1_cnt + 0.5) / (tot + 2.0)
+    p_pair = (pair_cnt + 0.25) / (tot + 4.0)
+    raw_odds = p_pair / (p_b3[:, None] * p_b1[None, :])
+    raw_flat = raw_odds.reshape(16)
+
+    w_emp = tot / (tot + float(shrink_n))
+    out = w_emp * raw_flat + (1.0 - w_emp) * bg
+    out = np.clip(out, 0.15, 4.0)
+    out /= float(np.mean(out))
+    return out
+
+
+def build_local_gc3_synonymous_chain(
+    codons: np.ndarray,
+    flanking_probs: np.ndarray,
+    exon_bounds: Optional[Sequence[Tuple[int, int, str]]] = None,
+    window: int = 45,
+    shrink_n: float = 25.0,
+    code: GeneticCode = STD_CODE,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Construct a position-specific synonymous chain tilting flanking_probs toward
+    local exon/window GC3 composition:
+      g_hat(t) = (n_gc3_loc + shrink_n * g_flank) / (n_tot_loc + shrink_n)
+    eliminating Exon-1 CpG-island and clade-local GC3 inflation inside the null.
+    """
+    n_cod = len(codons)
+    n_states, syn_codons, syn_probs = build_synonymous_chain(codons, flanking_probs, code)
+    if n_cod == 0:
+        return n_states, syn_codons, syn_probs
+
+    # Baseline expected GC3 from flanking_probs weighted over observed sense codons
+    gc_num = 0.0
+    gc_den = 0.0
+    for c in codons:
+        ci = int(c)
+        if 0 <= ci < 64 and not code.stop_mask[ci]:
+            aa = code.aa_by_idx[ci]
+            idxs = code.aa_to_codons[aa]
+            if len(idxs) > 1:
+                p_gc = sum(float(flanking_probs[i]) for i in idxs if (i & 3) in (1, 2))
+                gc_num += p_gc
+                gc_den += 1.0
+    g_flank = min(max(gc_num / max(gc_den, 1.0), 0.06), 0.94)
+    flank_odds = g_flank / (1.0 - g_flank)
+
+    # Determine exon codon ranges if provided (exon_bounds: [(nt_s, nt_e, coord), ...])
+    exon_ranges: List[Tuple[int, int]] = []
+    if exon_bounds:
+        for bs_nt, be_nt, _ in exon_bounds:
+            cs_e = max(0, bs_nt // 3)
+            ce_e = min(n_cod, (be_nt + 2) // 3)
+            if ce_e > cs_e:
+                exon_ranges.append((cs_e, ce_e))
+
+    is_deg = np.zeros(n_cod, dtype=bool)
+    is_gc3 = np.zeros(n_cod, dtype=np.float64)
+    for t in range(n_cod):
+        ci = int(codons[t])
+        if 0 <= ci < 64 and not code.stop_mask[ci] and int(n_states[t]) > 1:
+            is_deg[t] = True
+            if (ci & 3) in (1, 2):
+                is_gc3[t] = 1.0
+
+    # Prefix sums for O(L) local GC3 windows bounded within exon if present
+    pref_deg = np.zeros(n_cod + 1, dtype=np.float64)
+    pref_gc = np.zeros(n_cod + 1, dtype=np.float64)
+    pref_deg[1:] = np.cumsum(is_deg.astype(np.float64))
+    pref_gc[1:] = np.cumsum(is_gc3)
+
+    ex_lo = np.zeros(n_cod, dtype=np.int32)
+    ex_hi = np.full(n_cod, n_cod, dtype=np.int32)
+    if exon_ranges:
+        for cs_e, ce_e in exon_ranges:
+            ex_lo[cs_e:ce_e] = cs_e
+            ex_hi[cs_e:ce_e] = ce_e
+
+    is_gc3_cod = np.array([(i & 3) in (1, 2) for i in range(64)], dtype=bool)
+    for t in range(n_cod):
+        ns = int(n_states[t])
+        if ns <= 1:
+            continue
+        lo = max(int(ex_lo[t]), t - window)
+        hi = min(int(ex_hi[t]), t + window + 1)
+        n_loc = float(pref_deg[hi] - pref_deg[lo])
+        if n_loc <= 0.0:
+            continue
+        k_loc = float(pref_gc[hi] - pref_gc[lo])
+        g_hat = (k_loc + shrink_n * g_flank) / (n_loc + shrink_n)
+        g_hat = min(max(g_hat, 0.06), 0.94)
+        tilt = (g_hat / (1.0 - g_hat)) / flank_odds
+        if abs(tilt - 1.0) < 1e-4:
+            continue
+        for j in range(ns):
+            if is_gc3_cod[int(syn_codons[t, j])]:
+                syn_probs[t, j] *= tilt
+        s = float(syn_probs[t, :ns].sum())
+        if s > 0.0:
+            syn_probs[t, :ns] /= s
+
+    return n_states, syn_codons, syn_probs
+
+
 def _logsumexp_log2(log2_vals: np.ndarray) -> float:
     valid = log2_vals[log2_vals > -5e8]
     if len(valid) == 0:
@@ -195,34 +434,124 @@ def _logsumexp_log2(log2_vals: np.ndarray) -> float:
     return m + math.log2(s)
 
 
+def _dinuc_mat_from_vec(dinuc_w: Optional[np.ndarray]) -> np.ndarray:
+    """Return 64x64 cross-codon dinucleotide coupling matrix M[c1, c2] = omega(b3(c1), b1(c2))."""
+    if dinuc_w is None:
+        return np.ones((64, 64), dtype=np.float64)
+    dw = np.asarray(dinuc_w, dtype=np.float64).reshape(4, 4)
+    c_idx = np.arange(64, dtype=np.int32)
+    b3 = c_idx & 3
+    b1 = c_idx >> 4
+    return dw[np.ix_(b3, b1)]
+
+
 def exact_expected_stops(
     n_states: np.ndarray,
     syn_codons: np.ndarray,
     syn_probs: np.ndarray,
     frame_label: str,
     code: GeneticCode = STD_CODE,
+    dinuc_w: Optional[np.ndarray] = None,
+    use_cpp: bool = True,
 ) -> float:
-    """Exact closed-form O(L) E_0[S_f | a_0, q_hat]."""
+    """Exact O(L) E_{Gamma_0^di}[S_f | a_0, q_hat, dinuc_w]."""
     fr_id = FRAME_TO_ID[frame_label]
-    ps = code.pair_stop[fr_id]
+    ps = np.ascontiguousarray(code.pair_stop[fr_id], dtype=np.uint8)
+    sm0 = np.ascontiguousarray(code.single_stop_m0, dtype=np.uint8)
+    is_m0 = frame_label == "-0"
     n_cod = len(n_states)
     if n_cod == 0:
         return 0.0
+
+    if dinuc_w is None:
+        exp_s = 0.0
+        for t in range(n_cod - 1):
+            nst = int(n_states[t])
+            nsn = int(n_states[t + 1])
+            c1 = syn_codons[t, :nst]
+            p1 = syn_probs[t, :nst]
+            c2 = syn_codons[t + 1, :nsn]
+            p2 = syn_probs[t + 1, :nsn]
+            mat = ps[np.ix_(c1, c2)]
+            exp_s += float((p1[:, None] * p2[None, :] * mat).sum())
+        if is_m0:
+            nsl = int(n_states[n_cod - 1])
+            cl = syn_codons[n_cod - 1, :nsl]
+            pl = syn_probs[n_cod - 1, :nsl]
+            exp_s += float((pl * sm0[cl]).sum())
+        return exp_s
+
+    lib = _load_cpp_lib() if use_cpp else None
+    dw_c = np.ascontiguousarray(dinuc_w, dtype=np.float64).reshape(16)
+    if lib is not None:
+        return float(
+            lib.tm_expected_stops_di(
+                ctypes.c_int32(n_cod),
+                np.ascontiguousarray(n_states, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                np.ascontiguousarray(syn_codons, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                np.ascontiguousarray(syn_probs, dtype=np.float64).ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+                dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+                ps.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+                sm0.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+                ctypes.c_int32(1 if is_m0 else 0),
+            )
+        )
+    return _py_tm_expected_stops_di(n_states, syn_codons, syn_probs, ps, sm0, is_m0, dw_c)
+
+
+def _py_tm_expected_stops_di(
+    n_states: np.ndarray,
+    syn_codons: np.ndarray,
+    syn_probs: np.ndarray,
+    pair_stop: np.ndarray,
+    single_m0: np.ndarray,
+    is_m0: bool,
+    dinuc_w: Optional[np.ndarray],
+) -> float:
+    n_cod = len(n_states)
+    if n_cod == 0:
+        return 0.0
+    d_mat = _dinuc_mat_from_vec(dinuc_w)
+    alpha = np.zeros((n_cod, 6), dtype=np.float64)
+    beta = np.zeros((n_cod, 6), dtype=np.float64)
+    ns0 = int(n_states[0])
+    alpha[0, :ns0] = syn_probs[0, :ns0]
+    s0 = float(alpha[0, :ns0].sum())
+    if s0 <= 0.0:
+        return 0.0
+    alpha[0, :ns0] /= s0
+    for t in range(n_cod - 1):
+        nst, nsn = int(n_states[t]), int(n_states[t + 1])
+        c1, c2 = syn_codons[t, :nst], syn_codons[t + 1, :nsn]
+        p2 = syn_probs[t + 1, :nsn]
+        nxt = (alpha[t, :nst] @ d_mat[np.ix_(c1, c2)]) * p2
+        sv = float(nxt.sum())
+        if sv <= 0.0:
+            return 0.0
+        alpha[t + 1, :nsn] = nxt / sv
+    nsl = int(n_states[n_cod - 1])
+    beta[n_cod - 1, :nsl] = 1.0
+    for t in range(n_cod - 2, -1, -1):
+        nst, nsn = int(n_states[t]), int(n_states[t + 1])
+        c1, c2 = syn_codons[t, :nst], syn_codons[t + 1, :nsn]
+        p2 = syn_probs[t + 1, :nsn]
+        cur = d_mat[np.ix_(c1, c2)] @ (p2 * beta[t + 1, :nsn])
+        sv = float(cur.sum())
+        if sv <= 0.0:
+            return 0.0
+        beta[t, :nst] = cur / sv
     exp_s = 0.0
     for t in range(n_cod - 1):
-        nst = int(n_states[t])
-        nsn = int(n_states[t + 1])
-        c1 = syn_codons[t, :nst]
-        p1 = syn_probs[t, :nst]
-        c2 = syn_codons[t + 1, :nsn]
+        nst, nsn = int(n_states[t]), int(n_states[t + 1])
+        c1, c2 = syn_codons[t, :nst], syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        mat = ps[np.ix_(c1, c2)]
-        exp_s += float((p1[:, None] * p2[None, :] * mat).sum())
-    if frame_label == "-0":
-        nsl = int(n_states[n_cod - 1])
+        edge = np.outer(alpha[t, :nst], p2 * beta[t + 1, :nsn]) * d_mat[np.ix_(c1, c2)]
+        norm = float(edge.sum())
+        if norm > 0.0:
+            exp_s += float((edge * pair_stop[np.ix_(c1, c2)]).sum()) / norm
+    if is_m0:
         cl = syn_codons[n_cod - 1, :nsl]
-        pl = syn_probs[n_cod - 1, :nsl]
-        exp_s += float((pl * code.single_stop_m0[cl]).sum())
+        exp_s += float((alpha[n_cod - 1, :nsl] * single_m0[cl]).sum())
     return exp_s
 
 
@@ -233,22 +562,28 @@ def _py_tm_zero_stop_log2p(
     pair_stop: np.ndarray,
     single_m0: np.ndarray,
     is_m0: bool,
+    dinuc_w: Optional[np.ndarray] = None,
 ) -> Tuple[float, np.ndarray]:
     n_cod = len(n_states)
     step_bits = np.zeros(n_cod, dtype=np.float64)
     if n_cod == 0:
         return 0.0, step_bits
+    d_mat = _dinuc_mat_from_vec(dinuc_w)
     ns0 = int(n_states[0])
-    alpha = syn_probs[0, :ns0].copy()
+    a_u = syn_probs[0, :ns0].copy()
+    a_z = a_u.copy()
     if n_cod == 1 and is_m0:
-        alpha *= (1.0 - single_m0[syn_codons[0, :ns0]])
-    z0 = float(alpha.sum())
-    if z0 <= 0.0:
+        a_z *= (1.0 - single_m0[syn_codons[0, :ns0]])
+    zu0 = float(a_u.sum())
+    zz0 = float(a_z.sum())
+    if zu0 <= 0.0 or zz0 <= 0.0:
         step_bits[:] = 1e6
         return -1e9, step_bits
-    step_bits[0] = -math.log2(z0)
-    alpha /= z0
-    log2p = math.log2(z0)
+    b0 = math.log2(zu0) - math.log2(zz0)
+    step_bits[0] = b0
+    a_u /= zu0
+    a_z /= zz0
+    log2p = -b0
 
     for t in range(n_cod - 1):
         nst = int(n_states[t])
@@ -256,18 +591,22 @@ def _py_tm_zero_stop_log2p(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        allowed = 1.0 - pair_stop[np.ix_(c1, c2)]
-        nxt = (alpha @ allowed) * p2
+        dm = d_mat[np.ix_(c1, c2)]
+        nxt_u = (a_u @ dm) * p2
+        allowed = (1.0 - pair_stop[np.ix_(c1, c2)]) * dm
+        nxt_z = (a_z @ allowed) * p2
         if is_m0 and (t + 1 == n_cod - 1):
-            nxt *= (1.0 - single_m0[c2])
-        z = float(nxt.sum())
-        if z <= 0.0:
+            nxt_z *= (1.0 - single_m0[c2])
+        zu = float(nxt_u.sum())
+        zz = float(nxt_z.sum())
+        if zu <= 0.0 or zz <= 0.0:
             step_bits[t + 1] = 1e6
             return -1e9, step_bits
-        bits = -math.log2(z)
+        bits = math.log2(zu) - math.log2(zz)
         step_bits[t + 1] = bits
         log2p -= bits
-        alpha = nxt / z
+        a_u = nxt_u / zu
+        a_z = nxt_z / zz
     return log2p, step_bits
 
 
@@ -279,13 +618,17 @@ def _py_tm_stop_tail_log2_pmf(
     pair_stop: np.ndarray,
     single_m0: np.ndarray,
     is_m0: bool,
+    dinuc_w: Optional[np.ndarray] = None,
 ) -> np.ndarray:
     n_cod = len(n_states)
     K = max_k + 1
+    d_mat = _dinuc_mat_from_vec(dinuc_w)
     cur = np.zeros((K, 6), dtype=np.float64)
     ns0 = int(n_states[0])
     cur[0, :ns0] = syn_probs[0, :ns0]
+    u_cur = syn_probs[0, :ns0].copy()
     acc_scale = 0.0
+    acc_u = 0.0
 
     for t in range(n_cod - 1):
         nxt = np.zeros((K, 6), dtype=np.float64)
@@ -294,9 +637,10 @@ def _py_tm_stop_tail_log2_pmf(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
+        dm = d_mat[np.ix_(c1, c2)] * p2[None, :]
         st = pair_stop[np.ix_(c1, c2)]
-        no_st = (1.0 - st) * p2[None, :]
-        has_st = st * p2[None, :]
+        no_st = (1.0 - st) * dm
+        has_st = st * dm
         nxt[:, :nsn] += cur[:, :nst] @ no_st
         if K > 1:
             nxt[1:, :nsn] += cur[:-1, :nst] @ has_st
@@ -305,6 +649,14 @@ def _py_tm_stop_tail_log2_pmf(
             nxt /= maxv
             acc_scale += math.log2(maxv)
         cur = nxt
+
+        u_nxt = u_cur @ dm
+        su = float(u_nxt.sum())
+        if su > 0.0:
+            acc_u += math.log2(su)
+            u_cur = u_nxt / su
+        else:
+            u_cur = np.zeros(nsn, dtype=np.float64)
 
     if is_m0:
         nxt = np.zeros((K, 6), dtype=np.float64)
@@ -318,12 +670,15 @@ def _py_tm_stop_tail_log2_pmf(
                 nxt[1:, jl] = cur[:-1, jl]
         cur = nxt
 
+    sum_u_end = float(u_cur.sum())
+    log2_z0 = (math.log2(sum_u_end) + acc_u) if sum_u_end > 0.0 else 0.0
+
     out = np.full(K, -1e9, dtype=np.float64)
     nsl = int(n_states[n_cod - 1])
     for k in range(K):
         s = float(cur[k, :nsl].sum())
         if s > 0.0:
-            out[k] = math.log2(s) + acc_scale
+            out[k] = math.log2(s) + acc_scale - log2_z0
     return out
 
 
@@ -338,9 +693,11 @@ def _py_tm_conditioned_shadow(
     pair_stop_fp: np.ndarray,
     single_m0_fp: np.ndarray,
     is_m0_fp: bool,
+    dinuc_w: Optional[np.ndarray] = None,
 ) -> float:
     n_cod = len(n_states)
     K = target_k + 1
+    d_mat = _dinuc_mat_from_vec(dinuc_w)
     alpha = np.zeros((n_cod, K, 6), dtype=np.float64)
     beta = np.zeros((n_cod, K, 6), dtype=np.float64)
 
@@ -352,10 +709,11 @@ def _py_tm_conditioned_shadow(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
+        dm = d_mat[np.ix_(c1, c2)] * p2[None, :]
         st = pair_stop_f[np.ix_(c1, c2)]
-        alpha[t + 1, :, :nsn] += alpha[t, :, :nst] @ ((1.0 - st) * p2[None, :])
+        alpha[t + 1, :, :nsn] += alpha[t, :, :nst] @ ((1.0 - st) * dm)
         if K > 1:
-            alpha[t + 1, 1:, :nsn] += alpha[t, :-1, :nst] @ (st * p2[None, :])
+            alpha[t + 1, 1:, :nsn] += alpha[t, :-1, :nst] @ (st * dm)
         s = float(alpha[t + 1].sum())
         if s <= 0.0:
             return -1.0
@@ -375,9 +733,10 @@ def _py_tm_conditioned_shadow(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
+        dm = d_mat[np.ix_(c1, c2)] * p2[None, :]
         st = pair_stop_f[np.ix_(c1, c2)]
-        no_st = (1.0 - st) * p2[None, :]
-        has_st = st * p2[None, :]
+        no_st = (1.0 - st) * dm
+        has_st = st * dm
         beta[t, :, :nst] += beta[t + 1, :, :nsn] @ no_st.T
         if K > 1:
             beta[t, :-1, :nst] += beta[t + 1, 1:, :nsn] @ has_st.T
@@ -393,16 +752,17 @@ def _py_tm_conditioned_shadow(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
+        dm = d_mat[np.ix_(c1, c2)] * p2[None, :]
         st_f = pair_stop_f[np.ix_(c1, c2)]
         st_fp = pair_stop_fp[np.ix_(c1, c2)]
         edge_mass = np.zeros((nst, nsn), dtype=np.float64)
         for k in range(K):
             a_k = alpha[t, k, :nst]
             b_same = beta[t + 1, k, :nsn]
-            edge_mass += np.outer(a_k, b_same) * ((1 - st_f) * p2[None, :])
+            edge_mass += np.outer(a_k, b_same) * ((1 - st_f) * dm)
             if k + 1 < K:
                 b_nxt = beta[t + 1, k + 1, :nsn]
-                edge_mass += np.outer(a_k, b_nxt) * (st_f * p2[None, :])
+                edge_mass += np.outer(a_k, b_nxt) * (st_f * dm)
         norm = float(edge_mass.sum())
         if norm <= 0.0:
             return -1.0
@@ -425,24 +785,33 @@ def exact_stop_null(
     obs_stops: int = 0,
     code: GeneticCode = STD_CODE,
     use_cpp: bool = True,
+    dinuc_w: Optional[np.ndarray] = None,
+    syn_chain: Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]] = None,
 ) -> Dict[str, object]:
     """
-    Compute exact O(L) transfer-matrix synonymous stop-null statistics for frame_label:
-      - expected_stops: E_0[S_f]
-      - log2_p_zero: log2 P_0(S_f = 0)
-      - log2_p_tail: log2 P_0(S_f <= obs_stops)
-      - p_tail: P_0(S_f <= obs_stops) (clipped to [0, 1])
-      - surprise_bits: -log2 P_0(S_f <= obs_stops)
-      - per_codon_bits: exact per-codon zero-stop surprise b_stop(t) summing to -log2_p_zero
+    Compute exact O(L) transfer-matrix synonymous stop-null statistics for frame_label
+    under local synonymous probabilities and optional cross-boundary dinucleotide coupling:
+      - expected_stops: E[S_f]
+      - log2_p_zero: log2 P(S_f = 0)
+      - log2_p_tail: log2 P(S_f <= obs_stops)
+      - p_tail: P(S_f <= obs_stops) (clipped to [0, 1])
+      - surprise_bits: -log2 P(S_f <= obs_stops)
+      - per_codon_bits: exact per-codon zero-stop surprise summing to -log2_p_zero
     """
-    n_states, syn_codons, syn_probs = build_synonymous_chain(codons, codon_probs, code)
+    if syn_chain is None:
+        n_states, syn_codons, syn_probs = build_synonymous_chain(codons, codon_probs, code)
+    else:
+        n_states, syn_codons, syn_probs = syn_chain
     fr_id = FRAME_TO_ID[frame_label]
     pair_stop = np.ascontiguousarray(code.pair_stop[fr_id], dtype=np.uint8)
     single_m0 = np.ascontiguousarray(code.single_stop_m0, dtype=np.uint8)
     is_m0 = frame_label == "-0"
 
     n_cod = len(codons)
-    exp_s = exact_expected_stops(n_states, syn_codons, syn_probs, frame_label, code)
+    dw_c = None if dinuc_w is None else np.ascontiguousarray(dinuc_w, dtype=np.float64).reshape(16)
+    exp_s = exact_expected_stops(
+        n_states, syn_codons, syn_probs, frame_label, code=code, dinuc_w=dw_c, use_cpp=use_cpp
+    )
 
     lib = _load_cpp_lib() if use_cpp else None
     step_bits = np.zeros(n_cod, dtype=np.float64)
@@ -451,12 +820,18 @@ def exact_stop_null(
         n_states_c = np.ascontiguousarray(n_states, dtype=np.int32)
         syn_codons_c = np.ascontiguousarray(syn_codons, dtype=np.int32)
         syn_probs_c = np.ascontiguousarray(syn_probs, dtype=np.float64)
+        dw_ptr = (
+            dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+            if dw_c is not None
+            else ctypes.POINTER(ctypes.c_double)()
+        )
         log2_p_zero = float(
-            lib.tm_zero_stop_log2p(
+            lib.tm_zero_stop_log2p_di(
                 ctypes.c_int32(n_cod),
                 n_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_codons_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_probs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+                dw_ptr,
                 pair_stop.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
                 single_m0.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
                 ctypes.c_int32(1 if is_m0 else 0),
@@ -467,12 +842,13 @@ def exact_stop_null(
             log2_p_tail = log2_p_zero
         else:
             pmf_log2 = np.zeros(obs_stops + 1, dtype=np.float64)
-            lib.tm_stop_tail_log2_pmf(
+            lib.tm_stop_tail_log2_pmf_di(
                 ctypes.c_int32(n_cod),
                 ctypes.c_int32(obs_stops),
                 n_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_codons_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_probs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+                dw_ptr,
                 pair_stop.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
                 single_m0.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
                 ctypes.c_int32(1 if is_m0 else 0),
@@ -481,13 +857,13 @@ def exact_stop_null(
             log2_p_tail = _logsumexp_log2(pmf_log2)
     else:
         log2_p_zero, step_bits = _py_tm_zero_stop_log2p(
-            n_states, syn_codons, syn_probs, pair_stop, single_m0, is_m0
+            n_states, syn_codons, syn_probs, pair_stop, single_m0, is_m0, dinuc_w=dw_c
         )
         if obs_stops <= 0:
             log2_p_tail = log2_p_zero
         else:
             pmf_log2 = _py_tm_stop_tail_log2_pmf(
-                n_states, obs_stops, syn_codons, syn_probs, pair_stop, single_m0, is_m0
+                n_states, obs_stops, syn_codons, syn_probs, pair_stop, single_m0, is_m0, dinuc_w=dw_c
             )
             log2_p_tail = _logsumexp_log2(pmf_log2)
 
@@ -508,6 +884,94 @@ def exact_stop_null(
     }
 
 
+def exact_static_stop_llr(
+    codons: np.ndarray,
+    codon_probs: np.ndarray,
+    frame_label: str,
+    obs_stops: int = 0,
+    code: GeneticCode = STD_CODE,
+    use_cpp: bool = True,
+    dinuc_w: Optional[np.ndarray] = None,
+    syn_chain: Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]] = None,
+) -> Dict[str, float]:
+    """
+    Exact static Boltzmann MRF stop-suppression log2-likelihood ratio on reference sequence x_ref:
+      ell_MRF(x_ref; f) = max_{beta >= 0} [ -beta * s_obs / ln(2) - log2(Z_f(beta) / Z_0) ],
+    where Z_f(beta)/Z_0 = sum_k P(S_f = k) * exp(-beta * k).
+    Zero double-counting when combined with rerooted conditional CTMC P(X_{-ref} | x_ref).
+    """
+    from scipy import optimize
+
+    if syn_chain is None:
+        n_states, syn_codons, syn_probs = build_synonymous_chain(codons, codon_probs, code)
+    else:
+        n_states, syn_codons, syn_probs = syn_chain
+    fr_id = FRAME_TO_ID[frame_label]
+    pair_stop = np.ascontiguousarray(code.pair_stop[fr_id], dtype=np.uint8)
+    single_m0 = np.ascontiguousarray(code.single_stop_m0, dtype=np.uint8)
+    is_m0 = frame_label == "-0"
+    dw_c = None if dinuc_w is None else np.ascontiguousarray(dinuc_w, dtype=np.float64).reshape(16)
+    n_cod = len(codons)
+    exp_s = exact_expected_stops(
+        n_states, syn_codons, syn_probs, frame_label, code=code, dinuc_w=dw_c, use_cpp=use_cpp
+    )
+
+    if obs_stops >= exp_s:
+        return {"llr_mrf_bits": 0.0, "beta_hat": 0.0, "expected_stops": float(exp_s)}
+
+    if obs_stops <= 0:
+        res0 = exact_stop_null(
+            codons, codon_probs, frame_label, obs_stops=0, code=code, use_cpp=use_cpp,
+            dinuc_w=dw_c, syn_chain=(n_states, syn_codons, syn_probs),
+        )
+        llr = max(0.0, -float(res0["log2_p_zero"])) if res0["log2_p_zero"] > -5e8 else 0.0
+        return {"llr_mrf_bits": llr, "beta_hat": 20.0, "expected_stops": float(exp_s)}
+
+    max_k = min(n_cod, max(obs_stops + 25, int(exp_s + 8.0 * math.sqrt(max(exp_s, 1.0))) + 20))
+    lib = _load_cpp_lib() if use_cpp else None
+    if lib is not None:
+        pmf_log2 = np.zeros(max_k + 1, dtype=np.float64)
+        dw_ptr = (
+            dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+            if dw_c is not None
+            else ctypes.POINTER(ctypes.c_double)()
+        )
+        lib.tm_stop_tail_log2_pmf_di(
+            ctypes.c_int32(n_cod),
+            ctypes.c_int32(max_k),
+            np.ascontiguousarray(n_states, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            np.ascontiguousarray(syn_codons, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            np.ascontiguousarray(syn_probs, dtype=np.float64).ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+            dw_ptr,
+            pair_stop.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            single_m0.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.c_int32(1 if is_m0 else 0),
+            pmf_log2.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+        )
+    else:
+        pmf_log2 = _py_tm_stop_tail_log2_pmf(
+            n_states, max_k, syn_codons, syn_probs, pair_stop, single_m0, is_m0, dinuc_w=dw_c
+        )
+
+    valid = pmf_log2 > -5e8
+    if not np.any(valid):
+        return {"llr_mrf_bits": 0.0, "beta_hat": 0.0, "expected_stops": float(exp_s)}
+    ks = np.where(valid)[0].astype(np.float64)
+    p_valid = np.exp2(pmf_log2[valid])
+    p_valid = p_valid / max(1e-15, float(p_valid.sum()))
+    ln2 = math.log(2.0)
+
+    def neg_llr_bits(beta: float) -> float:
+        terms = np.log(np.maximum(p_valid, 1e-300)) - beta * ks
+        mx = float(np.max(terms))
+        log_z_ratio = mx + math.log(float(np.sum(np.exp(terms - mx))))
+        return (beta * obs_stops + log_z_ratio) / ln2
+
+    opt = optimize.minimize_scalar(neg_llr_bits, bounds=(0.0, 12.0), method="bounded")
+    llr = max(0.0, -float(opt.fun))
+    return {"llr_mrf_bits": llr, "beta_hat": float(opt.x), "expected_stops": float(exp_s)}
+
+
 def exact_conditioned_shadow(
     codons: np.ndarray,
     codon_probs: np.ndarray,
@@ -516,12 +980,17 @@ def exact_conditioned_shadow(
     target_k: int = 0,
     code: GeneticCode = STD_CODE,
     use_cpp: bool = True,
+    dinuc_w: Optional[np.ndarray] = None,
+    syn_chain: Optional[Tuple[np.ndarray, np.ndarray, np.ndarray]] = None,
 ) -> float:
     """
     Exact Conditioned Shadowing Theorem:
-    Compute E_0[S_{secondary_frame} | S_{primary_frame} = target_k, a_0, q_hat].
+    Compute E_{Gamma_0^di}[S_{secondary_frame} | S_{primary_frame} = target_k, a_0, q_hat, dinuc_w].
     """
-    n_states, syn_codons, syn_probs = build_synonymous_chain(codons, codon_probs, code)
+    if syn_chain is None:
+        n_states, syn_codons, syn_probs = build_synonymous_chain(codons, codon_probs, code)
+    else:
+        n_states, syn_codons, syn_probs = syn_chain
     f1 = FRAME_TO_ID[primary_frame]
     f2 = FRAME_TO_ID[secondary_frame]
     ps1 = np.ascontiguousarray(code.pair_stop[f1], dtype=np.uint8)
@@ -529,19 +998,26 @@ def exact_conditioned_shadow(
     sm0 = np.ascontiguousarray(code.single_stop_m0, dtype=np.uint8)
     is_m0_1 = primary_frame == "-0"
     is_m0_2 = secondary_frame == "-0"
+    dw_c = None if dinuc_w is None else np.ascontiguousarray(dinuc_w, dtype=np.float64).reshape(16)
 
     lib = _load_cpp_lib() if use_cpp else None
     if lib is not None:
         n_states_c = np.ascontiguousarray(n_states, dtype=np.int32)
         syn_codons_c = np.ascontiguousarray(syn_codons, dtype=np.int32)
         syn_probs_c = np.ascontiguousarray(syn_probs, dtype=np.float64)
+        dw_ptr = (
+            dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+            if dw_c is not None
+            else ctypes.POINTER(ctypes.c_double)()
+        )
         return float(
-            lib.tm_conditioned_shadow_expectation(
+            lib.tm_conditioned_shadow_expectation_di(
                 ctypes.c_int32(len(codons)),
                 ctypes.c_int32(target_k),
                 n_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_codons_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_probs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+                dw_ptr,
                 ps1.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
                 sm0.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
                 ctypes.c_int32(1 if is_m0_1 else 0),
@@ -551,7 +1027,7 @@ def exact_conditioned_shadow(
             )
         )
     return _py_tm_conditioned_shadow(
-        n_states, target_k, syn_codons, syn_probs, ps1, sm0, is_m0_1, ps2, sm0, is_m0_2
+        n_states, target_k, syn_codons, syn_probs, ps1, sm0, is_m0_1, ps2, sm0, is_m0_2, dinuc_w=dw_c
     )
 
 

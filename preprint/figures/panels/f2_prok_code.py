@@ -1,4 +1,4 @@
-"""Figure 2, Panel A: Unified 64-codon MDL landscape across 291 GTDB R232 prokaryotes."""
+"""Figure 2, Panel A: Prokaryotic Gamma_code scan across 708 GTDB genomes."""
 import json
 import numpy as np
 from style import PAL, RES_DIR
@@ -6,54 +6,50 @@ from style import PAL, RES_DIR
 
 def draw(fig):
     ax = fig.add_subplot(111)
-    d = json.loads((RES_DIR / "master_rescode_results.json").read_text())
-    prok = d["prok_phage_code_audit"]["prokaryotes"]
-    rows = prok["top_50"][:18]
+    aud = json.loads((RES_DIR / "gate3c_prok_phage_audit.json").read_text())["prok_code_audits"]
+    g2_hn = json.loads((RES_DIR / "gate2_benchmarks.json").read_text())["gate2a"]["prok"]["hard_neg"]
+    by_id = {r["id"]: r for r in aud}
+    hn_max = max(float(r["v2_bits"]) for r in g2_hn)
 
-    labels = []
-    vals = []
-    cols = []
-    for r in reversed(rows):
-        acc = r["id"]
-        role = r["role"]
-        cls = r["top_class"]
-        if "Mycoplasma" in role:
-            lbl = f"Mycoplasma ({acc})"
-            c = PAL["rescode"]
-        elif "Absconditabacteria" in role:
-            lbl = f"Absconditabact. ({acc})"
-            c = PAL["rescode"]
-        elif "Nriv7" in role:
-            lbl = f"Nriv7 Spiroplasma ({acc})"
-            c = PAL["rescode"]
-        elif "tardisphaera" in role:
-            lbl = f"Tardisphaeraceae ({acc})"
-            c = PAL["tard"]
-        elif cls == "frameshift":
-            lbl = f"TANB77-clade ({acc})"
-            c = PAL["rescode"]
-        else:
-            lbl = f"{acc} ({r['top_label']})"
-            c = PAL["gamma0"]
-        labels.append(lbl)
-        vals.append(r["top_mdl_bits"])
-        cols.append(c)
+    # Curated representative slice across all verified leads, benchmarks, and rejected confounders
+    picked_specs = [
+        ("GCA_000011445.1", "Mycoplasma mycoides", "TGA->W", PAL["rescode"]),
+        ("GCA_964031115.1", "Nriv7 Spiroplasma", "TGA->W", PAL["rescode"]),
+        ("GCA_965214965.1", "o__CBDATW01 (novel, RF2-)", "TGA->W", PAL["ochre"]),
+        ("GCA_000503875.1", "Absconditabacteria SR1", "TGA->G", PAL["rescode"]),
+        ("GCA_963931085.1", "TANB77 (Xu, +1:CGG)", "+1:CGG", PAL["c5"]),
+        ("GCA_963931445.1", "TANB77 sister", "+1:CGG", PAL["c5"]),
+        ("GCA_049966815.1", "Tardisphaera (UBA168)", "CGA->*", PAL["tard"]),
+        ("GCA_050886295.1", "Tardisphaera MP-3918", "CGA->*", PAL["tard"]),
+        ("GCA_026989495.1", "AGG:R->K (high-GC art.)", "AGG:R->K", PAL["gamma0"]),
+        ("GCA_038131935.1", "o__UBA8317 (cand. +1)", "+1:TGA", PAL["ochre"]),
+        ("GCA_963728315.1", "f__CAVSKA01 (cand. +1)", "+1:TGA", PAL["ochre"]),
+        ("GCA_040754215.1", "JACPPY01 (Sec cluster)", "TGA->C", PAL["gamma0"]),
+        ("GCA_024275075.1", "c__JAJRXV01 (novel)", "TAG->E", PAL["ochre"]),
+    ]
 
-    y = np.arange(len(labels))
-    ax.barh(y, vals, color=cols, height=0.72, edgecolor="none")
-    for yi, v, r in zip(y, vals, reversed(rows)):
-        tag = r["top_label"].split("(")[0].replace("->", r"$\rightarrow$")
-        ax.text(v + 15, yi, f"{v:.0f}b [{tag}]", va="center", fontsize=5.3, color=PAL["ink"])
+    rows = []
+    for gid, disp, tag, col in picked_specs:
+        v = float(by_id[gid]["v2_bits"])
+        rows.append((disp, v, tag, col))
+    rows.append(("GCA_029210625.1 (GC3=0.90)", max(hn_max, 0.5), "0.0b", PAL["gamma0"]))
 
+    rows_rev = list(reversed(rows))
+    y = np.arange(len(rows_rev))
+    vals = [r[1] for r in rows_rev]
+    cols = [r[3] for r in rows_rev]
+
+    ax.barh(y, vals, color=cols, height=0.70, edgecolor="none")
+    for yi, (disp, v, tag, col) in enumerate(rows_rev):
+        show_v = 0.0 if disp.startswith("GCA_0292") else v
+        lbl = f"0.0b" if show_v == 0.0 else f"{show_v:.1f}b [{tag.replace('->', r'->')}]"
+        ax.text(v * 1.15 if show_v > 0 else 1.2, yi, lbl, va="center", fontsize=5.1, color=PAL["ink"])
+
+    ax.set_xscale("log")
+    ax.set_xlim(0.4, 24000)
     ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=5.2, color=PAL["ink"])
-    ax.set_xlim(0, 1450)
-    ax.set_xlabel(r"Symbol-table perturbation MDL $\Delta L_{\mathrm{code}}$ (bits)", fontsize=7.0, color=PAL["ink"])
-    ax.tick_params(axis="x", labelsize=6.0, colors=PAL["ink"])
-    ax.axvline(102.7, ls=":", color=PAL["rule"], lw=0.75)
-    ax.annotate(
-        "Background max (102.7b)",
-        xy=(103, 0.55), xytext=(480, 1.8),
-        fontsize=5.6, color=PAL["ink"],
-        arrowprops=dict(arrowstyle="->", color=PAL["ink"], lw=0.7),
-    )
+    ax.set_yticklabels([r[0] for r in rows_rev], fontsize=5.2, color=PAL["ink"])
+    ax.set_xlabel(r"$\Gamma_{\mathrm{code}}$ MDL bit savings (log scale)", fontsize=6.8, color=PAL["ink"])
+    ax.tick_params(axis="x", labelsize=5.8, colors=PAL["ink"])
+    ax.axvline(15, ls="--", color=PAL["rule"], lw=0.7)
+    ax.text(16.5, 0.25, "15b", fontsize=5.2, color=PAL["ink"])

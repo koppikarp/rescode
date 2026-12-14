@@ -1,4 +1,4 @@
-"""Figure 3, Panel C: Automated F0=syn / F+1=stop knockout switches in Phage P1 dmt."""
+"""Figure 3, Panel C: Hard-negative rejection matrix across RESCODE v2 vs OLGenie, FRESCO, PhyloCSF."""
 import json
 import numpy as np
 from style import PAL, RES_DIR
@@ -6,26 +6,35 @@ from style import PAL, RES_DIR
 
 def draw(fig):
     ax = fig.add_subplot(111)
-    d = json.loads((RES_DIR / "master_rescode_results.json").read_text())["prok_phage_dual_audit"]
-    sw = d["c5mtase_cohort_audit"]["p1_dmt_switches_top10"][:6]
+    fpr = json.loads((RES_DIR / "gate2_benchmarks.json").read_text())["gate2b"]["summary"]["fpr_by_hard_negative"]
 
-    y = np.arange(len(sw))
-    ratios = [s["codon_usage_ratio"] for s in reversed(sw)]
-    lbls = [
-        f"{s['change']} ({s['alt_aa_change'].split()[0]})"
-        for s in reversed(sw)
+    cats = [
+        ("cis_rna", "Cis-RNA\n(n=10)"),
+        ("exon1_cpg", "Exon-1 CpG\n(n=6)"),
+        ("phage_prok_highgc", "High-GC\n(n=12)"),
+        ("real_decoys_100", "Exon-rev\n(n=100)"),
     ]
-    cols = [PAL["c5"] if r >= 0.5 else PAL["ochre"] for r in ratios]
+    methods = [
+        ("v2_ge10b", r"RESCODE v2 ($\geq 10$b)", PAL["rescode"]),
+        ("fresco_z_ge2_33", r"FRESCO ($z\geq 2.33$)", PAL["ochre"]),
+        ("phylocsf_ge15b", r"PhyloCSF ($\geq 15$b)", PAL["gamma0"]),
+        ("olgenie_z_ge2_33", r"OLGenie ($z\geq 2.33$)", PAL["cis"]),
+    ]
 
-    ax.barh(y, ratios, color=cols, height=0.62)
-    for yi, r, s in zip(y, ratios, reversed(sw)):
-        ax.text(r + 0.04, yi, f"{r:.2f}" + r"$\times$" + f" ({s['f0_aa_change'].split()[0]})",
-                va="center", fontsize=5.5, color=PAL["ink"])
+    x = np.arange(len(cats))
+    w = 0.19
+    for mi, (mkey, mlbl, col) in enumerate(methods):
+        vals = [100.0 * float(fpr[mkey][ckey]) for ckey, _ in cats]
+        offs = (mi - 1.5) * w
+        ax.bar(x + offs, vals, width=w, color=col, label=mlbl)
+        for xi, v in enumerate(vals):
+            if v > 0 or mi == 0:
+                ax.text(xi + offs, v + 2.0, f"{v:.0f}", ha="center", va="bottom",
+                        fontsize=5.0, color=PAL["ink"], fontweight="bold" if mi == 0 else "normal")
 
-    ax.set_yticks(y)
-    ax.set_yticklabels(lbls, fontsize=5.8, fontfamily="monospace", color=PAL["ink"])
-    ax.set_xlim(0, 2.80)
-    ax.axvline(1.0, ls=":", color=PAL["rule"], lw=0.7)
-    ax.set_xlabel("Host synonymous codon usage ratio (alt / ref)", fontsize=6.6, color=PAL["ink"])
-    ax.tick_params(axis="x", labelsize=6.0, colors=PAL["ink"])
-    ax.set_title("Phage P1 dmt Frame-0-silent / +1-amber switches", fontsize=6.4, color=PAL["ink"], pad=3)
+    ax.set_xticks(x)
+    ax.set_xticklabels([c[1] for c in cats], fontsize=5.5, color=PAL["ink"])
+    ax.set_ylim(0, 138)
+    ax.set_ylabel("False positive rate (%)", fontsize=6.8, color=PAL["ink"])
+    ax.tick_params(axis="y", labelsize=6.0, colors=PAL["ink"])
+    ax.legend(frameon=False, fontsize=5.0, loc="upper left", ncol=2, columnspacing=0.6, labelcolor=PAL["ink"])

@@ -1,0 +1,398 @@
+{
+  "PRRC2A": {
+    "n_total_switches": 24,
+    "top": [
+      {
+        "cds_nt_1based": 540,
+        "change": "c.540C>T",
+        "f0_aa_change": "D180D (GAC->GAT)",
+        "alt_aa_change": "Q108* (CAA->TAA)",
+        "ref_codon_usage": 0.449,
+        "alt_codon_usage": 0.551,
+        "codon_usage_ratio": 1.23,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w5:AGG"
+      },
+      {
+        "cds_nt_1based": 264,
+        "change": "c.264C>T",
+        "f0_aa_change": "S88S (AGC->AGT)",
+        "alt_aa_change": "Q16* (CAA->TAA)",
+        "ref_codon_usage": 0.21,
+        "alt_codon_usage": 0.2,
+        "codon_usage_ratio": 0.95,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": true,
+        "best_pam": "w6:CGA"
+      },
+      {
+        "cds_nt_1based": 294,
+        "change": "c.294C>T",
+        "f0_aa_change": "S98S (TCC->TCT)",
+        "alt_aa_change": "R26* (CGA->TGA)",
+        "ref_codon_usage": 0.162,
+        "alt_codon_usage": 0.19,
+        "codon_usage_ratio": 1.18,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": true,
+        "best_pam": "w4:AGC"
+      }
+    ]
+  },
+  "PRRC2B": {
+    "n_total_switches": 25,
+    "top": [
+      {
+        "cds_nt_1based": 546,
+        "change": "c.546C>T",
+        "f0_aa_change": "D182D (GAC->GAT)",
+        "alt_aa_change": "Q114* (CAA->TAA)",
+        "ref_codon_usage": 0.634,
+        "alt_codon_usage": 0.366,
+        "codon_usage_ratio": 0.58,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w4:AGG"
+      },
+      {
+        "cds_nt_1based": 243,
+        "change": "c.243C>T",
+        "f0_aa_change": "P81P (CCC->CCT)",
+        "alt_aa_change": "Q13* (CAA->TAA)",
+        "ref_codon_usage": 0.341,
+        "alt_codon_usage": 0.249,
+        "codon_usage_ratio": 0.73,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w4:GGG"
+      },
+      {
+        "cds_nt_1based": 219,
+        "change": "c.219C>T",
+        "f0_aa_change": "N73N (AAC->AAT)",
+        "alt_aa_change": "R5* (CGA->TGA)",
+        "ref_codon_usage": 0.632,
+        "alt_codon_usage": 0.368,
+        "codon_usage_ratio": 0.58,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": true,
+        "best_pam": "w7:TGA"
+      }
+    ]
+  },
+  "POLG": {
+    "n_total_switches": 30,
+    "top": [
+      {
+        "cds_nt_1based": 591,
+        "change": "c.591C>T",
+        "f0_aa_change": "F197F (TTC->TTT)",
+        "alt_aa_change": "R197* (CGA->TGA)",
+        "ref_codon_usage": 0.531,
+        "alt_codon_usage": 0.469,
+        "codon_usage_ratio": 0.88,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w4:TGG"
+      },
+      {
+        "cds_nt_1based": 672,
+        "change": "c.672C>T",
+        "f0_aa_change": "C224C (TGC->TGT)",
+        "alt_aa_change": "Q224* (CAG->TAG)",
+        "ref_codon_usage": 0.75,
+        "alt_codon_usage": 0.25,
+        "codon_usage_ratio": 0.33,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w7:TGG"
+      },
+      {
+        "cds_nt_1based": 108,
+        "change": "c.108C>T",
+        "f0_aa_change": "S36S (AGC->AGT)",
+        "alt_aa_change": "R36* (CGA->TGA)",
+        "ref_codon_usage": 0.387,
+        "alt_codon_usage": 0.12,
+        "codon_usage_ratio": 0.31,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w5:CGG"
+      }
+    ]
+  },
+  "HTR3D": {
+    "n_total_switches": 9,
+    "top": [
+      {
+        "cds_nt_1based": 507,
+        "change": "c.507C>T",
+        "f0_aa_change": "D169D (GAC->GAT)",
+        "alt_aa_change": "Q32* (CAG->TAG)",
+        "ref_codon_usage": 0.6,
+        "alt_codon_usage": 0.4,
+        "codon_usage_ratio": 0.67,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w8:TGG"
+      },
+      {
+        "cds_nt_1based": 567,
+        "change": "c.567C>T",
+        "f0_aa_change": "F189F (TTC->TTT)",
+        "alt_aa_change": "Q52* (CAG->TAG)",
+        "ref_codon_usage": 0.684,
+        "alt_codon_usage": 0.316,
+        "codon_usage_ratio": 0.46,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w5:TGG"
+      },
+      {
+        "cds_nt_1based": 555,
+        "change": "c.555C>T",
+        "f0_aa_change": "H185H (CAC->CAT)",
+        "alt_aa_change": "Q48* (CAG->TAG)",
+        "ref_codon_usage": 0.737,
+        "alt_codon_usage": 0.263,
+        "codon_usage_ratio": 0.36,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      }
+    ]
+  },
+  "C1orf167": {
+    "n_total_switches": 9,
+    "top": [
+      {
+        "cds_nt_1based": 4095,
+        "change": "c.4095G>A",
+        "f0_aa_change": "L1365L (CTG->CTA)",
+        "alt_aa_change": "W41* (TGG->TAG)",
+        "ref_codon_usage": 0.607,
+        "alt_codon_usage": 0.067,
+        "codon_usage_ratio": 0.11,
+        "editor_class": "CBE_antisense_G>A",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": true,
+        "best_pam": "w4:rc(GCA)"
+      },
+      {
+        "cds_nt_1based": 4164,
+        "change": "c.4164G>A",
+        "f0_aa_change": "L1388L (CTG->CTA)",
+        "alt_aa_change": "W64* (TGG->TAG)",
+        "ref_codon_usage": 0.607,
+        "alt_codon_usage": 0.067,
+        "codon_usage_ratio": 0.11,
+        "editor_class": "CBE_antisense_G>A",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      },
+      {
+        "cds_nt_1based": 4257,
+        "change": "c.4257G>A",
+        "f0_aa_change": "L1419L (CTG->CTA)",
+        "alt_aa_change": "W95* (TGG->TAG)",
+        "ref_codon_usage": 0.607,
+        "alt_codon_usage": 0.067,
+        "codon_usage_ratio": 0.11,
+        "editor_class": "CBE_antisense_G>A",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      }
+    ]
+  },
+  "PDGFD": {
+    "n_total_switches": 12,
+    "top": [
+      {
+        "cds_nt_1based": 792,
+        "change": "c.792C>T",
+        "f0_aa_change": "Y264Y (TAC->TAT)",
+        "alt_aa_change": "Q5* (CAG->TAG)",
+        "ref_codon_usage": 0.562,
+        "alt_codon_usage": 0.438,
+        "codon_usage_ratio": 0.78,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w8:AGG"
+      },
+      {
+        "cds_nt_1based": 936,
+        "change": "c.936C>T",
+        "f0_aa_change": "C312C (TGC->TGT)",
+        "alt_aa_change": "Q53* (CAA->TAA)",
+        "ref_codon_usage": 0.467,
+        "alt_codon_usage": 0.533,
+        "codon_usage_ratio": 1.14,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": true,
+        "best_pam": "w4:TGA"
+      },
+      {
+        "cds_nt_1based": 819,
+        "change": "c.819C>T",
+        "f0_aa_change": "V273V (GTC->GTT)",
+        "alt_aa_change": "Q14* (CAA->TAA)",
+        "ref_codon_usage": 0.238,
+        "alt_codon_usage": 0.19,
+        "codon_usage_ratio": 0.8,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": true,
+        "best_pam": "w4:TGA"
+      }
+    ]
+  },
+  "TMEM131": {
+    "n_total_switches": 8,
+    "top": [
+      {
+        "cds_nt_1based": 3831,
+        "change": "c.3831C>T",
+        "f0_aa_change": "G1277G (GGC->GGT)",
+        "alt_aa_change": "Q19* (CAG->TAG)",
+        "ref_codon_usage": 0.263,
+        "alt_codon_usage": 0.169,
+        "codon_usage_ratio": 0.65,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": true,
+        "ng_bystander_free": true,
+        "best_pam": "w7:GGG"
+      },
+      {
+        "cds_nt_1based": 3885,
+        "change": "c.3885C>T",
+        "f0_aa_change": "H1295H (CAC->CAT)",
+        "alt_aa_change": "Q37* (CAG->TAG)",
+        "ref_codon_usage": 0.6,
+        "alt_codon_usage": 0.4,
+        "codon_usage_ratio": 0.67,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      },
+      {
+        "cds_nt_1based": 3867,
+        "change": "c.3867C>T",
+        "f0_aa_change": "G1289G (GGC->GGT)",
+        "alt_aa_change": "Q31* (CAG->TAG)",
+        "ref_codon_usage": 0.263,
+        "alt_codon_usage": 0.169,
+        "codon_usage_ratio": 0.65,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      }
+    ]
+  },
+  "MRPL24": {
+    "n_total_switches": 10,
+    "top": [
+      {
+        "cds_nt_1based": 369,
+        "change": "c.369G>A",
+        "f0_aa_change": "V123V (GTG->GTA)",
+        "alt_aa_change": "W15* (TGG->TAG)",
+        "ref_codon_usage": 0.476,
+        "alt_codon_usage": 0.048,
+        "codon_usage_ratio": 0.1,
+        "editor_class": "CBE_antisense_G>A",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      },
+      {
+        "cds_nt_1based": 537,
+        "change": "c.537G>A",
+        "f0_aa_change": "V179V (GTG->GTA)",
+        "alt_aa_change": "W71* (TGG->TAG)",
+        "ref_codon_usage": 0.476,
+        "alt_codon_usage": 0.048,
+        "codon_usage_ratio": 0.1,
+        "editor_class": "CBE_antisense_G>A",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      },
+      {
+        "cds_nt_1based": 360,
+        "change": "c.360C>G",
+        "f0_aa_change": "V120V (GTC->GTG)",
+        "alt_aa_change": "S12* (TCA->TGA)",
+        "ref_codon_usage": 0.286,
+        "alt_codon_usage": 0.476,
+        "codon_usage_ratio": 1.67,
+        "editor_class": "PE_only",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      }
+    ]
+  },
+  "CRNKL1": {
+    "n_total_switches": 7,
+    "top": [
+      {
+        "cds_nt_1based": 795,
+        "change": "c.795C>T",
+        "f0_aa_change": "Y265Y (TAC->TAT)",
+        "alt_aa_change": "R19* (CGA->TGA)",
+        "ref_codon_usage": 0.486,
+        "alt_codon_usage": 0.514,
+        "codon_usage_ratio": 1.06,
+        "editor_class": "CBE_sense_C>T",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": true,
+        "best_pam": "w6:TGT"
+      },
+      {
+        "cds_nt_1based": 784,
+        "change": "c.784C>A",
+        "f0_aa_change": "R262R (CGA->AGA)",
+        "alt_aa_change": "S16* (TCG->TAG)",
+        "ref_codon_usage": 0.162,
+        "alt_codon_usage": 0.297,
+        "codon_usage_ratio": 1.83,
+        "editor_class": "PE_only",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      },
+      {
+        "cds_nt_1based": 849,
+        "change": "c.849A>T",
+        "f0_aa_change": "A283A (GCA->GCT)",
+        "alt_aa_change": "R37* (AGA->TGA)",
+        "ref_codon_usage": 0.211,
+        "alt_codon_usage": 0.282,
+        "codon_usage_ratio": 1.33,
+        "editor_class": "PE_only",
+        "ngg_bystander_free": false,
+        "ng_bystander_free": false,
+        "best_pam": ""
+      }
+    ]
+  }
+}
