@@ -1,7 +1,6 @@
 \documentclass[10pt,letterpaper]{article}
 
 \usepackage[letterpaper,left=0.65in,right=0.65in,top=0.72in,bottom=0.72in,headheight=19pt]{geometry}
-\usepackage{fontspec}
 \usepackage{amsmath}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -11,17 +10,50 @@
 \usepackage{titlesec}
 \usepackage{fancyhdr}
 \usepackage{lastpage}
+
+\newif\ifunicodeengine
+\ifdefined\XeTeXrevision\unicodeenginetrue\fi
+\ifdefined\directlua\unicodeenginetrue\fi
+
+\ifunicodeengine
+  \usepackage{fontspec}
+  \IfFontExistsTF{Helvetica}{
+    \setmainfont{Helvetica}[
+      Scale=0.92,
+      BoldFont={Helvetica Bold},
+      ItalicFont={Helvetica Oblique},
+      BoldItalicFont={Helvetica Bold Oblique}
+    ]
+    \setsansfont{Helvetica}[Scale=0.92]
+  }{
+    \IfFontExistsTF{TeX Gyre Heros}{
+      \setmainfont{TeX Gyre Heros}[Scale=0.91]
+      \setsansfont{TeX Gyre Heros}[Scale=0.91]
+    }{
+      \setmainfont{Liberation Sans}[Scale=0.91]
+      \setsansfont{Liberation Sans}[Scale=0.91]
+    }
+  }
+  \IfFontExistsTF{Menlo}{
+    \setmonofont{Menlo}[Scale=0.80]
+  }{
+    \IfFontExistsTF{DejaVu Sans Mono}{
+      \setmonofont{DejaVu Sans Mono}[Scale=0.76]
+    }{
+      \setmonofont{TeX Gyre Cursor}[Scale=0.82]
+    }
+  }
+\else
+  \ifdefined\pdfminorversion\pdfminorversion=7\fi
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[scaled=0.91]{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+  \usepackage[scaled=0.82]{inconsolata}
+\fi
+
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
-
-\setmainfont{Helvetica}[
-  Scale=0.92,
-  BoldFont={Helvetica Bold},
-  ItalicFont={Helvetica Oblique},
-  BoldItalicFont={Helvetica Bold Oblique}
-]
-\setsansfont{Helvetica}[Scale=0.92]
-\setmonofont{Menlo}[Scale=0.80]
 
 \linespread{1.08}
 \setlength{\parindent}{0pt}

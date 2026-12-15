@@ -9,11 +9,9 @@ def _box(ax, x, y, w, h, title, sub, accent_col):
         fc=PAL["bg_box"], ec=PAL["ink"], lw=0.75, zorder=2
     )
     ax.add_patch(rect)
-    bar = mpatches.Rectangle((x + 1.2, y + h - 1.6), w - 2.4, 1.1, fc=accent_col, ec="none", zorder=3)
-    ax.add_patch(bar)
-    ax.text(x + w / 2, y + h * 0.66, title, fontsize=6.5, fontweight="bold",
+    ax.text(x + w / 2, y + h * 0.70, title, fontsize=6.5, fontweight="bold",
             color=PAL["ink"], ha="center", va="center", zorder=4)
-    ax.text(x + w / 2, y + h * 0.28, sub, fontsize=5.35,
+    ax.text(x + w / 2, y + h * 0.30, sub, fontsize=5.35,
             color=PAL["ink"], ha="center", va="center", zorder=4)
 
 

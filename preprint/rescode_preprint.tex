@@ -1,13 +1,13 @@
 \documentclass[10pt,letterpaper]{article}
 
 % ============================================================================
-% Preprint Layout (XeLaTeX / Tectonic)
-% Unified Helvetica + Menlo typography matching all vector figures
+% Preprint Layout (Overleaf pdfLaTeX / XeLaTeX / LuaLaTeX & Tectonic)
+% Cross-engine Helvetica/Heros + Menlo/Inconsolata typography
 % ============================================================================
 \usepackage[letterpaper,left=0.82in,right=0.82in,top=0.74in,bottom=0.74in,headheight=19pt]{geometry}
-\usepackage{fontspec}
 \usepackage{amsmath}
 \usepackage{graphicx}
+\graphicspath{{./}{figures/rendered/}{preprint/figures/rendered/}}
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{tabularx}
@@ -17,19 +17,51 @@
 \usepackage{fancyhdr}
 \usepackage{lastpage}
 \usepackage{enumitem}
+
+\newif\ifunicodeengine
+\ifdefined\XeTeXrevision\unicodeenginetrue\fi
+\ifdefined\directlua\unicodeenginetrue\fi
+
+\ifunicodeengine
+  \usepackage{fontspec}
+  \IfFontExistsTF{Helvetica}{
+    \setmainfont{Helvetica}[
+      Scale=0.96,
+      BoldFont={Helvetica Bold},
+      ItalicFont={Helvetica Oblique},
+      BoldItalicFont={Helvetica Bold Oblique}
+    ]
+    \setsansfont{Helvetica}[Scale=0.96]
+  }{
+    \IfFontExistsTF{TeX Gyre Heros}{
+      \setmainfont{TeX Gyre Heros}[Scale=0.94]
+      \setsansfont{TeX Gyre Heros}[Scale=0.94]
+    }{
+      \setmainfont{Liberation Sans}[Scale=0.94]
+      \setsansfont{Liberation Sans}[Scale=0.94]
+    }
+  }
+  \IfFontExistsTF{Menlo}{
+    \setmonofont{Menlo}[Scale=0.82]
+  }{
+    \IfFontExistsTF{DejaVu Sans Mono}{
+      \setmonofont{DejaVu Sans Mono}[Scale=0.78]
+    }{
+      \setmonofont{TeX Gyre Cursor}[Scale=0.84]
+    }
+  }
+\else
+  \ifdefined\pdfminorversion\pdfminorversion=7\fi
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage[scaled=0.94]{helvet}
+  \renewcommand{\familydefault}{\sfdefault}
+  \usepackage[scaled=0.84]{inconsolata}
+\fi
+
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \urlstyle{same}
-
-% Single cohesive Helvetica family + Menlo monospace across text and figures
-\setmainfont{Helvetica}[
-  Scale=0.96,
-  BoldFont={Helvetica Bold},
-  ItalicFont={Helvetica Oblique},
-  BoldItalicFont={Helvetica Bold Oblique}
-]
-\setsansfont{Helvetica}[Scale=0.96]
-\setmonofont{Menlo}[Scale=0.82]
 
 \linespread{1.11}
 \setlength{\parindent}{0pt}
@@ -159,7 +191,7 @@ To isolate programmed ribosomal frameshifts while rejecting long-read or homopol
 
 \begin{figure}[t!]
   \centering
-  \includegraphics[width=\textwidth]{figures/rendered/fig1.pdf}
+  \includegraphics[width=\textwidth]{fig1.pdf}
   \caption{\textbf{RESCODE two-layer architecture, transfer-matrix acceleration, and Gate~2B benchmark calibration.}
   (\textbf{A}) Workflow separating Layer~1 ($\GammaCode$ on six-frame DIAMOND protein alignments) from Layer~2 ($\GammaDual$ composite stop-phylogeny inference and gnomAD v4.1 testing), followed by exon-reversed empirical decoy calibration.
   (\textbf{B}) Runtime scaling of the exact dinucleotide transfer matrix versus $10^5$ backward-pass Boltzmann chain samples across coding lengths from $40$ to $120\,$aa.
@@ -258,7 +290,7 @@ To prevent family pseudoreplication from skewing Layer~1 evaluation, we built a 
 
 \begin{figure}[t!]
   \centering
-  \includegraphics[width=\textwidth]{figures/rendered/fig2.pdf}
+  \includegraphics[width=\textwidth]{fig2.pdf}
   \caption{\textbf{Layer~1 ($\GammaCode$) genetic-code and frameshift discovery across 708 prokaryotes and 4,279 phages.}
   (\textbf{A}) Ranked prokaryotic Layer~1 scores recovering controls, \spname{TANB77} frameshifts, \spname{Tardisphaeraceae} \texttt{CGA->*} shifts, candidate recodings, and unannotated \spname{Mycoplasmatales} database gaps while crushing high-GC and indel negatives.
   (\textbf{B}) Gate~2A comparison against unmodified \texttt{Codetta} (HMMER~3.4) across 8 non-pseudoreplicated clades and 35 negatives.
@@ -313,7 +345,7 @@ Theorem~2 conditioned shadowing resolves mirror artifacts quantitatively (Figure
 
 \begin{figure}[t!]
   \centering
-  \includegraphics[width=0.97\textwidth]{figures/rendered/fig3.pdf}
+  \includegraphics[width=0.97\textwidth]{fig3.pdf}
   \caption{\textbf{Prokaryotic/phage dual coding, conditioned cross-frame shadowing, and hard-negative specificity.}
   (\textbf{A}) Layer~2 $\LambdaStar$ scores across phage Rz/Rz1 spanin controls, unannotated sense-frame phage and bacterial candidates, and crushed negative-$\Delta_{4\mathrm{D}}$ / high-GC traps.
   (\textbf{B}) Conditioned cross-frame shadowing verification on \spname{Arch-1} ($n=26$) and simulated $+1$ replicates ($n=80$), bringing expectations onto observed medians.
@@ -361,7 +393,7 @@ Crucially, Theorem~4 population variation testing in 807,162 gnomAD v4.1 individ
 
 \begin{figure}[t!]
   \centering
-  \includegraphics[width=\textwidth]{figures/rendered/fig4.pdf}
+  \includegraphics[width=\textwidth]{fig4.pdf}
   \caption{\textbf{Genome-wide 20,919-transcript human audit, empirical decoy FDR, and gnomAD v4.1 population validation.}
   (\textbf{A}) $\LambdaStar$ versus Theorem~1 stop depletion $\ell_{\mathrm{MRF}}$ across human sense hits and $20,919$ $1{:}1$ matched real exon-reversed decoys ($35$ unique sense decoys at $\LambdaStar \ge 17\,$b, $z_{\mathrm{block}} \ge 1.75$).
   (\textbf{B}) Exact 3-stratum gnomAD v4.1 CMH odds ratios separating known purifying controls ($n=6$, $\hat{\psi}=0.286$, $P=1.71\times 10^{-5}$) from the neutral exploratory cohort ($n=22$, $\hat{\psi}=0.757$, $P=0.134$).
@@ -379,7 +411,7 @@ Three clear operational boundaries guide users of RESCODE. First, high-GC canoni
 RESCODE (compiled C++17 transfer-matrix extension, core Python modules, 9/9 unit tests, benchmark runners against \texttt{Codetta} and \texttt{OLGenie.pl}, and figure scripts) is publicly available under the MIT License at \url{https://github.com/koppikarp/rescode}.
 
 \subsection*{Use of AI-assisted tools}
-AI-assisted tools were used during software engineering, code optimization, manuscript drafting, and verification of statistical derivations; all mathematical proofs, unmodified baseline executions, genomic audits, and final text were inspected and verified by the author.
+Gemini 4 Neon was used during software engineering, code optimization, manuscript drafting, and verification of statistical derivations; all mathematical proofs, unmodified baseline executions, genomic audits, and final text were inspected and verified by the author.
 
 \vspace{6pt}
 \noindent{\color{RuleGray}\rule{\textwidth}{0.5pt}}

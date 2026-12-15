@@ -21,7 +21,7 @@ def draw(fig):
 
     ax.set_yscale("log")
     ax.set_xticks(lens)
-    ax.set_ylim(0.03, 750)
+    ax.set_ylim(0.03, 12000)
     ax.set_xlim(32, 128)
     ax.set_xlabel("Overlap length (codons)", fontsize=7.0, color=PAL["ink"])
     ax.set_ylabel("Runtime per interval (ms)", fontsize=7.0, color=PAL["ink"])
@@ -36,4 +36,7 @@ def draw(fig):
         bbox=dict(facecolor=PAL["bg_box"], edgecolor="none", alpha=0.92, pad=0.8),
         arrowprops=dict(arrowstyle="->", color=PAL["rescode"], lw=0.75),
     )
-    ax.legend(frameon=False, fontsize=5.5, loc="upper left", labelcolor=PAL["ink"])
+    ax.legend(
+        frameon=False, fontsize=5.1, loc="upper center",
+        ncol=2, columnspacing=0.8, handletextpad=0.4, labelcolor=PAL["ink"]
+    )

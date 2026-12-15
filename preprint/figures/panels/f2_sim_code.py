@@ -41,7 +41,7 @@ def draw(fig):
 
     ax.set_xticks(x)
     ax.set_xticklabels([m[0] for m in metrics], fontsize=5.1, rotation=20, ha="right", color=PAL["ink"])
-    ax.set_ylim(0, 118)
+    ax.set_ylim(0, 134)
     ax.set_ylabel("Percentage / Score (%)", fontsize=6.8, color=PAL["ink"])
     ax.tick_params(axis="y", labelsize=6.0, colors=PAL["ink"])
-    ax.legend(frameon=False, fontsize=5.4, loc="upper right", labelcolor=PAL["ink"])
+    ax.legend(frameon=False, fontsize=5.4, loc="upper right", ncol=2, columnspacing=0.8, labelcolor=PAL["ink"])
