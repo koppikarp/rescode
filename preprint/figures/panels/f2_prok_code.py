@@ -7,15 +7,14 @@ from style import PAL, RES_DIR
 def draw(fig):
     ax = fig.add_subplot(111)
     aud = json.loads((RES_DIR / "gate3c_prok_phage_audit.json").read_text())["prok_code_audits"]
-    g2_hn = json.loads((RES_DIR / "gate2_benchmarks.json").read_text())["gate2a"]["prok"]["hard_neg"]
+    g2_hn = json.loads((RES_DIR / "gate2_v21_benchmarks.json").read_text())["gate2a"]["negatives_35"]
     by_id = {r["id"]: r for r in aud}
-    hn_max = max(float(r["v2_bits"]) for r in g2_hn)
+    hn_max = max(float(r["v2_bits"]) for r in g2_hn[:5])
 
-    # Curated representative slice across all verified leads, benchmarks, and rejected confounders
     picked_specs = [
         ("GCA_000011445.1", "Mycoplasma mycoides", "TGA->W", PAL["rescode"]),
         ("GCA_964031115.1", "Nriv7 Spiroplasma", "TGA->W", PAL["rescode"]),
-        ("GCA_965214965.1", "o__CBDATW01 (novel, RF2-)", "TGA->W", PAL["ochre"]),
+        ("GCA_965214965.1", "CBDATW01 (Mycopl., tbl=none)", "TGA->W", PAL["ochre"]),
         ("GCA_000503875.1", "Absconditabacteria SR1", "TGA->G", PAL["rescode"]),
         ("GCA_963931085.1", "TANB77 (Xu, +1:CGG)", "+1:CGG", PAL["c5"]),
         ("GCA_963931445.1", "TANB77 sister", "+1:CGG", PAL["c5"]),

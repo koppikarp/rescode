@@ -366,6 +366,27 @@ class TestRescodeV2Math(unittest.TestCase):
         self.assertAlmostEqual(segs[0][2], best_bf, places=10)
         self.assertAlmostEqual(segs_py[0][2], best_bf, places=10)
 
+    def test_09_mar_masking_eliminates_fast_evolving_mnar_inflation(self):
+        # Simulate 20 fast-evolving single-frame gamma0 alignments (d_4d = 1.6, drifting flanks)
+        # where MNAR phantom censoring previously created spurious beta_f / lambda_star inflation!
+        rng = np.random.default_rng(999)
+        ctmc_llrs = []
+        lambda_stars = []
+        for i in range(20):
+            fr = "+1" if (i % 2 == 0) else "+2"
+            mat = simulate_alignment(
+                "gamma0", n_species=16, n_cod_total=160, ov_start=40, ov_end=100,
+                frame_label=fr, gc3=0.45, d_4d=1.60, rng=rng,
+            )
+            ev = evaluate_dual_interval(mat, 40, 100, fr)
+            ctmc_llrs.append(float(ev["ctmc_eff_llr_bits"]))
+            lambda_stars.append(float(ev["lambda_star"]))
+
+        mean_ctmc = float(np.mean(ctmc_llrs))
+        fpr_10b = float(np.mean(np.array(lambda_stars) >= 10.0))
+        self.assertLess(mean_ctmc, 3.0, f"MAR fast-evolving gamma0 mean CTMC LLR too high: {mean_ctmc:.2f}")
+        self.assertEqual(fpr_10b, 0.0, f"MAR fast-evolving gamma0 leaked >=10b: {lambda_stars}")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

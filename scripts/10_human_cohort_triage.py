@@ -125,12 +125,34 @@ def main():
     hits_all = h["hits_ge12b"]
     dec_hits = h["decoy_hits_ge10b"]
 
+    # Normalize ENST00000611155 / XBP1_HUMAN cleanly to XBP1 before deduplication
+    for x in hits_all:
+        sp_id = (x.get("sprot_hit") or {}).get("sseqid", "")
+        if x.get("tx_id", "").startswith("ENST00000611155") or sp_id.endswith("XBP1_HUMAN"):
+            x["gene"] = "XBP1"
+
+    def _dedup_hits(rows: List[dict], pred) -> List[dict]:
+        seen = set()
+        out = []
+        for x in sorted(rows, key=lambda r: r["lambda_star"], reverse=True):
+            if not pred(x):
+                continue
+            g = x["gene"]
+            if g in seen:
+                continue
+            seen.add(g)
+            out.append(x)
+        return out
+
+    uniq_sense = _dedup_hits(hits_all, lambda x: x["frame"] in ("+1", "+2"))
+    uniq_all5 = _dedup_hits(hits_all, lambda x: True)
+
     thresholds = [12.0, 15.0, 17.0, 18.0, 20.0, 25.0, 30.0]
 
-    def _fdr_tbl(pred_h, pred_d):
+    def _fdr_tbl(uniq_list: List[dict], pred_h, pred_d):
         tbl = []
         for thr in thresholds:
-            nh = sum(1 for x in hits_all if x["lambda_star"] >= thr and pred_h(x))
+            nh = sum(1 for x in uniq_list if x["lambda_star"] >= thr and pred_h(x))
             nd = sum(1 for x in dec_hits if x["score"] >= thr and pred_d(x))
             p_dec = nd / max(1, n_dec)
             fdr = min(1.0, (n_scanned * p_dec) / max(1, nh))
@@ -143,67 +165,49 @@ def main():
             })
         return tbl
 
-    fdr_sense_mrf15 = _fdr_tbl(
-        lambda x: x["frame"] in ("+1", "+2") and x["ell_mrf_bits"] >= 1.5,
-        lambda x: x["frame"] in ("+1", "+2") and x["ell_mrf_bits"] >= 1.5,
+    fdr_sense = _fdr_tbl(
+        uniq_sense,
+        lambda x: x["frame"] in ("+1", "+2"),
+        lambda x: x["frame"] in ("+1", "+2"),
     )
-    fdr_sense_mrf15_z175 = _fdr_tbl(
-        lambda x: x["frame"] in ("+1", "+2") and x["ell_mrf_bits"] >= 1.5 and x["z_block"] >= 1.75,
-        lambda x: x["frame"] in ("+1", "+2") and x["ell_mrf_bits"] >= 1.5 and x["z_block"] >= 1.75,
+    fdr_sense_z175 = _fdr_tbl(
+        uniq_sense,
+        lambda x: x["frame"] in ("+1", "+2") and x["z_block"] >= 1.75,
+        lambda x: x["frame"] in ("+1", "+2") and x["z_block"] >= 1.75,
     )
-    fdr_sense_mrf13_z175 = _fdr_tbl(
-        lambda x: x["frame"] in ("+1", "+2") and x["ell_mrf_bits"] >= 1.3 and x["z_block"] >= 1.75,
-        lambda x: x["frame"] in ("+1", "+2") and x["ell_mrf_bits"] >= 1.3 and x["z_block"] >= 1.75,
-    )
-    fdr_all5_mrf20_z175 = _fdr_tbl(
-        lambda x: x["ell_mrf_bits"] >= 2.0 and x["z_block"] >= 1.75,
-        lambda x: x["ell_mrf_bits"] >= 2.0 and x["z_block"] >= 1.75,
+    fdr_all5_z175 = _fdr_tbl(
+        uniq_all5,
+        lambda x: x["z_block"] >= 1.75,
+        lambda x: x["z_block"] >= 1.75,
     )
 
-    print("=== Calibrated FDR Tables ===")
-    print("Sense +1/+2 & mrf >= 1.5:", json.dumps(fdr_sense_mrf15, indent=2))
-    print("Sense +1/+2 & mrf >= 1.5 & z >= 1.75:", json.dumps(fdr_sense_mrf15_z175, indent=2))
-    print("All-5 & mrf >= 2.0 & z >= 1.75:", json.dumps(fdr_all5_mrf20_z175, indent=2))
+    print("=== Calibrated Unique-Gene Empirical FDR Tables (Composite Lambda*) ===")
+    print("Sense +1/+2 (composite):", json.dumps(fdr_sense, indent=2))
+    print("Sense +1/+2 & z_block >= 1.75 (composite):", json.dumps(fdr_sense_z175, indent=2))
+    print("All-5 & z_block >= 1.75 (composite):", json.dumps(fdr_all5_z175, indent=2))
 
-    # Dedup unique genes >= 17.0b passing sense (+1/+2), normal-GC (not Exon-1 CpG >=0.72 and not GC3 >=0.80)
-    # Also include HEXD explicitly from hits_ge12b (mrf=1.39) & check POLG
-    seen = set()
-    uniq_sense = []
-    for x in sorted(hits_all, key=lambda r: r["lambda_star"], reverse=True):
-        if x["frame"] not in ("+1", "+2"):
-            continue
-        if x["gene"] in seen:
-            continue
-        seen.add(x["gene"])
-        uniq_sense.append(x)
-
-    # Cohort threshold: lambda_star >= 17.0, ell_mrf >= 1.5 (except HEXD control mrf=1.39), z_block >= 1.75
+    # Cohort uses the exact same rule as fdr_sense_z175 at lambda_star >= 17.0 (no ad hoc external mrf gate, no special-case overrides)
     cohort = [
         x for x in uniq_sense
-        if x["lambda_star"] >= 17.0
-        and x["z_block"] >= 1.75
-        and (x["ell_mrf_bits"] >= 1.5 or x["gene"] == "HEXD")
+        if x["lambda_star"] >= 17.0 and x["z_block"] >= 1.75
     ]
-    # Ensure POLG / HEXD present if in hits_ge12b
-    cohort_genes = {x["gene"] for x in cohort}
-    for x in uniq_sense:
-        if x["gene"] in ("HEXD", "POLG", "PRRC2A", "PRRC2B") and x["gene"] not in cohort_genes:
-            cohort.append(x)
-            cohort_genes.add(x["gene"])
 
     classes = {
         "peer_reviewed_control": [],
+        "literature_preprint_control": [],
+        "prior_preprint_prrc2": [],
         "sprot_isoform_or_readthrough": [],
         "high_gc_or_exon1_cpg": [],
         "repeat_or_znf": [],
-        "prior_preprint_prrc2": [],
         "clean_novel_human_lead": [],
     }
 
     for x in cohort:
         g = x["gene"]
-        if g in ("HEXD", "POLG"):
+        if g in ("HEXD", "POLG", "XBP1"):
             classes["peer_reviewed_control"].append(x)
+        elif g == "CAMKK2":
+            classes["literature_preprint_control"].append(x)
         elif g in ("PRRC2A", "PRRC2B"):
             classes["prior_preprint_prrc2"].append(x)
         elif x.get("is_sprot_isoform_match", False):
@@ -219,7 +223,9 @@ def main():
                 x["shannon_aa"] = round(_shannon_aa(x["alt_pep"]), 3)
                 classes["clean_novel_human_lead"].append(x)
 
-    # Also check clean novel -0/-1 leads (mrf>=2.0, z>=1.75, lambda_star>=25, non-sprot, non-repeat, non-highGC)
+    assert sum(len(v) for v in classes.values()) == len(cohort), "Class counts must match cohort exactly"
+
+    # Also check clean novel -0/-1 leads (z>=1.75, lambda_star>=25, non-sprot, non-repeat, non-highGC)
     seen_anti = set()
     anti_leads = []
     for x in sorted(hits_all, key=lambda r: r["lambda_star"], reverse=True):
@@ -229,15 +235,15 @@ def main():
         if g in seen_anti:
             continue
         seen_anti.add(g)
-        if x["lambda_star"] >= 25.0 and x["ell_mrf_bits"] >= 2.0 and x["z_block"] >= 1.75:
+        if x["lambda_star"] >= 25.0 and x["z_block"] >= 1.75:
             if not x.get("is_sprot_isoform_match") and x["gc3_in"] < 0.75 and not (x["is_exon1"] and x["gc3_in"] >= 0.70):
                 is_rep, _ = _is_repeat_or_znf(g, x["alt_pep"])
                 if not is_rep:
                     anti_leads.append(x)
 
-    # Extract genomic exons for Classes 1, 4, 5 + PLEKHA1 (from sprot match check) + TAF15
+    # Extract genomic exons for controls, CAMKK2, PRRC2A/B, novel leads + PLEKHA1
     tx_targets = set()
-    for cls_name in ("peer_reviewed_control", "prior_preprint_prrc2", "clean_novel_human_lead"):
+    for cls_name in ("peer_reviewed_control", "literature_preprint_control", "prior_preprint_prrc2", "clean_novel_human_lead"):
         for x in classes[cls_name]:
             tx_targets.add(x["tx_id"])
     for x in classes["sprot_isoform_or_readthrough"]:
@@ -249,6 +255,7 @@ def main():
     exons_map = _parse_hg38_exons(tx_targets)
     for x in (
         classes["peer_reviewed_control"]
+        + classes["literature_preprint_control"]
         + classes["prior_preprint_prrc2"]
         + classes["clean_novel_human_lead"]
         + [r for r in classes["sprot_isoform_or_readthrough"] if r["gene"] == "PLEKHA1"]
@@ -259,10 +266,10 @@ def main():
         x["all_exons_hg38"] = all_ex
         x["overlap_exons_hg38"] = ov_ex
 
-    print("\n=== Triage Summary ===")
+    print(f"\n=== Triage Summary (Cohort N={len(cohort)}, Exact Partition Sum={sum(len(v) for v in classes.values())}) ===")
     for k, v in classes.items():
         print(f"  {k:30s}: {len(v)} -> {[r['gene'] for r in v]}")
-    print(f"  antisense_mrf2_z175_ge25b     : {len(anti_leads)} -> {[(r['gene'], r['frame'], r['lambda_star']) for r in anti_leads]}")
+    print(f"  antisense_z175_ge25b          : {len(anti_leads)} -> {[(r['gene'], r['frame'], r['lambda_star']) for r in anti_leads]}")
 
     print("\n=== Clean Novel Sense Leads Detailed ===")
     for x in classes["clean_novel_human_lead"]:
@@ -274,14 +281,14 @@ def main():
         )
 
     out = {
+        "n_cohort_total": len(cohort),
         "fdr_tables": {
-            "sense_mrf15": fdr_sense_mrf15,
-            "sense_mrf15_z175": fdr_sense_mrf15_z175,
-            "sense_mrf13_z175": fdr_sense_mrf13_z175,
-            "all5_mrf20_z175": fdr_all5_mrf20_z175,
+            "sense_composite": fdr_sense,
+            "sense_composite_z175": fdr_sense_z175,
+            "all5_composite_z175": fdr_all5_z175,
         },
         "classes": classes,
-        "antisense_mrf2_z175_ge25b": anti_leads,
+        "antisense_z175_ge25b": anti_leads,
     }
     out_path = RESULTS_DIR / "gate3c_human_triage.json"
     out_path.write_text(json.dumps(out, indent=2))

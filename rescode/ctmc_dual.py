@@ -530,13 +530,15 @@ def _extract_interval_flanks_and_leaves(
     unique_h = unique_h.astype(np.int32)
     col_h_idx = col_h_idx.astype(np.int32)
 
-    # Phantom flank-stop masking (preserves strict nestedness identically across Gamma_cis and Gamma_dual):
-    # If reference flank h_ref maps a non-reference leaf codon c_s to an alt-stop ONLY because of a compensatory
-    # flanking nucleotide difference in leaf s (whose true own flank h_s has 0 stops), mask leaf s at column j.
+    # MAR flank-stop-profile compatibility masking (preserves strict MAR missingness across Gamma_cis and Gamma_dual!):
+    # When reference flank h_ref maps any sense codon to an alt-stop (np.any(ref_prof > 0)),
+    # mask non-reference leaf (s, j) to -1 if its own true flanking bases yield a DIFFERENT
+    # alt-stop vector or are missing — critically NEVER inspecting leaf s's target codon state c_s!
     if frame_label != "-0":
         fr_id = FRAME_TO_ID[frame_label]
         sc_arr = code.sense_codons
         is_p1_m2 = frame_label in ("+1", "-2")
+        stop_profs = code.alt_stop_cnt[fr_id]
         for j in range(L):
             if leaf_states[0, j] < 0:
                 continue
@@ -544,20 +546,21 @@ def _extract_interval_flanks_and_leaves(
             if t <= 0 or t + 1 >= n_cod:
                 continue
             href = int(unique_h[col_h_idx[j]])
-            for s in range(1, n_sp):
-                st = int(leaf_states[s, j])
-                if st < 0:
-                    continue
-                c64 = int(sc_arr[st])
-                if code.alt_stop_cnt[fr_id, href, c64] > 0:
+            ref_prof = stop_profs[href, sc_arr]
+            if np.any(ref_prof > 0):
+                for s in range(1, n_sp):
+                    if leaf_states[s, j] < 0:
+                        continue
                     cp, cn = int(seq_codons[s, t - 1]), int(seq_codons[s, t + 1])
-                    if 0 <= cp < 64 and 0 <= cn < 64:
-                        if is_p1_m2:
-                            hs = (((cp >> 2) & 3) << 4) | ((cp & 3) << 2) | ((cn >> 4) & 3)
-                        else:
-                            hs = ((cp & 3) << 4) | (((cn >> 4) & 3) << 2) | ((cn >> 2) & 3)
-                        if code.alt_stop_cnt[fr_id, hs, c64] == 0:
-                            leaf_states[s, j] = -1
+                    if not (0 <= cp < 64 and 0 <= cn < 64):
+                        leaf_states[s, j] = -1
+                        continue
+                    if is_p1_m2:
+                        hs = (((cp >> 2) & 3) << 4) | ((cp & 3) << 2) | ((cn >> 4) & 3)
+                    else:
+                        hs = ((cp & 3) << 4) | (((cn >> 4) & 3) << 2) | ((cn >> 2) & 3)
+                    if not np.array_equal(stop_profs[hs, sc_arr], ref_prof):
+                        leaf_states[s, j] = -1
 
     return leaf_states, unique_h, col_h_idx, valid_col
 
@@ -732,12 +735,11 @@ def _compute_godambe_block_stats(col_diff: np.ndarray, valid_mask: np.ndarray, b
 
     n_blocks = max(3, n_c // block_size)
     blocks = np.array([float(np.sum(b)) for b in np.array_split(diffs, n_blocks)], dtype=np.float64)
-    b_mean = float(np.mean(blocks))
-    se_sum = math.sqrt(max(1e-9, float(n_blocks) * float(np.mean((blocks - b_mean) ** 2))))
+    se_sum = math.sqrt(max(1e-9, float(n_blocks) * float(np.var(blocks, ddof=1))))
     z_block = raw_sum / se_sum
 
-    # Ratio of naive independent-column variance vs block variance gives Godambe correlation deflation
-    col_var = float(np.var(diffs)) * n_c
+    # Ratio of naive independent-column variance vs block variance gives exact Godambe correlation deflation (E=1 under independence)
+    col_var = float(np.var(diffs, ddof=1)) * n_c
     blk_var = se_sum * se_sum
     if blk_var > col_var and col_var > 1e-9:
         g_scale = min(1.0, col_var / blk_var)

@@ -12,18 +12,16 @@ def draw(fig):
     hits = g3h["hits_ge12b"]
     decoys = g3h["decoy_hits_ge10b"]
 
-    # Background sense hits that did not pass or other classes (gray)
-    # Highlight: Peer-reviewed (blue), Goubert 2026 CAMKK2 (green), PRRC2A/B (red), Clean novel leads (orange), Decoys (black x)
     ctrl_genes = {r["gene"] for r in tr["peer_reviewed_control"]}
+    lit_genes = {r["gene"] for r in tr["literature_preprint_control"]}
     prrc_genes = {r["gene"] for r in tr["prior_preprint_prrc2"]}
-    novel_all = {r["gene"] for r in tr["clean_novel_human_lead"]} - {"CAMKK2"}
+    novel_all = {r["gene"] for r in tr["clean_novel_human_lead"]}
+    named = ctrl_genes | lit_genes | prrc_genes | novel_all
 
-    # Plot all sense hits >= 12b in light gray
-    bg_x = [h["ell_mrf_bits"] for h in hits if h["frame"] in ("+1", "+2") and h["gene"] not in (ctrl_genes | prrc_genes | novel_all | {"CAMKK2"})]
-    bg_y = [h["lambda_star"] for h in hits if h["frame"] in ("+1", "+2") and h["gene"] not in (ctrl_genes | prrc_genes | novel_all | {"CAMKK2"})]
+    bg_x = [h["ell_mrf_bits"] for h in hits if h["frame"] in ("+1", "+2") and h["gene"] not in named]
+    bg_y = [h["lambda_star"] for h in hits if h["frame"] in ("+1", "+2") and h["gene"] not in named]
     ax.scatter(bg_x, bg_y, s=11, color=PAL["gamma0"], alpha=0.65, edgecolors="none", label="Other sense hits (isoforms/GC/ZNF)", zorder=2)
 
-    # Decoys >= 10b
     dx = [d["ell_mrf_bits"] for d in decoys if d["frame"] in ("+1", "+2")]
     dy = [d["score"] for d in decoys if d["frame"] in ("+1", "+2")]
     dx_anti = [d["ell_mrf_bits"] for d in decoys if d["frame"] not in ("+1", "+2")]
@@ -40,48 +38,44 @@ def draw(fig):
     rx, ry = _pts(tr["prior_preprint_prrc2"])
     ax.scatter(rx, ry, s=36, color=PAL["tard"], edgecolors=PAL["ink"], linewidths=0.5, label="PRRC2A/B (prior preprint)", zorder=6)
 
-    cam_recs = [r for r in tr["clean_novel_human_lead"] if r["gene"] == "CAMKK2"]
-    cx, cy = _pts(cam_recs)
+    cx, cy = _pts(tr["literature_preprint_control"])
     ax.scatter(cx, cy, s=36, color=PAL["c5"], edgecolors=PAL["ink"], linewidths=0.5, label="CAMKK2 (Goubert et al. 2026)", zorder=6)
 
-    nov_recs = [r for r in tr["clean_novel_human_lead"] if r["gene"] != "CAMKK2"]
-    nx, ny = _pts(nov_recs)
-    ax.scatter(nx, ny, s=32, color=PAL["ochre"], edgecolors=PAL["ink"], linewidths=0.5, label="Clean novel human leads (n=16)", zorder=5)
+    nx, ny = _pts(tr["clean_novel_human_lead"])
+    ax.scatter(nx, ny, s=32, color=PAL["ochre"], edgecolors=PAL["ink"], linewidths=0.5, label=f"Novel leads (n={len(nx)})", zorder=5)
 
-    # Label key points cleanly without crowding
+    by_gene = {
+        r["gene"]: r
+        for r in tr["peer_reviewed_control"] + tr["literature_preprint_control"] + tr["prior_preprint_prrc2"] + tr["clean_novel_human_lead"]
+    }
+    rbf = max((d for d in decoys if d["gene"] == "RBFOX2"), key=lambda d: d["score"])
     annots = [
-        ("HEXD", 1.39, 143.04, (2.2, 147)),
-        ("HTR3D", 14.3, 79.84, (4.3, 93)),
-        ("PRRC2A", 10.86, 59.95, (7.8, 66)),
-        ("PRRC2B", 11.82, 54.05, (13.8, 50)),
-        ("REST (rep.)", 8.9, 58.71, (5.2, 74)),
-        ("C1orf167", 7.1, 46.14, (4.8, 52)),
-        ("MRPL24", 4.6, 38.51, (3.2, 43)),
-        ("CAMKK2", 6.2, 32.63, (6.5, 36)),
-        ("POLG", 12.5, 32.18, (13.6, 36)),
-        ("PDGFD", 7.2, 26.36, (7.6, 26)),
-        ("RBFOX2 decoy (+2)", 0.32, 77.44, (1.2, 102)),
+        ("HEXD", (3.2, 146)),
+        ("HTR3D", (4.5, 86)),
+        ("PRRC2A", (7.6, 70)),
+        ("PRRC2B", (13.4, 52)),
+        ("COL11A2", (2.6, 59)),
+        ("C1orf167", (4.6, 39)),
+        ("CAMKK2", (3.6, 26)),
+        ("POLG", (14.2, 39)),
+        ("RBFOX2 decoy (+2)", (1.8, 102)),
     ]
-    # Look up exact coords for named points
-    by_gene = {r["gene"]: r for r in tr["peer_reviewed_control"] + tr["prior_preprint_prrc2"] + tr["clean_novel_human_lead"]}
-    for gname, _, _, (tx, ty) in annots:
+    for gname, (tx, ty) in annots:
         if gname.startswith("RBFOX2"):
-            x0, y0 = 0.322, 77.439
+            x0, y0 = float(rbf["ell_mrf_bits"]), float(rbf["score"])
         else:
-            gk = gname.split()[0]
-            r = by_gene[gk]
+            r = by_gene[gname]
             x0, y0 = float(r["ell_mrf_bits"]), float(r["lambda_star"])
         ax.annotate(gname, xy=(x0, y0), xytext=(tx, ty), fontsize=5.1, color=PAL["ink"],
-                    fontweight="bold" if gname in ("HEXD", "POLG", "HTR3D", "PRRC2A", "PRRC2B", "PDGFD") else "normal",
+                    fontweight="bold" if gname in ("HEXD", "POLG", "HTR3D", "PRRC2A", "PRRC2B") else "normal",
                     arrowprops=dict(arrowstyle="-", color=PAL["ink"], lw=0.45, shrinkA=0, shrinkB=2))
 
-    ax.axvline(1.5, ls="--", color=PAL["rescode"], lw=0.8)
     ax.axhline(17.0, ls="--", color=PAL["rescode"], lw=0.8)
-    ax.text(1.75, 118, "Calibrated gate:\n0/1,000 decoys", fontsize=5.4, fontweight="bold", color=PAL["ink"])
+    ax.text(14.0, 20.0, "Composite gate\n" + r"$\Lambda^*\geq 17$b ($z\geq 1.75$)", fontsize=5.2, fontweight="bold", color=PAL["ink"])
 
     ax.set_xlim(-0.5, 21.5)
     ax.set_ylim(8, 165)
     ax.set_xlabel(r"Theorem 1 dinucleotide-MRF stop surprise $\ell_{\mathrm{MRF}}$ (bits)", fontsize=7.0, color=PAL["ink"])
     ax.set_ylabel(r"Adversarial composite margin $\Lambda^*$ (bits)", fontsize=7.0, color=PAL["ink"])
     ax.tick_params(labelsize=6.0, colors=PAL["ink"])
-    ax.legend(frameon=False, fontsize=5.1, loc="upper right", ncol=2, columnspacing=0.6, labelcolor=PAL["ink"])
+    ax.legend(frameon=False, fontsize=5.0, loc="upper right", ncol=2, columnspacing=0.6, labelcolor=PAL["ink"])

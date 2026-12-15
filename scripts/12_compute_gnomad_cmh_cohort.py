@@ -196,26 +196,59 @@ def _fmt_num(x: float) -> float | None:
     return x
 
 
+def _bh_fdr(pvals: List[float]) -> List[float]:
+    n = len(pvals)
+    if n == 0:
+        return []
+    order = sorted(range(n), key=lambda i: pvals[i])
+    q = [1.0] * n
+    cur_min = 1.0
+    for rank_rev in range(n - 1, -1, -1):
+        idx = order[rank_rev]
+        val = pvals[idx] * n / (rank_rev + 1)
+        cur_min = min(cur_min, val)
+        q[idx] = min(1.0, cur_min)
+    return q
+
+
 def main():
     triage = json.loads((RESULTS_DIR / "gate3c_human_triage.json").read_text())
     classes = triage["classes"]
     records = (
-        [(r, "peer_reviewed_control") for r in classes["peer_reviewed_control"]]
-        + [(r, "prior_preprint_prrc2") for r in classes["prior_preprint_prrc2"]]
-        + [(r, "clean_novel_human_lead") for r in classes["clean_novel_human_lead"]]
+        [(r, "peer_reviewed_control") for r in classes.get("peer_reviewed_control", [])]
+        + [(r, "literature_preprint_control") for r in classes.get("literature_preprint_control", [])]
+        + [(r, "prior_preprint_prrc2") for r in classes.get("prior_preprint_prrc2", [])]
+        + [(r, "clean_novel_human_lead") for r in classes.get("clean_novel_human_lead", [])]
     )
     cds_map = _load_hg38_cds_sequences({r["tx_id"] for r, _ in records})
 
     per_locus = []
+    alt_contig_excluded: List[str] = []
+    missing_gnomad_cache: List[str] = []
+    valid_ch = {str(i) for i in range(1, 23)} | {"X", "Y"}
     novel_strata_ac1 = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
     novel_strata_ac2 = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
-    novel_excl_camkk2_ac1 = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
     all_ctrl_strata_ac1 = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]
 
     print("=== Theorem 4 Exact 3-Stratum gnomAD v4.1 Audit (F0=syn: Alt-STOP vs Alt-Sense) ===")
     for rec, cls in records:
         gene = rec["gene"]
         tx_id = rec["tx_id"]
+        ex_ch = {str(e.get("chrom", "")).replace("chr", "") for e in rec.get("overlap_exons_hg38", [])}
+        if ex_ch and not (ex_ch & valid_ch):
+            alt_contig_excluded.append(gene)
+            print(f"  [ALT CONTIG EXCLUDED] {gene} ({tx_id}, {rec['frame']}): {sorted(ex_ch)} not indexed in gnomAD v4.1")
+            continue
+        has_cache = bool(
+            (gene == "PRRC2A" and (PRE_CACHE / "gnomad_PRRC2A_plus2_region.json").exists())
+            or (gene == "PRRC2B" and (PRE_CACHE / "gnomad_PRRC2B_plus2_region.json").exists())
+            or list(GNOMAD_CACHE.glob(f"{gene}_reg*.json"))
+        )
+        if not has_cache:
+            missing_gnomad_cache.append(gene)
+            print(f"  [MISSING CACHE] {gene} ({tx_id}, {rec['frame']}): skipping gnomAD CMH until fetched")
+            continue
+
         cds = cds_map[tx_id]
         nt_s = 3 * int(rec["c_start"])
         nt_e = 3 * int(rec["c_end"])
@@ -238,8 +271,6 @@ def main():
                 for j in range(4):
                     novel_strata_ac1[si][j] += st1[si][j]
                     novel_strata_ac2[si][j] += st2[si][j]
-                    if gene != "CAMKK2":
-                        novel_excl_camkk2_ac1[si][j] += st1[si][j]
         else:
             for si in range(3):
                 for j in range(4):
@@ -266,6 +297,20 @@ def main():
             f"p_less={res1['p_exact_one_sided_less']:.4f} | AC>=2 p={res2['p_exact_one_sided_less']:.4f}"
         )
 
+    # Apply Benjamini-Hochberg FDR and Bonferroni strictly across tested novel cohort loci
+    novel_indices = [i for i, r in enumerate(per_locus) if r["class"] == "clean_novel_human_lead"]
+    if novel_indices:
+        p1 = [float(per_locus[i]["ac1"]["p_exact_one_sided_less"]) for i in novel_indices]
+        p2 = [float(per_locus[i]["ac2"]["p_exact_one_sided_less"]) for i in novel_indices]
+        q1 = _bh_fdr(p1)
+        q2 = _bh_fdr(p2)
+        m_n = len(novel_indices)
+        for k, idx in enumerate(novel_indices):
+            per_locus[idx]["q_bh_ac1"] = round(q1[k], 4)
+            per_locus[idx]["p_bonf_ac1"] = round(min(1.0, p1[k] * m_n), 4)
+            per_locus[idx]["q_bh_ac2"] = round(q2[k], 4)
+            per_locus[idx]["p_bonf_ac2"] = round(min(1.0, p2[k] * m_n), 4)
+
     def _pool_stats(st):
         cmh = exact_cmh_3stratum([tuple(s) for s in st])
         return {
@@ -279,9 +324,8 @@ def main():
 
     pooled = {
         "controls_ac1": _pool_stats(all_ctrl_strata_ac1),
-        "novel_cohort_all17_ac1": _pool_stats(novel_strata_ac1),
-        "novel_cohort_all17_ac2": _pool_stats(novel_strata_ac2),
-        "novel_cohort_excl_camkk2_ac1": _pool_stats(novel_excl_camkk2_ac1),
+        "novel_cohort_ac1": _pool_stats(novel_strata_ac1),
+        "novel_cohort_ac2": _pool_stats(novel_strata_ac2),
     }
 
     print("\n=== Pooled Exact 3-Stratum CMH Summaries ===")
@@ -292,8 +336,12 @@ def main():
             f"exact_OR={v['exact_mle_or']} (CI {v['exact_ci_lo']}-{v['exact_ci_hi']}) | "
             f"p_exact_1s={v['p_exact_one_sided_less']:.4e} | mdl_pop={v['mdl_pop_bits']:.2f}b"
         )
+    if alt_contig_excluded:
+        print(f"EXCLUDED alt-haplotype loci (not in gnomAD v4.1): {alt_contig_excluded}")
+    if missing_gnomad_cache:
+        print(f"MISSING gnomAD cache for {len(missing_gnomad_cache)} novel loci: {missing_gnomad_cache}")
 
-    out = {"per_locus": per_locus, "pooled": pooled}
+    out = {"per_locus": per_locus, "pooled": pooled, "alt_contig_excluded": alt_contig_excluded, "missing_gnomad_cache": missing_gnomad_cache}
     out_path = RESULTS_DIR / "gate3c_gnomad_cohort.json"
     out_path.write_text(json.dumps(out, indent=2))
     print(f"\nSaved -> {out_path}")

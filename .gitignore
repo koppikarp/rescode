@@ -6,6 +6,7 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 results/cache/
+third_party/
 preprint/figures/.fignimble/
 *.aux
 *.log

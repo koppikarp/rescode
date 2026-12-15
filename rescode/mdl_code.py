@@ -728,17 +728,16 @@ def score_genome_code_residuals(
     }
 
 
-def score_genome_codetta_exact(
+def score_genome_triplet_ablation(
     gid: str,
     hits: List[dict],
     min_aligned_codons: int = 1000,
 ) -> Dict[str, object]:
     """
-    Codetta-style triplet column-profile decoder (Shulgina & Eddy 2021 baseline):
+    Internal triplet-only LG ablation on the exact same DIAMOND/Swiss-Prot alignments:
     Evaluates internal aligned Swiss-Prot residues for all 64 codons using the
     exact LG mixture substitution profile (decoded to amino acids A vs canonical/stop),
     without C-terminal sense->stop or +-1 frameshift channels.
-    Used for head-to-head Gate 2 benchmarking on the exact same alignments.
     """
     hits_sorted = sorted(hits, key=lambda h: h["bitscore"], reverse=True)
     kept_hits: List[dict] = []
@@ -846,3 +845,6 @@ def score_genome_codetta_exact(
         "top_bits": round(float(best_bits), 2),
         "top_label": best_lbl,
     }
+
+
+score_genome_codetta_exact = score_genome_triplet_ablation  # backward-compatible alias for legacy scripts

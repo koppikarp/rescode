@@ -64,9 +64,10 @@ def main():
     classes = triage["classes"]
 
     targets = (
-        classes["peer_reviewed_control"]
-        + classes["prior_preprint_prrc2"]
-        + classes["clean_novel_human_lead"]
+        classes.get("peer_reviewed_control", [])
+        + classes.get("literature_preprint_control", [])
+        + classes.get("prior_preprint_prrc2", [])
+        + classes.get("clean_novel_human_lead", [])
     )
 
     jobs: List[Tuple[str, str, int, int, Path]] = []
@@ -79,7 +80,11 @@ def main():
             print(f"[SKIP] {gene}: reusing {PRE_CACHE / 'gnomad_PRRC2B_plus2_region.json'}")
             continue
         spans = _merge_spans(rec.get("overlap_exons_hg38", []), max_gap=15000)
+        valid_ch = {str(i) for i in range(1, 23)} | {"X", "Y"}
         for idx, (ch, gs, ge) in enumerate(spans):
+            if ch not in valid_ch:
+                print(f"[SKIP ALT CONTIG] {gene} chr{ch}:{gs}-{ge} (not indexed in gnomAD v4.1)")
+                continue
             out_p = GNOMAD_CACHE / f"{gene}_reg{idx}.json"
             if _is_valid_json(out_p):
                 print(f"[CACHED] {gene} chr{ch}:{gs}-{ge} -> {out_p.name}")

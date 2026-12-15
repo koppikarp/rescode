@@ -369,12 +369,20 @@ def evaluate_dual_interval(
         )
         ctmc_eff = float(ctmc_res["ctmc_eff_llr_bits"])
         ctmc_raw = float(ctmc_res["ctmc_raw_llr_bits"])
-        lambda_vs_gamma0 = ell_mrf + ctmc_eff - mdl_pen
-        if stop_supported:
-            lambda_vs_cis = ctmc_eff - mdl_pen
+        lambda_comp = ell_mrf + ctmc_eff - mdl_pen
+        lambda_ctmc = ctmc_eff - mdl_pen
+        if stop_supported and ctmc_eff >= mdl_pen:
+            lambda_vs_gamma0 = lambda_comp
+            lambda_vs_cis = lambda_ctmc
+            lambda_star = lambda_comp
+        elif stop_supported:
+            lambda_vs_gamma0 = lambda_comp
+            lambda_vs_cis = lambda_ctmc
+            lambda_star = min(lambda_comp, lambda_ctmc)
         else:
+            lambda_vs_gamma0 = lambda_comp
             lambda_vs_cis = min(-1.0, ctmc_eff - mdl_pen - 10.0)
-        lambda_star = min(lambda_vs_gamma0, lambda_vs_cis)
+            lambda_star = min(lambda_vs_gamma0, lambda_vs_cis)
         clade_used = "full"
     else:
         ctmc_res = {
@@ -413,7 +421,7 @@ def evaluate_dual_interval(
         e_pen_multi = mdl_pen + 1.0  # +1.0 bit multi-clade search complexity penalty
         e_lvg = ell_mrf + e_eff - e_pen_multi
         e_lvc = e_eff - e_pen_multi
-        e_lstar = min(e_lvg, e_lvc)
+        e_lstar = e_lvg if e_eff >= e_pen_multi else min(e_lvg, e_lvc)
         if e_lstar > lambda_star:
             ctmc_res = e_ctmc
             ctmc_eff = e_eff
