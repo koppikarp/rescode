@@ -1,4 +1,4 @@
-"""Figure 4, Panel A: Genome-wide 20,919-transcript human scan vs 1,000 real exon-reversed decoys."""
+"""Figure 4, Panel A: Genome-wide 20,919-transcript human scan vs 1:1 matched exon-reversed decoys."""
 import json
 import numpy as np
 from style import PAL, RES_DIR
@@ -10,7 +10,19 @@ def draw(fig):
     tr = json.loads((RES_DIR / "gate3c_human_triage.json").read_text())["classes"]
 
     hits = g3h["hits_ge12b"]
-    decoys = g3h["decoy_hits_ge10b"]
+    dec1 = RES_DIR / "gate3_decoys_1to1_20919.json"
+    raw_decoys = json.loads(dec1.read_text())["decoy_hits_ge10b"] if dec1.exists() else g3h["decoy_hits_ge10b"]
+    # Deduplicate per unique gene to match target scan
+    seen_s, seen_a = set(), set()
+    decoys_s, decoys_a = [], []
+    for d in sorted(raw_decoys, key=lambda r: r["score"], reverse=True):
+        if d["frame"] in ("+1", "+2"):
+            if d["gene"] not in seen_s:
+                seen_s.add(d["gene"])
+                decoys_s.append(d)
+        elif d["gene"] not in seen_a:
+            seen_a.add(d["gene"])
+            decoys_a.append(d)
 
     ctrl_genes = {r["gene"] for r in tr["peer_reviewed_control"]}
     lit_genes = {r["gene"] for r in tr["literature_preprint_control"]}
@@ -22,12 +34,12 @@ def draw(fig):
     bg_y = [h["lambda_star"] for h in hits if h["frame"] in ("+1", "+2") and h["gene"] not in named]
     ax.scatter(bg_x, bg_y, s=11, color=PAL["gamma0"], alpha=0.65, edgecolors="none", label="Other sense hits (isoforms/GC/ZNF)", zorder=2)
 
-    dx = [d["ell_mrf_bits"] for d in decoys if d["frame"] in ("+1", "+2")]
-    dy = [d["score"] for d in decoys if d["frame"] in ("+1", "+2")]
-    dx_anti = [d["ell_mrf_bits"] for d in decoys if d["frame"] not in ("+1", "+2")]
-    dy_anti = [d["score"] for d in decoys if d["frame"] not in ("+1", "+2")]
-    ax.scatter(dx_anti, dy_anti, s=18, marker="x", color=PAL["rule"], lw=0.8, label="Real decoys (antisense)", zorder=3)
-    ax.scatter(dx, dy, s=24, marker="x", color=PAL["ink"], lw=1.0, label="Real decoys (sense)", zorder=4)
+    dx = [d["ell_mrf_bits"] for d in decoys_s if d["score"] >= 12.0]
+    dy = [d["score"] for d in decoys_s if d["score"] >= 12.0]
+    dx_anti = [d["ell_mrf_bits"] for d in decoys_a if d["score"] >= 12.0]
+    dy_anti = [d["score"] for d in decoys_a if d["score"] >= 12.0]
+    ax.scatter(dx_anti, dy_anti, s=11, marker="x", color=PAL["rule"], lw=0.6, alpha=0.45, label="1:1 decoys (antisense)", zorder=3)
+    ax.scatter(dx, dy, s=16, marker="x", color=PAL["ink"], lw=0.85, alpha=0.75, label="1:1 decoys (sense)", zorder=4)
 
     def _pts(recs):
         return [float(r["ell_mrf_bits"]) for r in recs], [float(r["lambda_star"]) for r in recs]
@@ -48,7 +60,7 @@ def draw(fig):
         r["gene"]: r
         for r in tr["peer_reviewed_control"] + tr["literature_preprint_control"] + tr["prior_preprint_prrc2"] + tr["clean_novel_human_lead"]
     }
-    rbf = max((d for d in decoys if d["gene"] == "RBFOX2"), key=lambda d: d["score"])
+    rbf = max((d for d in decoys_s if d["gene"] == "RBFOX2"), key=lambda d: d["score"])
     annots = [
         ("HEXD", (3.2, 146)),
         ("HTR3D", (4.5, 86)),
@@ -56,7 +68,7 @@ def draw(fig):
         ("PRRC2B", (13.4, 52)),
         ("COL11A2", (2.6, 59)),
         ("C1orf167", (4.6, 39)),
-        ("CAMKK2", (3.6, 26)),
+        ("CAMKK2", (5.6, 36)),
         ("XBP1", (11.0, 26)),
         ("POLG", (14.2, 39)),
         ("RBFOX2 decoy (+2)", (1.8, 102)),

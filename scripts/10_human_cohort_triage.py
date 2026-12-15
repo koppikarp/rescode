@@ -127,9 +127,18 @@ def main():
     d = json.loads((RESULTS_DIR / "gate3_dual_sweep.json").read_text())
     h = d["human"]
     n_scanned = h["funnel"]["n_transcripts_scanned"]
-    n_dec = h["funnel"]["n_decoys_scanned"]
     hits_all = h["hits_ge12b"]
-    dec_hits = h["decoy_hits_ge10b"]
+
+    decoy_1to1_path = RESULTS_DIR / "gate3_decoys_1to1_20919.json"
+    if decoy_1to1_path.exists():
+        d1 = json.loads(decoy_1to1_path.read_text())
+        n_dec = d1["n_decoys_scanned"]
+        dec_hits = d1["decoy_hits_ge10b"]
+        decoy_source = decoy_1to1_path.name
+    else:
+        n_dec = h["funnel"]["n_decoys_scanned"]
+        dec_hits = h["decoy_hits_ge10b"]
+        decoy_source = "gate3_dual_sweep.json"
 
     # Normalize ENST00000611155 / XBP1_HUMAN cleanly to XBP1 before deduplication
     for x in hits_all:
@@ -137,10 +146,10 @@ def main():
         if x.get("tx_id", "").startswith("ENST00000611155") or sp_id.endswith("XBP1_HUMAN"):
             x["gene"] = "XBP1"
 
-    def _dedup_hits(rows: List[dict], pred) -> List[dict]:
+    def _dedup_hits(rows: List[dict], pred, score_key: str = "lambda_star") -> List[dict]:
         seen = set()
         out = []
-        for x in sorted(rows, key=lambda r: r["lambda_star"], reverse=True):
+        for x in sorted(rows, key=lambda r: r[score_key], reverse=True):
             if not pred(x):
                 continue
             g = x["gene"]
@@ -152,14 +161,16 @@ def main():
 
     uniq_sense = _dedup_hits(hits_all, lambda x: x["frame"] in ("+1", "+2"))
     uniq_all5 = _dedup_hits(hits_all, lambda x: True)
+    uniq_dec_sense = _dedup_hits(dec_hits, lambda x: x.get("frame") in ("+1", "+2"), score_key="score")
+    uniq_dec_all5 = _dedup_hits(dec_hits, lambda x: True, score_key="score")
 
     thresholds = [12.0, 15.0, 17.0, 18.0, 20.0, 25.0, 30.0]
 
-    def _fdr_tbl(uniq_list: List[dict], pred_h, pred_d):
+    def _fdr_tbl(uniq_list: List[dict], uniq_dec_list: List[dict], pred_h, pred_d):
         tbl = []
         for thr in thresholds:
             nh = sum(1 for x in uniq_list if x["lambda_star"] >= thr and pred_h(x))
-            nd = sum(1 for x in dec_hits if x["score"] >= thr and pred_d(x))
+            nd = sum(1 for x in uniq_dec_list if x["score"] >= thr and pred_d(x))
             p_dec = nd / max(1, n_dec)
             fdr = min(1.0, (n_scanned * p_dec) / max(1, nh))
             lo_k = 0.0 if nd == 0 else 0.5 * float(chi2.ppf(0.025, 2 * nd))
@@ -179,21 +190,24 @@ def main():
 
     fdr_sense = _fdr_tbl(
         uniq_sense,
+        uniq_dec_sense,
         lambda x: x["frame"] in ("+1", "+2"),
-        lambda x: x["frame"] in ("+1", "+2"),
+        lambda x: x.get("frame") in ("+1", "+2"),
     )
     fdr_sense_z175 = _fdr_tbl(
         uniq_sense,
+        uniq_dec_sense,
         lambda x: x["frame"] in ("+1", "+2") and x["z_block"] >= 1.75,
-        lambda x: x["frame"] in ("+1", "+2") and x["z_block"] >= 1.75,
+        lambda x: x.get("frame") in ("+1", "+2") and x.get("z_block", 0.0) >= 1.75,
     )
     fdr_all5_z175 = _fdr_tbl(
         uniq_all5,
+        uniq_dec_all5,
         lambda x: x["z_block"] >= 1.75,
-        lambda x: x["z_block"] >= 1.75,
+        lambda x: x.get("z_block", 0.0) >= 1.75,
     )
 
-    print("=== Calibrated Unique-Gene Empirical FDR Tables (Composite Lambda*) ===")
+    print(f"=== Calibrated Unique-Gene Empirical FDR Tables (Composite Lambda*, {n_dec} Decoys) ===")
     print("Sense +1/+2 (composite):", json.dumps(fdr_sense, indent=2))
     print("Sense +1/+2 & z_block >= 1.75 (composite):", json.dumps(fdr_sense_z175, indent=2))
     print("All-5 & z_block >= 1.75 (composite):", json.dumps(fdr_all5_z175, indent=2))
@@ -292,13 +306,24 @@ def main():
             f"st={x['start_codon']}({x['kozak']}) H={x['shannon_aa']:.2f} | {ov_str}"
         )
 
+    sense_decoy_ge17 = [
+        x for x in uniq_dec_sense
+        if x["score"] >= 17.0 and x.get("z_block", 0.0) >= 1.75
+    ]
+    print(f"\n=== 1:1 Matched Sense Decoys Passing (>=17b, z>=1.75): {len(sense_decoy_ge17)} ===")
+    for x in sense_decoy_ge17[:12]:
+        print(f"  DECOY {x['gene']:14s} {x['tx_id']:18s} {x['frame']} L*={x['score']:6.2f} mrf={x['ell_mrf_bits']:4.1f} z={x['z_block']:4.2f}")
+
     out = {
         "n_cohort_total": len(cohort),
+        "n_decoys_scanned": n_dec,
+        "decoy_calibration_source": decoy_source,
         "fdr_tables": {
             "sense_composite": fdr_sense,
             "sense_composite_z175": fdr_sense_z175,
             "all5_composite_z175": fdr_all5_z175,
         },
+        "decoy_hits_sense_z175_ge17": sense_decoy_ge17,
         "classes": classes,
         "antisense_z175_ge25b": anti_leads,
     }

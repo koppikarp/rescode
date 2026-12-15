@@ -65,12 +65,12 @@ Code Availability: \url{https://github.com/koppikarp/rescode}\par}
 
 \section*{Contents}
 \begin{itemize}
-  \item \textbf{Supplementary Note S1:} Formal mathematical proofs of Theorems~1--4, Corollary~1b, Missing-At-Random (MAR) flank-stop-profile masking, unbiased Bessel-corrected block-variance autocorrelation scaling, and Layer~1 ($\GammaCode$) generative channels.
+  \item \textbf{Supplementary Note S1:} Formal mathematical proofs of Theorems~1--4, Corollary~1b, stop-alphabet flank-compatibility masking, unbiased Bessel-corrected block-variance autocorrelation scaling, and Layer~1 ($\GammaCode$) generative channels.
   \item \textbf{Supplementary Table S1:} Synthetic calibration (dinucleotide transfer-matrix vs.\ Monte Carlo runtimes, $+1$ and $+2$ cis-RNA stress tests, power horizon, and conditioned Theorem~2 shadowing).
   \item \textbf{Supplementary Table S2:} Head-to-head Gate~2B benchmark across RESCODE, unmodified published \texttt{OLGenie.pl} (2,000 codon bootstraps), and 4D synonymous conservation ($Z_{4\mathrm{D}}$) across 51 curated loci plus 100 real exon-reversed decoys.
   \item \textbf{Supplementary Table S3:} Gate~2A balanced 8-clade vs.\ 35-negative benchmark against unmodified \texttt{Codetta} (HMMER 3.4, \texttt{Pfam-A\_enone.hmm}) and the internal DIAMOND Triplet-LG ablation, alongside Layer~1 genome-wide scans across 708 prokaryotes and 4,279 INPHARED phages.
-  \item \textbf{Supplementary Table S4:} Complete Layer~2 ($\GammaDual$) prokaryotic ($N=18$) and INPHARED bacteriophage ($N=8$) Star-MSA dual-coding hits ($\LambdaStar \ge 10\,$bits) plus \spname{Arch-1} C5-MTase controls.
-  \item \textbf{Supplementary Table S5:} Real-data exon-codon-reversed empirical decoy FDR curves across 1,000 human decoys versus 20,919 human transcripts.
+  \item \textbf{Supplementary Table S4:} Complete Layer~2 ($\GammaDual$) prokaryotic ($N=27$) and INPHARED bacteriophage ($N=11$) Star-MSA dual-coding hits ($\LambdaStar \ge 10\,$bits) plus \spname{Arch-1} C5-MTase blind recovery and controls.
+  \item \textbf{Supplementary Table S5:} Real-data exon-codon-reversed empirical decoy FDR curves across 1:1 matched 20,919 human decoys versus 20,919 human transcripts.
   \item \textbf{Supplementary Table S6:} Complete triage of all $N=108$ unique human genes clearing $(\LambdaStar \ge 17\,$bits, $z_{\mathrm{block}} \ge 1.75)$, detailing controls and all 23 exploratory novel human candidates with hg38 coordinates.
   \item \textbf{Supplementary Table S7:} Complete 3-stratum gnomAD v4.1 exact Cochran-Mantel-Haenszel cohort audit ($\mathrm{AC} \ge 1$, $\mathrm{AC} \ge 2$, Benjamini-Hochberg $q$, Bonferroni $P$, and pooled tests across 6 controls and 22 primary-chromosome novel leads).
   \item \textbf{Supplementary Table S8:} Verified bystander-free Frame-0-silent / alt-stop genetic switches across surviving prioritized human loci.
@@ -112,12 +112,12 @@ P_{\GammaCis}(y_{t-1}, c_t \mid a, S_f=0)
 where $\mathbf{F}$ and $\mathbf{B}$ are the constrained forward and backward vectors. Summing $P_{\GammaCis}(y_{t-1}, c_t \mid a, S_f=0)\,\mathbf{1}[\mathrm{stop}_{f'}(y_{t-1}, c_t)=1]$ across all columns $t$ gives the exact conditional expected stop count in $f'$. Empirical Bayes mismatch between observed and expected mirror stops thus vanishes whenever mirror depletion is a pure passive shadow of frame $f$.\hfill$\diamond$
 
 \medskip
-\noindent\textbf{Theorem 3 (Leaf-Rerooted 61-State Decoupled-LG Phylogenetic CTMC, MAR Flank Masking, and Block-Variance Scaling).}
-\emph{Consider a codon alignment $X$ over $S$ species related by phylogenetic tree $\mathcal{T}$, rerooted at an observed reference leaf $x_{\mathrm{ref}}$ so that Felsenstein pruning evaluates strictly conditional evolutionary likelihoods $P(X_{-\mathrm{ref}} \mid x_{\mathrm{ref}}, \mathcal{T}, \Theta)$ without re-multiplying the static root prior. At Frame-0 column $j$ and species $s$, let $h_{s,j} \in \{\mathrm{A},\mathrm{C},\mathrm{G},\mathrm{T}\}^3$ denote the three observed flanking nucleotides straddling the alternative-frame codons overlapping Frame-0 codon $j$. To prevent asymmetric Missing-Not-At-Random (MNAR) fabrication of phantom stops, define the Missing-At-Random (MAR) flank-stop-profile indicator:}
+\noindent\textbf{Theorem 3 (Leaf-Rerooted 61-State Decoupled-LG Phylogenetic CTMC, Flank-Compatibility Masking, and Block-Variance Scaling).}
+\emph{Consider a codon alignment $X$ over $S$ species related by phylogenetic tree $\mathcal{T}$, rerooted at an observed reference leaf $x_{\mathrm{ref}}$ so that Felsenstein pruning evaluates strictly conditional evolutionary likelihoods $P(X_{-\mathrm{ref}} \mid x_{\mathrm{ref}}, \mathcal{T}, \Theta)$ without re-multiplying the static root prior. At Frame-0 column $j$ and species $s$, let $h_{s,j} \in \{\mathrm{A},\mathrm{C},\mathrm{G},\mathrm{T}\}^3$ denote the three observed flanking nucleotides straddling the alternative-frame codons overlapping Frame-0 codon $j$. To prevent asymmetric fabrication of phantom stops across incompatible boundary triplets, define the stop-alphabet flank-compatibility indicator:}
 \[
 M_f(s, j) = \mathbf{1}\!\left[K_f^{(h_{s,j})} = K_f^{(h_{\mathrm{ref},j})}\right],
 \]
-\emph{where $K_f^{(h)} \subset \mathcal{C}_{61}$ is the set of Frame-0 sense codons inducing an in-frame stop in frame $f$ under flanking triplet $h$. Whenever $M_f(s, j) = 0$ (the species' flanking nucleotides alter the stop-inducing codon alphabet relative to the reference), the column likelihood at leaf $s$ is treated as MAR missing data (marginalized uniformly) rather than pruned with phantom penalties or shifted alphabets.}
+\emph{where $K_f^{(h)} \subset \mathcal{C}_{61}$ is the set of Frame-0 sense codons inducing an in-frame stop in frame $f$ under flanking triplet $h$. Whenever $M_f(s, j) = 0$ (the species' flanking nucleotides alter the stop-inducing codon alphabet relative to the reference), the column likelihood at leaf $s$ is censored cleanly by marginalizing out leaf $s$ rather than scoring phantom penalties or shifted stop alphabets. Because adjacent-triplet divergence correlates with local evolutionary rate across branches, this flank-compatibility censoring does not satisfy Rubin's strict Missing-At-Random condition; it instead deliberately trades recall on rapidly evolving boundaries for specificity against phantom-stop inflation.}
 
 \emph{Proof and Rate Matrix.} Under three-base flanking profile $h$, the stationary distribution over Frame-0 sense codons $c \in \mathcal{C}_{61}$ reweights local usage by stop count $s_f(c, h) \in \{0, 1, 2\}$:
 \[
@@ -164,7 +164,7 @@ On six-frame DIAMOND alignments against Swiss-Prot, Layer~1 computes log-likelih
 
 \medskip
 \noindent\textbf{Unit-Test Verification.}
-All core kernels (exact transfer-matrix recursion matching brute-force enumeration to $10^{-12}$, Theorem~2 reverse-complement symmetry, MAR flank-stop-profile masking suppressing high-GC phantom stops, unbiased \texttt{ddof=1} Godambe variance scaling centering at $1.000$ under column independence, and exact 3-stratum CMH hypergeometric probabilities) pass $9/9$ automated unit tests in \texttt{tests/test\_rescode\_core.py}.
+All core kernels (exact transfer-matrix recursion matching brute-force enumeration to $10^{-12}$, Theorem~2 reverse-complement symmetry, stop-alphabet flank-compatibility masking suppressing high-GC phantom stops, unbiased \texttt{ddof=1} block-variance scaling centering at $1.000$ under column independence, and exact 3-stratum CMH hypergeometric probabilities) pass $9/9$ automated unit tests in \texttt{tests/test\_rescode\_core.py}.
 
 \newpage
 \section*{Supplementary Table S1: Synthetic Calibration, Cis Stress Test, and Shadowing}
@@ -357,7 +357,7 @@ Phage \texttt{SVU28974..SPVDNA} & 4 Spiroplasma phages & Stop$\to$Sense & \textt
 \section*{Supplementary Table S4: Layer 2 (Gamma\_dual) Prokaryotic and INPHARED Phage Star-MSA Hits (10 Bits or Above)}
 \label{tab:s4}
 
-Under MAR flank-stop-profile masking, previously inflated negative-$\Delta_{4\mathrm{D}}$ loci (\texttt{ZRAR} $-5.70\,$b, \texttt{HYFB} $-5.07\,$b, \texttt{SCPB} $-5.04\,$b) are eliminated cleanly, and Theorem~2 shadow ranking restores \spname{Arch-1} C5-MTase $+1$ as top blind hit ($36.61\,$b). Across the remaining prokaryotic ($N=27$) and INPHARED phage ($N=11$) Star-MSA candidates clearing $\LambdaStar \ge 10\,$bits, representative sense and antisense hits are tabulated below; note transparently that \texttt{PEPD} ($\Delta_{4\mathrm{D}}=-0.072$) and \texttt{YNEN} ($\Delta_{4\mathrm{D}}=-0.078$), along with several antisense loci, still retain negative fourfold-degenerate synonymous constraint and require experimental validation.
+Under stop-alphabet flank-compatibility masking, previously inflated negative-$\Delta_{4\mathrm{D}}$ loci (\texttt{ZRAR} $-5.70\,$b, \texttt{HYFB} $-5.07\,$b, \texttt{SCPB} $-5.04\,$b) are eliminated cleanly, and Theorem~2 shadow ranking restores \spname{Arch-1} C5-MTase $+1$ as top blind hit ($36.61\,$b). Across the remaining prokaryotic ($N=27$) and INPHARED phage ($N=11$) Star-MSA candidates clearing $\LambdaStar \ge 10\,$bits, representative sense and antisense hits are tabulated below; note transparently that \texttt{PEPD} ($\Delta_{4\mathrm{D}}=-0.072$) and \texttt{YNEN} ($\Delta_{4\mathrm{D}}=-0.078$), along with several antisense loci, still retain negative fourfold-degenerate synonymous constraint and require experimental validation.
 
 \begin{small}
 \begin{longtable}{@{}llrrrrrr@{}}
@@ -405,10 +405,10 @@ Domain / Family & Representative ID & $N_{\mathrm{genomes}}$ & Frame [iv] (aa) &
 \end{small}
 
 \newpage
-\section*{Supplementary Table S5: Real-Data Exon-Reversed Empirical Decoy Calibration (1,000 Decoys)}
+\section*{Supplementary Table S5: Real-Data 1:1 Matched Exon-Reversed Empirical Decoy Calibration (20,919 Decoys)}
 \label{tab:s5}
 
-Empirical false-discovery calibration compares the unique human gene hit counts among $20,919$ audited GENCODE transcripts against $1,000$ structure-preserving exon-codon-reversed real decoys evaluated identically through the transfer-matrix, MAR-CTMC, and Kadane scanning pipeline, with exact Garwood Poisson $95\%$ confidence intervals reported for decoy counts ($0/100$ decoys cleared $\ge 12\,$bits in Gate~2B; across all $1,000$ decoys, one sense decoy cleared $\ge 15\,$bits: \gene{RBFOX2}, \texttt{ENST00000627872.2}, $+2$, $52\,$aa, $\LambdaStar=74.91\,$b, $z_{\mathrm{block}}=3.33$, $\Delta_{4\mathrm{D}}=0.377$, reflecting an authentic cassette-exon reading-frame transition). Imposing $z_{\mathrm{block}} \ge 1.75$ reduces decoy hits from $9 \to 2$ ($12\,$b), $4 \to 1$ ($15\,$b), and $3 \to 1$ ($17\,$b), lowering empirical FDR across $12$--$20\,$bits while retaining peer-reviewed control \gene{XBP1} ($37.87\,$b, $z_{\mathrm{block}}=2.32$).
+Empirical false-discovery calibration compares the unique human gene hit counts among all $20,919$ audited GENCODE transcripts against a full $1{:}1$ matched decoy set of all $20,919$ exon-codon-reversed real transcripts evaluated identically through the transfer-matrix, flank-masked CTMC, and Kadane scanning pipeline, deduplicated per unique gene with exact Garwood Poisson $95\%$ confidence intervals reported for decoy counts ($0/100$ decoys cleared $\ge 12\,$bits in Gate~2B; across all $20,919$ matched decoys, $35$ unique decoy genes clear sense $\LambdaStar \ge 17\,$bits and $z_{\mathrm{block}} \ge 1.75$, led by duplicated arrays and cassette transitions such as \gene{RBMX} $138.39\,$b, \texttt{ENSG00000285733} $129.75\,$b, and \gene{RBFOX2} $74.91\,$b). Imposing $z_{\mathrm{block}} \ge 1.75$ reduces sense decoy hits across every threshold from $12$ to $30\,$bits while tightening the $17$-bit Garwood $95\%$ confidence interval to $22.6\%$--$45.1\%$ and retaining peer-reviewed control \gene{XBP1} ($37.87\,$b, $z_{\mathrm{block}}=2.32$).
 
 \begin{table}[h!]
 \centering
@@ -420,13 +420,13 @@ $\LambdaStar$ Cutoff & \multicolumn{2}{c}{Sense Composite ($\text{no } z_{\mathr
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 (bits) & Human / Decoy & Emp.\ FDR [95\% CI] & Human / Decoy & Emp.\ FDR [95\% CI] & Human / Decoy & Emp.\ FDR [95\% CI] \\
 \midrule
-12.0 & 256 / 9 & 0.735 [0.336, 1.000] & 139 / 2 & 0.301 [0.037, 1.000] & 304 / 13 & 0.895 [0.476, 1.000] \\
-15.0 & 172 / 4 & 0.487 [0.133, 1.000] & 119 / 1 & 0.176 [0.005, 0.979] & 223 / 5  & 0.469 [0.152, 1.000] \\
-\textbf{17.0} & 145 / 3 & 0.433 [0.089, 1.000] & \textbf{108 / 1} & \textbf{0.194 [0.005, 1.000]} & 193 / 5 & 0.542 [0.176, 1.000] \\
-18.0 & 139 / 2 & 0.301 [0.037, 1.000] & 105 / 1 & 0.199 [0.005, 1.000] & 180 / 4  & 0.465 [0.127, 1.000] \\
-20.0 & 123 / 2 & 0.340 [0.041, 1.000] &  98 / 1 & 0.214 [0.005, 1.000] & 159 / 4  & 0.526 [0.143, 1.000] \\
-25.0 &  99 / 1 & 0.211 [0.005, 1.000] &  83 / 1 & 0.252 [0.006, 1.000] & 117 / 3  & 0.536 [0.111, 1.000] \\
-30.0 &  82 / 1 & 0.255 [0.007, 1.000] &  73 / 1 & 0.287 [0.007, 1.000] &  93 / 1  & 0.225 [0.006, 1.000] \\
+12.0 & 256 / 127 & 0.496 [0.414, 0.590] & 139 / 56 & 0.403 [0.304, 0.523] & 304 / 215 & 0.707 [0.616, 0.808] \\
+15.0 & 172 / 68  & 0.395 [0.307, 0.501] & 119 / 38 & 0.319 [0.226, 0.438] & 223 / 144 & 0.646 [0.545, 0.760] \\
+\textbf{17.0} & 145 / 52 & 0.359 [0.268, 0.470] & \textbf{108 / 35} & \textbf{0.324 [0.226, 0.451]} & 193 / 122 & 0.632 [0.525, 0.755] \\
+18.0 & 139 / 46  & 0.331 [0.242, 0.441] & 105 / 34 & 0.324 [0.224, 0.453] & 180 / 112 & 0.622 [0.512, 0.749] \\
+20.0 & 123 / 39  & 0.317 [0.226, 0.433] &  98 / 31 & 0.316 [0.215, 0.449] & 159 / 87  & 0.547 [0.438, 0.675] \\
+25.0 &  99 / 30  & 0.303 [0.205, 0.433] &  83 / 25 & 0.301 [0.195, 0.445] & 117 / 59  & 0.504 [0.384, 0.651] \\
+30.0 &  82 / 22  & 0.268 [0.168, 0.406] &  73 / 18 & 0.247 [0.146, 0.390] &  93 / 35  & 0.376 [0.262, 0.523] \\
 \bottomrule
 \end{tabular}
 \setlength{\tabcolsep}{6pt}

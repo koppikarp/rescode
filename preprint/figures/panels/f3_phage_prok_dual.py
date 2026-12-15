@@ -43,12 +43,12 @@ def draw(fig):
             items.append((disp, float(h["lambda_star"]), PAL["rescode"], f"{h['len_aa']}aa"))
 
     for key, disp in (
-        ("ZRAR", "ZRAR (MAR neg.-4D)"),
-        ("SCPB", "SCPB (MAR neg.-4D)"),
+        ("ZRAR", "ZRAR (flank-masked neg.-4D)"),
+        ("SCPB", "SCPB (flank-masked neg.-4D)"),
         ("VG28", "VG28 (high-GC neg.)"),
         ("COBT", "COBT (high-GC neg.)"),
     ):
-        items.append((disp, g2_map.get(key, 0.0), PAL["gamma0"], "MAR rejected"))
+        items.append((disp, g2_map.get(key, 0.0), PAL["gamma0"], "flank-masked"))
 
     items.sort(key=lambda x: x[1])
     y = np.arange(len(items))

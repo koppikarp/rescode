@@ -56,7 +56,7 @@ def draw(fig):
 
     _box(ax, 91.2, 7.0, 42.5, 27.0,
          "Calibration & Inference",
-         "Godambe 3-codon block scaling\n"
+         "3-codon block-variance scaling\n"
          "Exon-reversed empirical decoy FDR\n"
          "Thm 4 exact 3-stratum CMH",
          PAL["c5"])

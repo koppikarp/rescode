@@ -21,7 +21,7 @@ def draw(fig):
     ]
     assert sum(c[1] for c in cats) == int(tr["n_cohort_total"]), "Triage bars must equal exact cohort total"
 
-    cats_plot = cats + [("Sense decoys\n(of 1,000)", int(fdr17["n_decoy_hits"]), PAL["cis"])]
+    cats_plot = cats + [("Sense decoys\n(1:1 matched)", int(fdr17["n_decoy_hits"]), PAL["cis"])]
 
     x = np.arange(len(cats_plot))
     vals = [c[1] for c in cats_plot]

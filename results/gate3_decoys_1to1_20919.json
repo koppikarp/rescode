@@ -1,0 +1,4939 @@
+{
+  "n_decoys_scanned": 20919,
+  "elapsed_s": 1003.57,
+  "decoy_max": 138.388,
+  "decoy_p99": 14.828,
+  "decoy_p999": 42.264,
+  "decoy_hits_ge10b": [
+    {
+      "score": 138.388,
+      "gene": "RBMX",
+      "tx_id": "ENST00000431446.7",
+      "frame": "+2",
+      "len_aa": 45,
+      "ell_mrf_bits": 4.953,
+      "z_block": 4.375,
+      "delta_4d": 0.2363
+    },
+    {
+      "score": 129.747,
+      "gene": "ENSG00000285733",
+      "tx_id": "ENST00000648086.1",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 2.453,
+      "z_block": 6.017,
+      "delta_4d": 0.3135
+    },
+    {
+      "score": 109.814,
+      "gene": "ENSG00000284461",
+      "tx_id": "ENST00000503687.2",
+      "frame": "+1",
+      "len_aa": 45,
+      "ell_mrf_bits": 0.449,
+      "z_block": 4.525,
+      "delta_4d": 0.3059
+    },
+    {
+      "score": 99.521,
+      "gene": "ENSG00000266286",
+      "tx_id": "ENST00000571574.3",
+      "frame": "+2",
+      "len_aa": 167,
+      "ell_mrf_bits": 4.123,
+      "z_block": 4.47,
+      "delta_4d": 0.0119
+    },
+    {
+      "score": 85.428,
+      "gene": "ENST00000613312.4",
+      "tx_id": "ENST00000613312.4",
+      "frame": "+2",
+      "len_aa": 37,
+      "ell_mrf_bits": 0.579,
+      "z_block": 3.182,
+      "delta_4d": 0.4488
+    },
+    {
+      "score": 74.913,
+      "gene": "RBFOX2",
+      "tx_id": "ENST00000627872.2",
+      "frame": "+2",
+      "len_aa": 52,
+      "ell_mrf_bits": 0.322,
+      "z_block": 3.331,
+      "delta_4d": 0.3766
+    },
+    {
+      "score": 73.429,
+      "gene": "MUC6",
+      "tx_id": "ENST00000627926.2",
+      "frame": "+1",
+      "len_aa": 684,
+      "ell_mrf_bits": 14.552,
+      "z_block": 3.067,
+      "delta_4d": 0.1447
+    },
+    {
+      "score": 68.275,
+      "gene": "ENSG00000256206",
+      "tx_id": "ENST00000555531.1",
+      "frame": "+2",
+      "len_aa": 36,
+      "ell_mrf_bits": 3.895,
+      "z_block": 3.456,
+      "delta_4d": 0.4395
+    },
+    {
+      "score": 65.627,
+      "gene": "ZAN",
+      "tx_id": "ENST00000613979.5",
+      "frame": "-0",
+      "len_aa": 174,
+      "ell_mrf_bits": 2.016,
+      "z_block": 4.811,
+      "delta_4d": -0.0548
+    },
+    {
+      "score": 63.099,
+      "gene": "ENSG00000260272",
+      "tx_id": "ENST00000564543.1",
+      "frame": "+1",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.158,
+      "z_block": 5.586,
+      "delta_4d": 0.4246
+    },
+    {
+      "score": 58.128,
+      "gene": "TAF15",
+      "tx_id": "ENST00000605844.6",
+      "frame": "-0",
+      "len_aa": 163,
+      "ell_mrf_bits": 5.957,
+      "z_block": 4.386,
+      "delta_4d": -0.0418
+    },
+    {
+      "score": 57.898,
+      "gene": "ABL1",
+      "tx_id": "ENST00000372348.7",
+      "frame": "-1",
+      "len_aa": 164,
+      "ell_mrf_bits": 0.694,
+      "z_block": 2.799,
+      "delta_4d": -0.0001
+    },
+    {
+      "score": 57.443,
+      "gene": "HEXD",
+      "tx_id": "ENST00000337014.10",
+      "frame": "+2",
+      "len_aa": 37,
+      "ell_mrf_bits": 1.049,
+      "z_block": 2.641,
+      "delta_4d": 0.2711
+    },
+    {
+      "score": 54.227,
+      "gene": "ENSG00000286231",
+      "tx_id": "ENST00000651706.1",
+      "frame": "+1",
+      "len_aa": 35,
+      "ell_mrf_bits": 0.525,
+      "z_block": 3.556,
+      "delta_4d": 0.4182
+    },
+    {
+      "score": 50.585,
+      "gene": "ENST00000650879.1",
+      "tx_id": "ENST00000650879.1",
+      "frame": "-1",
+      "len_aa": 108,
+      "ell_mrf_bits": 3.262,
+      "z_block": 3.232,
+      "delta_4d": -0.0995
+    },
+    {
+      "score": 50.488,
+      "gene": "EIF3A",
+      "tx_id": "ENST00000369144.8",
+      "frame": "-1",
+      "len_aa": 259,
+      "ell_mrf_bits": 1.088,
+      "z_block": 2.031,
+      "delta_4d": 0.0011
+    },
+    {
+      "score": 49.276,
+      "gene": "TAF15",
+      "tx_id": "ENST00000617382.2",
+      "frame": "-0",
+      "len_aa": 151,
+      "ell_mrf_bits": 5.215,
+      "z_block": 4.251,
+      "delta_4d": -0.0341
+    },
+    {
+      "score": 48.841,
+      "gene": "ANKRD12",
+      "tx_id": "ENST00000262126.9",
+      "frame": "-1",
+      "len_aa": 151,
+      "ell_mrf_bits": 2.633,
+      "z_block": 2.504,
+      "delta_4d": 0.0082
+    },
+    {
+      "score": 47.553,
+      "gene": "VNN3P",
+      "tx_id": "ENST00000367927.9",
+      "frame": "+2",
+      "len_aa": 58,
+      "ell_mrf_bits": 4.425,
+      "z_block": 2.472,
+      "delta_4d": 0.3014
+    },
+    {
+      "score": 47.13,
+      "gene": "SOX3",
+      "tx_id": "ENST00000370536.4",
+      "frame": "-0",
+      "len_aa": 266,
+      "ell_mrf_bits": 6.607,
+      "z_block": 2.406,
+      "delta_4d": -0.0201
+    },
+    {
+      "score": 45.56,
+      "gene": "ENSG00000255835",
+      "tx_id": "ENST00000432920.2",
+      "frame": "+1",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.027,
+      "z_block": 3.49,
+      "delta_4d": 0.1981
+    },
+    {
+      "score": 41.97,
+      "gene": "KRTAP4-5",
+      "tx_id": "ENST00000343246.6",
+      "frame": "+2",
+      "len_aa": 167,
+      "ell_mrf_bits": 16.32,
+      "z_block": 1.31,
+      "delta_4d": -0.153
+    },
+    {
+      "score": 41.544,
+      "gene": "OR5G3",
+      "tx_id": "ENST00000631283.1",
+      "frame": "+2",
+      "len_aa": 96,
+      "ell_mrf_bits": 2.784,
+      "z_block": 3.967,
+      "delta_4d": 0.1616
+    },
+    {
+      "score": 38.698,
+      "gene": "ZCCHC10",
+      "tx_id": "ENST00000324170.7",
+      "frame": "-1",
+      "len_aa": 85,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.683,
+      "delta_4d": -0.0554
+    },
+    {
+      "score": 36.487,
+      "gene": "ANKHD1-EIF4EBP3",
+      "tx_id": "ENST00000532219.5",
+      "frame": "+1",
+      "len_aa": 60,
+      "ell_mrf_bits": 2.292,
+      "z_block": 3.255,
+      "delta_4d": 0.3988
+    },
+    {
+      "score": 35.93,
+      "gene": "PLEKHM2",
+      "tx_id": "ENST00000375799.8",
+      "frame": "+1",
+      "len_aa": 83,
+      "ell_mrf_bits": 2.625,
+      "z_block": 1.745,
+      "delta_4d": 0.24
+    },
+    {
+      "score": 35.719,
+      "gene": "CRTAC1",
+      "tx_id": "ENST00000370597.8",
+      "frame": "-0",
+      "len_aa": 50,
+      "ell_mrf_bits": 1.1,
+      "z_block": 1.66,
+      "delta_4d": 0.3499
+    },
+    {
+      "score": 35.418,
+      "gene": "H1-2",
+      "tx_id": "ENST00000343677.3",
+      "frame": "-1",
+      "len_aa": 142,
+      "ell_mrf_bits": 0.387,
+      "z_block": 2.501,
+      "delta_4d": 0.0382
+    },
+    {
+      "score": 34.914,
+      "gene": "ARID1B",
+      "tx_id": "ENST00000350026.10",
+      "frame": "-1",
+      "len_aa": 134,
+      "ell_mrf_bits": 1.621,
+      "z_block": 2.279,
+      "delta_4d": -0.0695
+    },
+    {
+      "score": 33.518,
+      "gene": "MAGIX",
+      "tx_id": "ENST00000595224.5",
+      "frame": "+1",
+      "len_aa": 123,
+      "ell_mrf_bits": 4.595,
+      "z_block": 2.211,
+      "delta_4d": -0.042
+    },
+    {
+      "score": 33.077,
+      "gene": "PCNT",
+      "tx_id": "ENST00000359568.10",
+      "frame": "+1",
+      "len_aa": 301,
+      "ell_mrf_bits": 18.931,
+      "z_block": 0.938,
+      "delta_4d": 0.1367
+    },
+    {
+      "score": 32.569,
+      "gene": "MAP3K4",
+      "tx_id": "ENST00000392142.9",
+      "frame": "-1",
+      "len_aa": 86,
+      "ell_mrf_bits": 1.776,
+      "z_block": 2.71,
+      "delta_4d": 0.115
+    },
+    {
+      "score": 32.457,
+      "gene": "CHRNA2",
+      "tx_id": "ENST00000407991.3",
+      "frame": "-1",
+      "len_aa": 62,
+      "ell_mrf_bits": 0.725,
+      "z_block": 3.445,
+      "delta_4d": -0.0158
+    },
+    {
+      "score": 32.338,
+      "gene": "LRRC61",
+      "tx_id": "ENST00000323078.7",
+      "frame": "-1",
+      "len_aa": 95,
+      "ell_mrf_bits": 0.617,
+      "z_block": 3.042,
+      "delta_4d": 0.0031
+    },
+    {
+      "score": 32.041,
+      "gene": "ENSG00000285245",
+      "tx_id": "ENST00000647146.1",
+      "frame": "+1",
+      "len_aa": 36,
+      "ell_mrf_bits": 1.987,
+      "z_block": 4.234,
+      "delta_4d": 0.3184
+    },
+    {
+      "score": 31.953,
+      "gene": "TLX1",
+      "tx_id": "ENST00000370196.11",
+      "frame": "-1",
+      "len_aa": 58,
+      "ell_mrf_bits": 1.199,
+      "z_block": 2.705,
+      "delta_4d": 0.0682
+    },
+    {
+      "score": 30.825,
+      "gene": "SCART1",
+      "tx_id": "ENST00000640237.1",
+      "frame": "+1",
+      "len_aa": 41,
+      "ell_mrf_bits": 1.06,
+      "z_block": 2.606,
+      "delta_4d": 0.3027
+    },
+    {
+      "score": 30.811,
+      "gene": "FAM120B",
+      "tx_id": "ENST00000619268.4",
+      "frame": "-2",
+      "len_aa": 73,
+      "ell_mrf_bits": 2.333,
+      "z_block": 3.943,
+      "delta_4d": 0.2709
+    },
+    {
+      "score": 30.491,
+      "gene": "OTX1",
+      "tx_id": "ENST00000366671.7",
+      "frame": "-1",
+      "len_aa": 99,
+      "ell_mrf_bits": 0.123,
+      "z_block": 2.957,
+      "delta_4d": -0.1212
+    },
+    {
+      "score": 30.404,
+      "gene": "KRTAP4-16",
+      "tx_id": "ENST00000440582.1",
+      "frame": "+2",
+      "len_aa": 199,
+      "ell_mrf_bits": 7.12,
+      "z_block": 1.379,
+      "delta_4d": -0.1725
+    },
+    {
+      "score": 30.347,
+      "gene": "CCAR1",
+      "tx_id": "ENST00000265872.11",
+      "frame": "-1",
+      "len_aa": 61,
+      "ell_mrf_bits": 0.0,
+      "z_block": 3.966,
+      "delta_4d": -0.0144
+    },
+    {
+      "score": 29.932,
+      "gene": "ATP2A1",
+      "tx_id": "ENST00000395503.8",
+      "frame": "-1",
+      "len_aa": 52,
+      "ell_mrf_bits": 0.0,
+      "z_block": 3.501,
+      "delta_4d": 0.0662
+    },
+    {
+      "score": 29.928,
+      "gene": "ENSG00000241690",
+      "tx_id": "ENST00000380593.4",
+      "frame": "+1",
+      "len_aa": 35,
+      "ell_mrf_bits": 0.557,
+      "z_block": 3.568,
+      "delta_4d": 0.1375
+    },
+    {
+      "score": 29.892,
+      "gene": "TUBB2A",
+      "tx_id": "ENST00000333628.4",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.029,
+      "z_block": 4.536,
+      "delta_4d": 0.0462
+    },
+    {
+      "score": 29.537,
+      "gene": "PDE3B",
+      "tx_id": "ENST00000282096.9",
+      "frame": "-0",
+      "len_aa": 89,
+      "ell_mrf_bits": 5.714,
+      "z_block": 1.65,
+      "delta_4d": 0.0289
+    },
+    {
+      "score": 29.107,
+      "gene": "HCN2",
+      "tx_id": "ENST00000251287.3",
+      "frame": "-1",
+      "len_aa": 75,
+      "ell_mrf_bits": 0.0,
+      "z_block": 4.231,
+      "delta_4d": -0.0103
+    },
+    {
+      "score": 29.014,
+      "gene": "BRD2",
+      "tx_id": "ENST00000438194.6",
+      "frame": "-1",
+      "len_aa": 75,
+      "ell_mrf_bits": 0.161,
+      "z_block": 2.49,
+      "delta_4d": -0.0246
+    },
+    {
+      "score": 28.997,
+      "gene": "BRD2",
+      "tx_id": "ENST00000549126.4",
+      "frame": "-1",
+      "len_aa": 75,
+      "ell_mrf_bits": 0.161,
+      "z_block": 2.49,
+      "delta_4d": -0.0199
+    },
+    {
+      "score": 28.481,
+      "gene": "ENST00000643905.1",
+      "tx_id": "ENST00000643905.1",
+      "frame": "+1",
+      "len_aa": 54,
+      "ell_mrf_bits": 3.601,
+      "z_block": 1.92,
+      "delta_4d": 0.4928
+    },
+    {
+      "score": 28.04,
+      "gene": "FAM120B",
+      "tx_id": "ENST00000476287.3",
+      "frame": "-2",
+      "len_aa": 70,
+      "ell_mrf_bits": 2.286,
+      "z_block": 3.596,
+      "delta_4d": 0.2549
+    },
+    {
+      "score": 27.9,
+      "gene": "MOCS2",
+      "tx_id": "ENST00000396954.8",
+      "frame": "+2",
+      "len_aa": 47,
+      "ell_mrf_bits": 4.242,
+      "z_block": 2.311,
+      "delta_4d": -0.0305
+    },
+    {
+      "score": 27.861,
+      "gene": "TUBB2B",
+      "tx_id": "ENST00000259818.8",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.068,
+      "z_block": 6.092,
+      "delta_4d": -0.003
+    },
+    {
+      "score": 27.851,
+      "gene": "TRIO",
+      "tx_id": "ENST00000344204.9",
+      "frame": "-0",
+      "len_aa": 74,
+      "ell_mrf_bits": 1.012,
+      "z_block": 2.754,
+      "delta_4d": 0.1351
+    },
+    {
+      "score": 27.847,
+      "gene": "LRRC18",
+      "tx_id": "ENST00000374160.7",
+      "frame": "-1",
+      "len_aa": 98,
+      "ell_mrf_bits": 0.816,
+      "z_block": 2.124,
+      "delta_4d": 0.0011
+    },
+    {
+      "score": 27.828,
+      "gene": "RBM14",
+      "tx_id": "ENST00000310137.4",
+      "frame": "+1",
+      "len_aa": 367,
+      "ell_mrf_bits": 2.402,
+      "z_block": 2.731,
+      "delta_4d": -0.0742
+    },
+    {
+      "score": 26.802,
+      "gene": "LHX5",
+      "tx_id": "ENST00000261731.4",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.058,
+      "z_block": 4.297,
+      "delta_4d": 0.0702
+    },
+    {
+      "score": 26.598,
+      "gene": "TUBB3",
+      "tx_id": "ENST00000315491.12",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.048,
+      "z_block": 2.828,
+      "delta_4d": 0.0594
+    },
+    {
+      "score": 26.567,
+      "gene": "DDX17",
+      "tx_id": "ENST00000403230.2",
+      "frame": "-0",
+      "len_aa": 50,
+      "ell_mrf_bits": 2.284,
+      "z_block": 2.571,
+      "delta_4d": 0.1443
+    },
+    {
+      "score": 26.421,
+      "gene": "KIAA0586",
+      "tx_id": "ENST00000354386.10",
+      "frame": "+1",
+      "len_aa": 48,
+      "ell_mrf_bits": 3.396,
+      "z_block": 3.461,
+      "delta_4d": 0.2201
+    },
+    {
+      "score": 26.394,
+      "gene": "H1-5",
+      "tx_id": "ENST00000331442.4",
+      "frame": "-0",
+      "len_aa": 157,
+      "ell_mrf_bits": 2.343,
+      "z_block": 1.967,
+      "delta_4d": 0.0983
+    },
+    {
+      "score": 26.127,
+      "gene": "WDR24",
+      "tx_id": "ENST00000293883.9",
+      "frame": "-1",
+      "len_aa": 53,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.464,
+      "delta_4d": 0.0465
+    },
+    {
+      "score": 26.031,
+      "gene": "KRTAP5-3",
+      "tx_id": "ENST00000399685.1",
+      "frame": "+1",
+      "len_aa": 96,
+      "ell_mrf_bits": 0.328,
+      "z_block": 2.283,
+      "delta_4d": 0.214
+    },
+    {
+      "score": 25.734,
+      "gene": "KCNN3",
+      "tx_id": "ENST00000358505.2",
+      "frame": "-1",
+      "len_aa": 59,
+      "ell_mrf_bits": 0.265,
+      "z_block": 4.688,
+      "delta_4d": -0.0191
+    },
+    {
+      "score": 25.725,
+      "gene": "CRACD",
+      "tx_id": "ENST00000264229.11",
+      "frame": "-2",
+      "len_aa": 94,
+      "ell_mrf_bits": 0.466,
+      "z_block": 3.824,
+      "delta_4d": 0.2386
+    },
+    {
+      "score": 25.721,
+      "gene": "MUC5AC",
+      "tx_id": "ENST00000621226.2",
+      "frame": "+2",
+      "len_aa": 100,
+      "ell_mrf_bits": 6.234,
+      "z_block": 2.811,
+      "delta_4d": 0.0387
+    },
+    {
+      "score": 25.677,
+      "gene": "TPST2",
+      "tx_id": "ENST00000403880.5",
+      "frame": "-1",
+      "len_aa": 100,
+      "ell_mrf_bits": 0.896,
+      "z_block": 2.152,
+      "delta_4d": 0.0475
+    },
+    {
+      "score": 25.595,
+      "gene": "SMG9",
+      "tx_id": "ENST00000270066.11",
+      "frame": "-0",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.289,
+      "delta_4d": 0.0453
+    },
+    {
+      "score": 25.541,
+      "gene": "KRTAP4-16",
+      "tx_id": "ENST00000576939.1",
+      "frame": "+2",
+      "len_aa": 165,
+      "ell_mrf_bits": 3.484,
+      "z_block": 1.791,
+      "delta_4d": 0.0315
+    },
+    {
+      "score": 25.172,
+      "gene": "ATP2A3",
+      "tx_id": "ENST00000397041.8",
+      "frame": "-1",
+      "len_aa": 69,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.987,
+      "delta_4d": 0.0154
+    },
+    {
+      "score": 25.025,
+      "gene": "RAPGEF1",
+      "tx_id": "ENST00000372190.7",
+      "frame": "+1",
+      "len_aa": 66,
+      "ell_mrf_bits": 1.122,
+      "z_block": 1.722,
+      "delta_4d": -0.0433
+    },
+    {
+      "score": 24.868,
+      "gene": "MAB21L2",
+      "tx_id": "ENST00000317605.6",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.706,
+      "delta_4d": 0.1006
+    },
+    {
+      "score": 24.771,
+      "gene": "GJA8",
+      "tx_id": "ENST00000369235.1",
+      "frame": "-2",
+      "len_aa": 94,
+      "ell_mrf_bits": 3.913,
+      "z_block": 1.673,
+      "delta_4d": 0.0244
+    },
+    {
+      "score": 24.755,
+      "gene": "KRT31",
+      "tx_id": "ENST00000251645.3",
+      "frame": "-1",
+      "len_aa": 87,
+      "ell_mrf_bits": 0.768,
+      "z_block": 2.589,
+      "delta_4d": 0.0329
+    },
+    {
+      "score": 24.594,
+      "gene": "H4C11",
+      "tx_id": "ENST00000355057.2",
+      "frame": "-1",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.163,
+      "z_block": 2.925,
+      "delta_4d": 0.0023
+    },
+    {
+      "score": 24.498,
+      "gene": "VPS72",
+      "tx_id": "ENST00000368892.8",
+      "frame": "+1",
+      "len_aa": 88,
+      "ell_mrf_bits": 4.195,
+      "z_block": 1.858,
+      "delta_4d": 0.0366
+    },
+    {
+      "score": 23.825,
+      "gene": "CALR",
+      "tx_id": "ENST00000316448.9",
+      "frame": "-1",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.372,
+      "z_block": 3.279,
+      "delta_4d": 0.2037
+    },
+    {
+      "score": 23.795,
+      "gene": "DCAF8L2",
+      "tx_id": "ENST00000451261.6",
+      "frame": "-2",
+      "len_aa": 67,
+      "ell_mrf_bits": 0.732,
+      "z_block": 2.92,
+      "delta_4d": -0.016
+    },
+    {
+      "score": 23.629,
+      "gene": "TUBB4A",
+      "tx_id": "ENST00000264071.7",
+      "frame": "-1",
+      "len_aa": 58,
+      "ell_mrf_bits": 0.174,
+      "z_block": 4.261,
+      "delta_4d": 0.0369
+    },
+    {
+      "score": 23.475,
+      "gene": "ENST00000617040.1",
+      "tx_id": "ENST00000617040.1",
+      "frame": "+2",
+      "len_aa": 111,
+      "ell_mrf_bits": 5.182,
+      "z_block": 1.529,
+      "delta_4d": 0.1028
+    },
+    {
+      "score": 23.334,
+      "gene": "PPP2R2C",
+      "tx_id": "ENST00000382599.9",
+      "frame": "-1",
+      "len_aa": 62,
+      "ell_mrf_bits": 0.105,
+      "z_block": 2.914,
+      "delta_4d": 0.0565
+    },
+    {
+      "score": 23.173,
+      "gene": "SKOR2",
+      "tx_id": "ENST00000400404.1",
+      "frame": "-1",
+      "len_aa": 81,
+      "ell_mrf_bits": 0.073,
+      "z_block": 2.053,
+      "delta_4d": -0.0505
+    },
+    {
+      "score": 23.168,
+      "gene": "H2AC25",
+      "tx_id": "ENST00000366695.3",
+      "frame": "-1",
+      "len_aa": 62,
+      "ell_mrf_bits": 1.304,
+      "z_block": 3.015,
+      "delta_4d": 0.0622
+    },
+    {
+      "score": 23.032,
+      "gene": "MYT1L",
+      "tx_id": "ENST00000399161.7",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.116,
+      "delta_4d": 0.032
+    },
+    {
+      "score": 22.665,
+      "gene": "H1-0",
+      "tx_id": "ENST00000340857.3",
+      "frame": "-1",
+      "len_aa": 131,
+      "ell_mrf_bits": 0.409,
+      "z_block": 1.663,
+      "delta_4d": 0.0225
+    },
+    {
+      "score": 22.626,
+      "gene": "COG5",
+      "tx_id": "ENST00000297135.7",
+      "frame": "+1",
+      "len_aa": 83,
+      "ell_mrf_bits": 4.072,
+      "z_block": 1.351,
+      "delta_4d": -0.0996
+    },
+    {
+      "score": 22.412,
+      "gene": "WDFY3",
+      "tx_id": "ENST00000295888.8",
+      "frame": "+2",
+      "len_aa": 62,
+      "ell_mrf_bits": 3.283,
+      "z_block": 2.156,
+      "delta_4d": 0.1101
+    },
+    {
+      "score": 22.38,
+      "gene": "JUP",
+      "tx_id": "ENST00000393931.8",
+      "frame": "-1",
+      "len_aa": 47,
+      "ell_mrf_bits": 0.083,
+      "z_block": 3.457,
+      "delta_4d": 0.0213
+    },
+    {
+      "score": 21.786,
+      "gene": "KCNC1",
+      "tx_id": "ENST00000265969.7",
+      "frame": "-1",
+      "len_aa": 79,
+      "ell_mrf_bits": 0.414,
+      "z_block": 3.382,
+      "delta_4d": -0.0537
+    },
+    {
+      "score": 21.603,
+      "gene": "CSRNP2",
+      "tx_id": "ENST00000228515.6",
+      "frame": "+1",
+      "len_aa": 73,
+      "ell_mrf_bits": 4.359,
+      "z_block": 1.942,
+      "delta_4d": 0.1129
+    },
+    {
+      "score": 21.4,
+      "gene": "ERICH6",
+      "tx_id": "ENST00000295910.11",
+      "frame": "+2",
+      "len_aa": 63,
+      "ell_mrf_bits": 1.688,
+      "z_block": 2.567,
+      "delta_4d": 0.1268
+    },
+    {
+      "score": 21.397,
+      "gene": "HMGB1",
+      "tx_id": "ENST00000405805.5",
+      "frame": "-1",
+      "len_aa": 53,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.571,
+      "delta_4d": 0.0894
+    },
+    {
+      "score": 21.285,
+      "gene": "TNRC18",
+      "tx_id": "ENST00000430969.5",
+      "frame": "-1",
+      "len_aa": 90,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.67,
+      "delta_4d": 0.06
+    },
+    {
+      "score": 21.177,
+      "gene": "POLE",
+      "tx_id": "ENST00000320574.9",
+      "frame": "-1",
+      "len_aa": 58,
+      "ell_mrf_bits": 1.088,
+      "z_block": 2.154,
+      "delta_4d": 0.021
+    },
+    {
+      "score": 21.122,
+      "gene": "FBXO41",
+      "tx_id": "ENST00000521871.5",
+      "frame": "-1",
+      "len_aa": 155,
+      "ell_mrf_bits": 0.427,
+      "z_block": 3.544,
+      "delta_4d": 0.039
+    },
+    {
+      "score": 21.003,
+      "gene": "MEF2B",
+      "tx_id": "ENST00000424583.7",
+      "frame": "-1",
+      "len_aa": 36,
+      "ell_mrf_bits": 0.0,
+      "z_block": 3.87,
+      "delta_4d": 0.1897
+    },
+    {
+      "score": 20.997,
+      "gene": "ADAMTS15",
+      "tx_id": "ENST00000299164.3",
+      "frame": "-1",
+      "len_aa": 59,
+      "ell_mrf_bits": 0.533,
+      "z_block": 2.209,
+      "delta_4d": -0.0091
+    },
+    {
+      "score": 20.852,
+      "gene": "ENSG00000286007",
+      "tx_id": "ENST00000651314.1",
+      "frame": "+2",
+      "len_aa": 36,
+      "ell_mrf_bits": 1.216,
+      "z_block": 2.481,
+      "delta_4d": 0.1713
+    },
+    {
+      "score": 20.725,
+      "gene": "KRTAP4-7",
+      "tx_id": "ENST00000391417.5",
+      "frame": "+2",
+      "len_aa": 112,
+      "ell_mrf_bits": 2.56,
+      "z_block": 1.397,
+      "delta_4d": -0.0202
+    },
+    {
+      "score": 20.641,
+      "gene": "MGRN1",
+      "tx_id": "ENST00000262370.12",
+      "frame": "-1",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.162,
+      "z_block": 2.365,
+      "delta_4d": 0.0713
+    },
+    {
+      "score": 20.417,
+      "gene": "KRT14",
+      "tx_id": "ENST00000167586.7",
+      "frame": "-1",
+      "len_aa": 36,
+      "ell_mrf_bits": 0.802,
+      "z_block": 1.632,
+      "delta_4d": 0.116
+    },
+    {
+      "score": 20.319,
+      "gene": "GTF2F1",
+      "tx_id": "ENST00000394456.10",
+      "frame": "-1",
+      "len_aa": 61,
+      "ell_mrf_bits": 1.353,
+      "z_block": 3.719,
+      "delta_4d": 0.0309
+    },
+    {
+      "score": 20.315,
+      "gene": "SCYGR10",
+      "tx_id": "ENST00000641246.2",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 1.436,
+      "z_block": 2.705,
+      "delta_4d": 0.2003
+    },
+    {
+      "score": 20.094,
+      "gene": "IRX1",
+      "tx_id": "ENST00000302006.4",
+      "frame": "-1",
+      "len_aa": 81,
+      "ell_mrf_bits": 0.221,
+      "z_block": 2.224,
+      "delta_4d": 0.0725
+    },
+    {
+      "score": 20.018,
+      "gene": "FUS",
+      "tx_id": "ENST00000254108.11",
+      "frame": "-0",
+      "len_aa": 72,
+      "ell_mrf_bits": 1.77,
+      "z_block": 2.169,
+      "delta_4d": 0.0218
+    },
+    {
+      "score": 19.839,
+      "gene": "NOP14",
+      "tx_id": "ENST00000416614.7",
+      "frame": "-2",
+      "len_aa": 62,
+      "ell_mrf_bits": 1.133,
+      "z_block": 1.754,
+      "delta_4d": -0.0485
+    },
+    {
+      "score": 19.807,
+      "gene": "KRT78",
+      "tx_id": "ENST00000304620.5",
+      "frame": "-1",
+      "len_aa": 47,
+      "ell_mrf_bits": 0.657,
+      "z_block": 1.918,
+      "delta_4d": 0.0044
+    },
+    {
+      "score": 19.739,
+      "gene": "SYNPO",
+      "tx_id": "ENST00000307662.5",
+      "frame": "-1",
+      "len_aa": 79,
+      "ell_mrf_bits": 0.885,
+      "z_block": 1.889,
+      "delta_4d": -0.0251
+    },
+    {
+      "score": 19.71,
+      "gene": "PRPF6",
+      "tx_id": "ENST00000266079.5",
+      "frame": "-1",
+      "len_aa": 72,
+      "ell_mrf_bits": 0.442,
+      "z_block": 3.078,
+      "delta_4d": -0.0028
+    },
+    {
+      "score": 19.63,
+      "gene": "ZBTB7B",
+      "tx_id": "ENST00000535420.5",
+      "frame": "+1",
+      "len_aa": 101,
+      "ell_mrf_bits": 0.885,
+      "z_block": 1.147,
+      "delta_4d": 0.0322
+    },
+    {
+      "score": 19.588,
+      "gene": "TAB2",
+      "tx_id": "ENST00000637181.2",
+      "frame": "+1",
+      "len_aa": 140,
+      "ell_mrf_bits": 3.689,
+      "z_block": 1.929,
+      "delta_4d": 0.0213
+    },
+    {
+      "score": 19.536,
+      "gene": "PXN",
+      "tx_id": "ENST00000228307.11",
+      "frame": "-1",
+      "len_aa": 48,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.912,
+      "delta_4d": 0.0256
+    },
+    {
+      "score": 19.533,
+      "gene": "SLC43A2",
+      "tx_id": "ENST00000631603.1",
+      "frame": "+1",
+      "len_aa": 44,
+      "ell_mrf_bits": 1.063,
+      "z_block": 0.849,
+      "delta_4d": 0.4147
+    },
+    {
+      "score": 19.45,
+      "gene": "BORCS8-MEF2B",
+      "tx_id": "ENST00000514819.7",
+      "frame": "-1",
+      "len_aa": 36,
+      "ell_mrf_bits": 0.0,
+      "z_block": 3.476,
+      "delta_4d": 0.1463
+    },
+    {
+      "score": 19.444,
+      "gene": "ADH1C",
+      "tx_id": "ENST00000515683.6",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 2.245,
+      "z_block": 1.832,
+      "delta_4d": -0.0335
+    },
+    {
+      "score": 19.409,
+      "gene": "SETBP1",
+      "tx_id": "ENST00000649279.2",
+      "frame": "-0",
+      "len_aa": 35,
+      "ell_mrf_bits": 1.037,
+      "z_block": 2.236,
+      "delta_4d": 0.0424
+    },
+    {
+      "score": 19.385,
+      "gene": "H3C15",
+      "tx_id": "ENST00000403683.1",
+      "frame": "-1",
+      "len_aa": 53,
+      "ell_mrf_bits": 0.287,
+      "z_block": 4.229,
+      "delta_4d": 0.1402
+    },
+    {
+      "score": 19.131,
+      "gene": "ZNF462",
+      "tx_id": "ENST00000277225.10",
+      "frame": "-2",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.627,
+      "z_block": 2.145,
+      "delta_4d": 0.0819
+    },
+    {
+      "score": 19.099,
+      "gene": "COA7",
+      "tx_id": "ENST00000371538.5",
+      "frame": "-1",
+      "len_aa": 42,
+      "ell_mrf_bits": 0.045,
+      "z_block": 2.247,
+      "delta_4d": 0.0259
+    },
+    {
+      "score": 19.004,
+      "gene": "ZDHHC1",
+      "tx_id": "ENST00000348579.6",
+      "frame": "+2",
+      "len_aa": 53,
+      "ell_mrf_bits": 0.942,
+      "z_block": 2.068,
+      "delta_4d": 0.2581
+    },
+    {
+      "score": 18.86,
+      "gene": "PAX9",
+      "tx_id": "ENST00000402703.6",
+      "frame": "-1",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.125,
+      "z_block": 2.964,
+      "delta_4d": 0.0316
+    },
+    {
+      "score": 18.832,
+      "gene": "PHOX2A",
+      "tx_id": "ENST00000298231.5",
+      "frame": "-1",
+      "len_aa": 105,
+      "ell_mrf_bits": 0.021,
+      "z_block": 1.539,
+      "delta_4d": 0.086
+    },
+    {
+      "score": 18.798,
+      "gene": "EIF4EBP1",
+      "tx_id": "ENST00000338825.5",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.243,
+      "z_block": 1.908,
+      "delta_4d": -0.1524
+    },
+    {
+      "score": 18.641,
+      "gene": "ENAH",
+      "tx_id": "ENST00000635051.1",
+      "frame": "+1",
+      "len_aa": 111,
+      "ell_mrf_bits": 2.665,
+      "z_block": 1.682,
+      "delta_4d": 0.1507
+    },
+    {
+      "score": 18.604,
+      "gene": "HMGB2",
+      "tx_id": "ENST00000296503.10",
+      "frame": "-1",
+      "len_aa": 47,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.466,
+      "delta_4d": 0.088
+    },
+    {
+      "score": 18.504,
+      "gene": "TRIM50",
+      "tx_id": "ENST00000333149.7",
+      "frame": "-1",
+      "len_aa": 44,
+      "ell_mrf_bits": 0.139,
+      "z_block": 2.529,
+      "delta_4d": 0.0417
+    },
+    {
+      "score": 18.5,
+      "gene": "MYH10",
+      "tx_id": "ENST00000269243.8",
+      "frame": "-0",
+      "len_aa": 50,
+      "ell_mrf_bits": 2.438,
+      "z_block": 2.51,
+      "delta_4d": 0.0639
+    },
+    {
+      "score": 18.487,
+      "gene": "PRKDC",
+      "tx_id": "ENST00000314191.6",
+      "frame": "-0",
+      "len_aa": 58,
+      "ell_mrf_bits": 1.92,
+      "z_block": 1.754,
+      "delta_4d": -0.0334
+    },
+    {
+      "score": 18.339,
+      "gene": "COL4A6",
+      "tx_id": "ENST00000372216.8",
+      "frame": "-1",
+      "len_aa": 71,
+      "ell_mrf_bits": 0.622,
+      "z_block": 2.273,
+      "delta_4d": 0.0266
+    },
+    {
+      "score": 18.268,
+      "gene": "ZNF592",
+      "tx_id": "ENST00000560079.7",
+      "frame": "-1",
+      "len_aa": 126,
+      "ell_mrf_bits": 0.446,
+      "z_block": 2.904,
+      "delta_4d": -0.0172
+    },
+    {
+      "score": 18.189,
+      "gene": "AMOTL2",
+      "tx_id": "ENST00000249883.9",
+      "frame": "+1",
+      "len_aa": 81,
+      "ell_mrf_bits": 2.415,
+      "z_block": 1.674,
+      "delta_4d": 0.0235
+    },
+    {
+      "score": 18.177,
+      "gene": "H4C6",
+      "tx_id": "ENST00000244537.5",
+      "frame": "-1",
+      "len_aa": 53,
+      "ell_mrf_bits": 0.503,
+      "z_block": 4.557,
+      "delta_4d": 0.0347
+    },
+    {
+      "score": 18.119,
+      "gene": "EIF3CL",
+      "tx_id": "ENST00000380876.4",
+      "frame": "-1",
+      "len_aa": 73,
+      "ell_mrf_bits": 1.799,
+      "z_block": 4.641,
+      "delta_4d": 0.0805
+    },
+    {
+      "score": 18.116,
+      "gene": "ISL2",
+      "tx_id": "ENST00000290759.9",
+      "frame": "-1",
+      "len_aa": 44,
+      "ell_mrf_bits": 0.202,
+      "z_block": 2.455,
+      "delta_4d": 0.0609
+    },
+    {
+      "score": 18.108,
+      "gene": "ENST00000617453.1",
+      "tx_id": "ENST00000617453.1",
+      "frame": "+2",
+      "len_aa": 96,
+      "ell_mrf_bits": 3.369,
+      "z_block": 2.188,
+      "delta_4d": -0.0801
+    },
+    {
+      "score": 17.948,
+      "gene": "CHST7",
+      "tx_id": "ENST00000276055.4",
+      "frame": "-1",
+      "len_aa": 67,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.61,
+      "delta_4d": -0.0248
+    },
+    {
+      "score": 17.94,
+      "gene": "PRRT4",
+      "tx_id": "ENST00000489835.6",
+      "frame": "-0",
+      "len_aa": 35,
+      "ell_mrf_bits": 0.583,
+      "z_block": 3.103,
+      "delta_4d": 0.2649
+    },
+    {
+      "score": 17.862,
+      "gene": "CYYR1",
+      "tx_id": "ENST00000652641.2",
+      "frame": "+1",
+      "len_aa": 69,
+      "ell_mrf_bits": 7.405,
+      "z_block": 1.66,
+      "delta_4d": -0.0793
+    },
+    {
+      "score": 17.812,
+      "gene": "ACTA1",
+      "tx_id": "ENST00000366684.7",
+      "frame": "-1",
+      "len_aa": 40,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.206,
+      "delta_4d": 0.0761
+    },
+    {
+      "score": 17.806,
+      "gene": "RYR3",
+      "tx_id": "ENST00000634891.1",
+      "frame": "-1",
+      "len_aa": 100,
+      "ell_mrf_bits": 1.838,
+      "z_block": 1.683,
+      "delta_4d": 0.0125
+    },
+    {
+      "score": 17.783,
+      "gene": "PKD1",
+      "tx_id": "ENST00000262304.8",
+      "frame": "-1",
+      "len_aa": 64,
+      "ell_mrf_bits": 0.353,
+      "z_block": 1.625,
+      "delta_4d": 0.0591
+    },
+    {
+      "score": 17.705,
+      "gene": "GAB2",
+      "tx_id": "ENST00000361507.5",
+      "frame": "-0",
+      "len_aa": 89,
+      "ell_mrf_bits": 2.544,
+      "z_block": 1.418,
+      "delta_4d": 0.0666
+    },
+    {
+      "score": 17.617,
+      "gene": "HLX",
+      "tx_id": "ENST00000366903.8",
+      "frame": "-0",
+      "len_aa": 52,
+      "ell_mrf_bits": 4.087,
+      "z_block": 2.895,
+      "delta_4d": 0.191
+    },
+    {
+      "score": 17.543,
+      "gene": "REX1BD",
+      "tx_id": "ENST00000450195.6",
+      "frame": "+1",
+      "len_aa": 52,
+      "ell_mrf_bits": 4.235,
+      "z_block": 1.629,
+      "delta_4d": -0.0589
+    },
+    {
+      "score": 17.525,
+      "gene": "NCL",
+      "tx_id": "ENST00000322723.9",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.929,
+      "delta_4d": 0.0602
+    },
+    {
+      "score": 17.449,
+      "gene": "GAS7",
+      "tx_id": "ENST00000432992.6",
+      "frame": "+1",
+      "len_aa": 60,
+      "ell_mrf_bits": 3.049,
+      "z_block": 2.045,
+      "delta_4d": 0.2674
+    },
+    {
+      "score": 17.444,
+      "gene": "POU2F1",
+      "tx_id": "ENST00000367866.7",
+      "frame": "-1",
+      "len_aa": 108,
+      "ell_mrf_bits": 1.749,
+      "z_block": 2.194,
+      "delta_4d": -0.0535
+    },
+    {
+      "score": 17.406,
+      "gene": "SELENBP1",
+      "tx_id": "ENST00000368868.10",
+      "frame": "+1",
+      "len_aa": 88,
+      "ell_mrf_bits": 4.737,
+      "z_block": 1.265,
+      "delta_4d": -0.0475
+    },
+    {
+      "score": 17.367,
+      "gene": "PAX1",
+      "tx_id": "ENST00000398485.6",
+      "frame": "-1",
+      "len_aa": 52,
+      "ell_mrf_bits": 0.296,
+      "z_block": 3.0,
+      "delta_4d": 0.0004
+    },
+    {
+      "score": 17.272,
+      "gene": "ADAMTS6",
+      "tx_id": "ENST00000381055.8",
+      "frame": "+2",
+      "len_aa": 48,
+      "ell_mrf_bits": 6.851,
+      "z_block": 0.827,
+      "delta_4d": -0.2315
+    },
+    {
+      "score": 17.252,
+      "gene": "MYL9",
+      "tx_id": "ENST00000279022.7",
+      "frame": "-1",
+      "len_aa": 53,
+      "ell_mrf_bits": 0.665,
+      "z_block": 1.51,
+      "delta_4d": 0.0034
+    },
+    {
+      "score": 17.221,
+      "gene": "SPRY2",
+      "tx_id": "ENST00000377104.4",
+      "frame": "-1",
+      "len_aa": 90,
+      "ell_mrf_bits": 2.224,
+      "z_block": 1.694,
+      "delta_4d": 0.0068
+    },
+    {
+      "score": 17.219,
+      "gene": "DOCK7",
+      "tx_id": "ENST00000340370.10",
+      "frame": "+2",
+      "len_aa": 66,
+      "ell_mrf_bits": 7.45,
+      "z_block": 1.58,
+      "delta_4d": -0.0507
+    },
+    {
+      "score": 17.159,
+      "gene": "ZNF532",
+      "tx_id": "ENST00000336078.8",
+      "frame": "-1",
+      "len_aa": 60,
+      "ell_mrf_bits": 0.152,
+      "z_block": 2.091,
+      "delta_4d": 0.134
+    },
+    {
+      "score": 17.066,
+      "gene": "POM121C",
+      "tx_id": "ENST00000615331.5",
+      "frame": "-0",
+      "len_aa": 44,
+      "ell_mrf_bits": 1.288,
+      "z_block": 2.223,
+      "delta_4d": 0.0675
+    },
+    {
+      "score": 16.996,
+      "gene": "MLLT10",
+      "tx_id": "ENST00000377072.8",
+      "frame": "+2",
+      "len_aa": 49,
+      "ell_mrf_bits": 1.795,
+      "z_block": 1.333,
+      "delta_4d": 0.1304
+    },
+    {
+      "score": 16.929,
+      "gene": "ALDOB",
+      "tx_id": "ENST00000648064.1",
+      "frame": "-1",
+      "len_aa": 67,
+      "ell_mrf_bits": 2.262,
+      "z_block": 1.779,
+      "delta_4d": 0.046
+    },
+    {
+      "score": 16.912,
+      "gene": "LMX1B",
+      "tx_id": "ENST00000526117.5",
+      "frame": "-1",
+      "len_aa": 48,
+      "ell_mrf_bits": 0.017,
+      "z_block": 2.64,
+      "delta_4d": -0.0124
+    },
+    {
+      "score": 16.871,
+      "gene": "SLC25A19",
+      "tx_id": "ENST00000416858.7",
+      "frame": "-1",
+      "len_aa": 47,
+      "ell_mrf_bits": 1.515,
+      "z_block": 2.503,
+      "delta_4d": 0.0714
+    },
+    {
+      "score": 16.838,
+      "gene": "MTOR",
+      "tx_id": "ENST00000361445.9",
+      "frame": "-0",
+      "len_aa": 59,
+      "ell_mrf_bits": 0.691,
+      "z_block": 2.121,
+      "delta_4d": 0.1051
+    },
+    {
+      "score": 16.659,
+      "gene": "REST",
+      "tx_id": "ENST00000309042.12",
+      "frame": "+2",
+      "len_aa": 44,
+      "ell_mrf_bits": 6.17,
+      "z_block": 1.116,
+      "delta_4d": -0.0898
+    },
+    {
+      "score": 16.602,
+      "gene": "KIAA0232",
+      "tx_id": "ENST00000425103.5",
+      "frame": "-1",
+      "len_aa": 119,
+      "ell_mrf_bits": 7.268,
+      "z_block": 1.74,
+      "delta_4d": 0.1474
+    },
+    {
+      "score": 16.579,
+      "gene": "AP5S1",
+      "tx_id": "ENST00000615891.2",
+      "frame": "-0",
+      "len_aa": 68,
+      "ell_mrf_bits": 4.844,
+      "z_block": 2.119,
+      "delta_4d": -0.0287
+    },
+    {
+      "score": 16.5,
+      "gene": "ZDHHC24",
+      "tx_id": "ENST00000310442.5",
+      "frame": "-1",
+      "len_aa": 41,
+      "ell_mrf_bits": 0.303,
+      "z_block": 1.676,
+      "delta_4d": 0.0315
+    },
+    {
+      "score": 16.449,
+      "gene": "PRRC2A",
+      "tx_id": "ENST00000376033.3",
+      "frame": "+1",
+      "len_aa": 105,
+      "ell_mrf_bits": 1.887,
+      "z_block": 1.861,
+      "delta_4d": 0.0949
+    },
+    {
+      "score": 16.331,
+      "gene": "ZNF781",
+      "tx_id": "ENST00000358582.9",
+      "frame": "-1",
+      "len_aa": 118,
+      "ell_mrf_bits": 4.795,
+      "z_block": 1.507,
+      "delta_4d": 0.2035
+    },
+    {
+      "score": 16.283,
+      "gene": "OGG1",
+      "tx_id": "ENST00000302036.11",
+      "frame": "+1",
+      "len_aa": 36,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.75,
+      "delta_4d": 0.4339
+    },
+    {
+      "score": 16.262,
+      "gene": "COPG1",
+      "tx_id": "ENST00000314797.10",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 0.343,
+      "z_block": 2.849,
+      "delta_4d": 0.0142
+    },
+    {
+      "score": 16.216,
+      "gene": "SELENOV",
+      "tx_id": "ENST00000335426.8",
+      "frame": "+2",
+      "len_aa": 132,
+      "ell_mrf_bits": 3.848,
+      "z_block": 0.972,
+      "delta_4d": -0.0754
+    },
+    {
+      "score": 15.994,
+      "gene": "RBM38",
+      "tx_id": "ENST00000356208.10",
+      "frame": "+1",
+      "len_aa": 79,
+      "ell_mrf_bits": 0.632,
+      "z_block": 1.709,
+      "delta_4d": -0.014
+    },
+    {
+      "score": 15.951,
+      "gene": "CCDC136",
+      "tx_id": "ENST00000297788.9",
+      "frame": "-2",
+      "len_aa": 83,
+      "ell_mrf_bits": 1.817,
+      "z_block": 1.696,
+      "delta_4d": 0.0754
+    },
+    {
+      "score": 15.939,
+      "gene": "USP4",
+      "tx_id": "ENST00000265560.9",
+      "frame": "+1",
+      "len_aa": 64,
+      "ell_mrf_bits": 2.798,
+      "z_block": 3.225,
+      "delta_4d": 0.011
+    },
+    {
+      "score": 15.892,
+      "gene": "KRT71",
+      "tx_id": "ENST00000267119.6",
+      "frame": "-0",
+      "len_aa": 53,
+      "ell_mrf_bits": 1.895,
+      "z_block": 2.619,
+      "delta_4d": 0.12
+    },
+    {
+      "score": 15.872,
+      "gene": "CREB3L3",
+      "tx_id": "ENST00000078445.7",
+      "frame": "-1",
+      "len_aa": 42,
+      "ell_mrf_bits": 0.393,
+      "z_block": 2.549,
+      "delta_4d": -0.0442
+    },
+    {
+      "score": 15.863,
+      "gene": "TMEM131L",
+      "tx_id": "ENST00000409663.7",
+      "frame": "+1",
+      "len_aa": 121,
+      "ell_mrf_bits": 9.224,
+      "z_block": 1.056,
+      "delta_4d": -0.0836
+    },
+    {
+      "score": 15.843,
+      "gene": "LAPTM5",
+      "tx_id": "ENST00000294507.4",
+      "frame": "+1",
+      "len_aa": 41,
+      "ell_mrf_bits": 0.953,
+      "z_block": 1.741,
+      "delta_4d": -0.095
+    },
+    {
+      "score": 15.795,
+      "gene": "PRRC2A",
+      "tx_id": "ENST00000458561.6",
+      "frame": "+1",
+      "len_aa": 105,
+      "ell_mrf_bits": 1.923,
+      "z_block": 1.869,
+      "delta_4d": 0.092
+    },
+    {
+      "score": 15.787,
+      "gene": "SS18L1",
+      "tx_id": "ENST00000331758.8",
+      "frame": "+1",
+      "len_aa": 158,
+      "ell_mrf_bits": 0.725,
+      "z_block": 1.259,
+      "delta_4d": -0.0277
+    },
+    {
+      "score": 15.773,
+      "gene": "CXCL12",
+      "tx_id": "ENST00000343575.10",
+      "frame": "+1",
+      "len_aa": 54,
+      "ell_mrf_bits": 13.335,
+      "z_block": 0.704,
+      "delta_4d": 0.0489
+    },
+    {
+      "score": 15.731,
+      "gene": "PRRC2A",
+      "tx_id": "ENST00000454306.6",
+      "frame": "+1",
+      "len_aa": 105,
+      "ell_mrf_bits": 1.927,
+      "z_block": 1.862,
+      "delta_4d": 0.0927
+    },
+    {
+      "score": 15.708,
+      "gene": "DPH3",
+      "tx_id": "ENST00000488423.2",
+      "frame": "+2",
+      "len_aa": 56,
+      "ell_mrf_bits": 14.95,
+      "z_block": 0.419,
+      "delta_4d": -0.2442
+    },
+    {
+      "score": 15.697,
+      "gene": "EOGT",
+      "tx_id": "ENST00000295571.9",
+      "frame": "+2",
+      "len_aa": 41,
+      "ell_mrf_bits": 6.526,
+      "z_block": 1.557,
+      "delta_4d": -0.0225
+    },
+    {
+      "score": 15.647,
+      "gene": "PRRC2A",
+      "tx_id": "ENST00000435971.6",
+      "frame": "+1",
+      "len_aa": 105,
+      "ell_mrf_bits": 1.856,
+      "z_block": 1.861,
+      "delta_4d": 0.0915
+    },
+    {
+      "score": 15.647,
+      "gene": "PRRC2A",
+      "tx_id": "ENST00000430737.6",
+      "frame": "+1",
+      "len_aa": 105,
+      "ell_mrf_bits": 1.856,
+      "z_block": 1.861,
+      "delta_4d": 0.0915
+    },
+    {
+      "score": 15.613,
+      "gene": "MOCS3",
+      "tx_id": "ENST00000244051.3",
+      "frame": "-0",
+      "len_aa": 52,
+      "ell_mrf_bits": 1.942,
+      "z_block": 1.692,
+      "delta_4d": 0.0707
+    },
+    {
+      "score": 15.577,
+      "gene": "PPP2R5D",
+      "tx_id": "ENST00000394110.7",
+      "frame": "+1",
+      "len_aa": 78,
+      "ell_mrf_bits": 3.104,
+      "z_block": 1.236,
+      "delta_4d": 0.0504
+    },
+    {
+      "score": 15.574,
+      "gene": "C2CD4D",
+      "tx_id": "ENST00000454109.1",
+      "frame": "-1",
+      "len_aa": 90,
+      "ell_mrf_bits": 0.065,
+      "z_block": 2.413,
+      "delta_4d": 0.0661
+    },
+    {
+      "score": 15.565,
+      "gene": "RNPC3",
+      "tx_id": "ENST00000423855.7",
+      "frame": "-1",
+      "len_aa": 42,
+      "ell_mrf_bits": 1.875,
+      "z_block": 2.845,
+      "delta_4d": 0.0495
+    },
+    {
+      "score": 15.557,
+      "gene": "PHF14",
+      "tx_id": "ENST00000634607.1",
+      "frame": "-1",
+      "len_aa": 93,
+      "ell_mrf_bits": 0.009,
+      "z_block": 1.859,
+      "delta_4d": 0.0188
+    },
+    {
+      "score": 15.486,
+      "gene": "DIDO1",
+      "tx_id": "ENST00000395340.5",
+      "frame": "-1",
+      "len_aa": 64,
+      "ell_mrf_bits": 1.777,
+      "z_block": 1.577,
+      "delta_4d": 0.0756
+    },
+    {
+      "score": 15.474,
+      "gene": "RABEP1",
+      "tx_id": "ENST00000537505.6",
+      "frame": "+2",
+      "len_aa": 40,
+      "ell_mrf_bits": 8.521,
+      "z_block": 0.675,
+      "delta_4d": 0.142
+    },
+    {
+      "score": 15.462,
+      "gene": "ENSG00000257524",
+      "tx_id": "ENST00000643029.1",
+      "frame": "+1",
+      "len_aa": 84,
+      "ell_mrf_bits": 14.151,
+      "z_block": 1.233,
+      "delta_4d": -0.0068
+    },
+    {
+      "score": 15.433,
+      "gene": "KCNJ12",
+      "tx_id": "ENST00000583088.6",
+      "frame": "-1",
+      "len_aa": 41,
+      "ell_mrf_bits": 0.138,
+      "z_block": 1.877,
+      "delta_4d": 0.0909
+    },
+    {
+      "score": 15.418,
+      "gene": "SPECC1",
+      "tx_id": "ENST00000395527.8",
+      "frame": "-1",
+      "len_aa": 41,
+      "ell_mrf_bits": 0.133,
+      "z_block": 2.402,
+      "delta_4d": 0.1054
+    },
+    {
+      "score": 15.378,
+      "gene": "SOX13",
+      "tx_id": "ENST00000367204.6",
+      "frame": "-1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.309,
+      "z_block": 2.558,
+      "delta_4d": 0.0688
+    },
+    {
+      "score": 15.368,
+      "gene": "RRBP1",
+      "tx_id": "ENST00000360807.8",
+      "frame": "-1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.584,
+      "z_block": 2.322,
+      "delta_4d": 0.0594
+    },
+    {
+      "score": 15.361,
+      "gene": "MAST2",
+      "tx_id": "ENST00000361297.7",
+      "frame": "-0",
+      "len_aa": 49,
+      "ell_mrf_bits": 1.016,
+      "z_block": 1.981,
+      "delta_4d": 0.0025
+    },
+    {
+      "score": 15.321,
+      "gene": "CASQ2",
+      "tx_id": "ENST00000261448.5",
+      "frame": "-1",
+      "len_aa": 61,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.935,
+      "delta_4d": -0.1057
+    },
+    {
+      "score": 15.321,
+      "gene": "NPAS4",
+      "tx_id": "ENST00000311034.7",
+      "frame": "-1",
+      "len_aa": 133,
+      "ell_mrf_bits": 0.95,
+      "z_block": 1.485,
+      "delta_4d": 0.1093
+    },
+    {
+      "score": 15.218,
+      "gene": "PRKAR1B",
+      "tx_id": "ENST00000537384.6",
+      "frame": "-1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.927,
+      "delta_4d": 0.0846
+    },
+    {
+      "score": 15.212,
+      "gene": "GRIK3",
+      "tx_id": "ENST00000373091.8",
+      "frame": "-1",
+      "len_aa": 59,
+      "ell_mrf_bits": 2.377,
+      "z_block": 2.4,
+      "delta_4d": 0.0321
+    },
+    {
+      "score": 15.191,
+      "gene": "LRFN3",
+      "tx_id": "ENST00000588831.5",
+      "frame": "-1",
+      "len_aa": 98,
+      "ell_mrf_bits": 0.734,
+      "z_block": 1.272,
+      "delta_4d": 0.0893
+    },
+    {
+      "score": 15.034,
+      "gene": "LOXHD1",
+      "tx_id": "ENST00000536736.5",
+      "frame": "-1",
+      "len_aa": 137,
+      "ell_mrf_bits": 1.104,
+      "z_block": 1.301,
+      "delta_4d": 0.1293
+    },
+    {
+      "score": 14.975,
+      "gene": "SCYGR7",
+      "tx_id": "ENST00000641700.1",
+      "frame": "+2",
+      "len_aa": 55,
+      "ell_mrf_bits": 2.092,
+      "z_block": 2.297,
+      "delta_4d": 0.0745
+    },
+    {
+      "score": 14.968,
+      "gene": "POU4F3",
+      "tx_id": "ENST00000646991.2",
+      "frame": "-1",
+      "len_aa": 89,
+      "ell_mrf_bits": 2.971,
+      "z_block": 2.206,
+      "delta_4d": -0.0352
+    },
+    {
+      "score": 14.957,
+      "gene": "ARID3B",
+      "tx_id": "ENST00000346246.9",
+      "frame": "+1",
+      "len_aa": 117,
+      "ell_mrf_bits": 5.478,
+      "z_block": 1.089,
+      "delta_4d": -0.0239
+    },
+    {
+      "score": 14.891,
+      "gene": "KRABD3",
+      "tx_id": "ENST00000496259.5",
+      "frame": "-1",
+      "len_aa": 55,
+      "ell_mrf_bits": 2.177,
+      "z_block": 2.238,
+      "delta_4d": 0.0708
+    },
+    {
+      "score": 14.888,
+      "gene": "GARRE1",
+      "tx_id": "ENST00000299505.7",
+      "frame": "-0",
+      "len_aa": 110,
+      "ell_mrf_bits": 3.785,
+      "z_block": 0.982,
+      "delta_4d": 0.1008
+    },
+    {
+      "score": 14.849,
+      "gene": "ATP11B",
+      "tx_id": "ENST00000323116.10",
+      "frame": "+1",
+      "len_aa": 36,
+      "ell_mrf_bits": 2.571,
+      "z_block": 1.958,
+      "delta_4d": 0.2209
+    },
+    {
+      "score": 14.841,
+      "gene": "DHODH",
+      "tx_id": "ENST00000219240.9",
+      "frame": "-1",
+      "len_aa": 44,
+      "ell_mrf_bits": 2.497,
+      "z_block": 2.074,
+      "delta_4d": 0.0347
+    },
+    {
+      "score": 14.831,
+      "gene": "NAV1",
+      "tx_id": "ENST00000367296.8",
+      "frame": "+1",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.145,
+      "z_block": 1.868,
+      "delta_4d": 0.1019
+    },
+    {
+      "score": 14.814,
+      "gene": "HMGB3",
+      "tx_id": "ENST00000325307.12",
+      "frame": "-1",
+      "len_aa": 39,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.83,
+      "delta_4d": 0.1146
+    },
+    {
+      "score": 14.794,
+      "gene": "RAB3B",
+      "tx_id": "ENST00000371655.4",
+      "frame": "-1",
+      "len_aa": 58,
+      "ell_mrf_bits": 1.956,
+      "z_block": 2.003,
+      "delta_4d": -0.0408
+    },
+    {
+      "score": 14.785,
+      "gene": "ABHD3",
+      "tx_id": "ENST00000289119.7",
+      "frame": "-0",
+      "len_aa": 57,
+      "ell_mrf_bits": 2.949,
+      "z_block": 1.807,
+      "delta_4d": 0.0409
+    },
+    {
+      "score": 14.783,
+      "gene": "CHRM4",
+      "tx_id": "ENST00000433765.3",
+      "frame": "-1",
+      "len_aa": 66,
+      "ell_mrf_bits": 0.008,
+      "z_block": 2.965,
+      "delta_4d": -0.0203
+    },
+    {
+      "score": 14.761,
+      "gene": "GLI1",
+      "tx_id": "ENST00000228682.7",
+      "frame": "-1",
+      "len_aa": 61,
+      "ell_mrf_bits": 0.832,
+      "z_block": 2.039,
+      "delta_4d": -0.0687
+    },
+    {
+      "score": 14.735,
+      "gene": "KRT18",
+      "tx_id": "ENST00000388837.6",
+      "frame": "-1",
+      "len_aa": 47,
+      "ell_mrf_bits": 0.764,
+      "z_block": 1.885,
+      "delta_4d": 0.1176
+    },
+    {
+      "score": 14.719,
+      "gene": "SH3PXD2A",
+      "tx_id": "ENST00000355946.6",
+      "frame": "-1",
+      "len_aa": 109,
+      "ell_mrf_bits": 2.88,
+      "z_block": 0.956,
+      "delta_4d": -0.0268
+    },
+    {
+      "score": 14.698,
+      "gene": "RUSC1",
+      "tx_id": "ENST00000368349.8",
+      "frame": "-0",
+      "len_aa": 63,
+      "ell_mrf_bits": 0.942,
+      "z_block": 2.319,
+      "delta_4d": 0.1282
+    },
+    {
+      "score": 14.652,
+      "gene": "NYAP2",
+      "tx_id": "ENST00000636099.1",
+      "frame": "-1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.942,
+      "z_block": 2.704,
+      "delta_4d": 0.1277
+    },
+    {
+      "score": 14.631,
+      "gene": "TACR1",
+      "tx_id": "ENST00000305249.10",
+      "frame": "-0",
+      "len_aa": 109,
+      "ell_mrf_bits": 0.047,
+      "z_block": 1.226,
+      "delta_4d": -0.0339
+    },
+    {
+      "score": 14.601,
+      "gene": "POLR3GL",
+      "tx_id": "ENST00000369314.2",
+      "frame": "-0",
+      "len_aa": 36,
+      "ell_mrf_bits": 2.649,
+      "z_block": 2.217,
+      "delta_4d": 0.1029
+    },
+    {
+      "score": 14.525,
+      "gene": "PIGA",
+      "tx_id": "ENST00000333590.5",
+      "frame": "-1",
+      "len_aa": 47,
+      "ell_mrf_bits": 0.561,
+      "z_block": 1.911,
+      "delta_4d": 0.0003
+    },
+    {
+      "score": 14.508,
+      "gene": "TCF25",
+      "tx_id": "ENST00000263346.13",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 0.153,
+      "z_block": 2.189,
+      "delta_4d": -0.0048
+    },
+    {
+      "score": 14.498,
+      "gene": "H2AC17",
+      "tx_id": "ENST00000359611.3",
+      "frame": "-1",
+      "len_aa": 52,
+      "ell_mrf_bits": 1.708,
+      "z_block": 3.059,
+      "delta_4d": 0.1904
+    },
+    {
+      "score": 14.467,
+      "gene": "ARHGAP19-SLIT1",
+      "tx_id": "ENST00000479633.2",
+      "frame": "+2",
+      "len_aa": 65,
+      "ell_mrf_bits": 2.5,
+      "z_block": 1.561,
+      "delta_4d": 0.3816
+    },
+    {
+      "score": 14.386,
+      "gene": "PGP",
+      "tx_id": "ENST00000333503.8",
+      "frame": "-1",
+      "len_aa": 74,
+      "ell_mrf_bits": 0.004,
+      "z_block": 1.62,
+      "delta_4d": 0.0315
+    },
+    {
+      "score": 14.383,
+      "gene": "PRPF8",
+      "tx_id": "ENST00000614672.2",
+      "frame": "-1",
+      "len_aa": 38,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.735,
+      "delta_4d": 0.1585
+    },
+    {
+      "score": 14.318,
+      "gene": "HES1",
+      "tx_id": "ENST00000232424.4",
+      "frame": "-0",
+      "len_aa": 161,
+      "ell_mrf_bits": 1.455,
+      "z_block": 1.204,
+      "delta_4d": 0.0476
+    },
+    {
+      "score": 14.287,
+      "gene": "TFAP4",
+      "tx_id": "ENST00000204517.11",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.192,
+      "z_block": 2.07,
+      "delta_4d": -0.0239
+    },
+    {
+      "score": 14.273,
+      "gene": "TAB3",
+      "tx_id": "ENST00000378933.5",
+      "frame": "+1",
+      "len_aa": 114,
+      "ell_mrf_bits": 2.734,
+      "z_block": 2.193,
+      "delta_4d": 0.044
+    },
+    {
+      "score": 14.236,
+      "gene": "MAK",
+      "tx_id": "ENST00000474039.5",
+      "frame": "+1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.953,
+      "z_block": 1.577,
+      "delta_4d": 0.1778
+    },
+    {
+      "score": 14.23,
+      "gene": "TRIM36",
+      "tx_id": "ENST00000282369.7",
+      "frame": "+1",
+      "len_aa": 85,
+      "ell_mrf_bits": 6.589,
+      "z_block": 0.692,
+      "delta_4d": -0.0455
+    },
+    {
+      "score": 14.223,
+      "gene": "MGAT3",
+      "tx_id": "ENST00000341184.7",
+      "frame": "-1",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.869,
+      "delta_4d": 0.1305
+    },
+    {
+      "score": 14.22,
+      "gene": "SH2D2A",
+      "tx_id": "ENST00000368199.7",
+      "frame": "+1",
+      "len_aa": 129,
+      "ell_mrf_bits": 6.354,
+      "z_block": 0.68,
+      "delta_4d": -0.0175
+    },
+    {
+      "score": 14.203,
+      "gene": "NFIC",
+      "tx_id": "ENST00000341919.7",
+      "frame": "-1",
+      "len_aa": 63,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.476,
+      "delta_4d": 0.1237
+    },
+    {
+      "score": 14.171,
+      "gene": "SLC25A51",
+      "tx_id": "ENST00000242275.7",
+      "frame": "-0",
+      "len_aa": 54,
+      "ell_mrf_bits": 2.336,
+      "z_block": 1.273,
+      "delta_4d": 0.0224
+    },
+    {
+      "score": 14.162,
+      "gene": "KRT31",
+      "tx_id": "ENST00000573281.1",
+      "frame": "+1",
+      "len_aa": 53,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.547,
+      "delta_4d": 0.017
+    },
+    {
+      "score": 14.144,
+      "gene": "ITPR3",
+      "tx_id": "ENST00000374316.9",
+      "frame": "-1",
+      "len_aa": 68,
+      "ell_mrf_bits": 0.088,
+      "z_block": 3.818,
+      "delta_4d": 0.0028
+    },
+    {
+      "score": 14.132,
+      "gene": "STAT5A",
+      "tx_id": "ENST00000345506.8",
+      "frame": "-1",
+      "len_aa": 48,
+      "ell_mrf_bits": 0.637,
+      "z_block": 2.39,
+      "delta_4d": 0.039
+    },
+    {
+      "score": 14.12,
+      "gene": "RMDN1",
+      "tx_id": "ENST00000406452.8",
+      "frame": "+1",
+      "len_aa": 64,
+      "ell_mrf_bits": 10.827,
+      "z_block": 1.699,
+      "delta_4d": -0.053
+    },
+    {
+      "score": 14.098,
+      "gene": "OSR1",
+      "tx_id": "ENST00000272223.3",
+      "frame": "-0",
+      "len_aa": 121,
+      "ell_mrf_bits": 5.058,
+      "z_block": 0.802,
+      "delta_4d": 0.012
+    },
+    {
+      "score": 14.061,
+      "gene": "ENSG00000198211",
+      "tx_id": "ENST00000556922.1",
+      "frame": "-1",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.004,
+      "z_block": 1.93,
+      "delta_4d": 0.1337
+    },
+    {
+      "score": 14.056,
+      "gene": "CPEB1",
+      "tx_id": "ENST00000610719.3",
+      "frame": "-1",
+      "len_aa": 74,
+      "ell_mrf_bits": 0.927,
+      "z_block": 1.67,
+      "delta_4d": -0.0323
+    },
+    {
+      "score": 14.037,
+      "gene": "NIBAN2",
+      "tx_id": "ENST00000373314.7",
+      "frame": "+1",
+      "len_aa": 54,
+      "ell_mrf_bits": 2.221,
+      "z_block": 2.127,
+      "delta_4d": 0.0701
+    },
+    {
+      "score": 14.03,
+      "gene": "SCN4A",
+      "tx_id": "ENST00000435607.3",
+      "frame": "-1",
+      "len_aa": 84,
+      "ell_mrf_bits": 1.859,
+      "z_block": 1.395,
+      "delta_4d": -0.0493
+    },
+    {
+      "score": 14.006,
+      "gene": "IQCJ-SCHIP1",
+      "tx_id": "ENST00000485419.7",
+      "frame": "-2",
+      "len_aa": 63,
+      "ell_mrf_bits": 1.62,
+      "z_block": 1.989,
+      "delta_4d": 0.2636
+    },
+    {
+      "score": 13.991,
+      "gene": "ANKRD50",
+      "tx_id": "ENST00000504087.6",
+      "frame": "+1",
+      "len_aa": 55,
+      "ell_mrf_bits": 3.199,
+      "z_block": 1.256,
+      "delta_4d": 0.2068
+    },
+    {
+      "score": 13.973,
+      "gene": "TRMT1L",
+      "tx_id": "ENST00000367506.10",
+      "frame": "+2",
+      "len_aa": 72,
+      "ell_mrf_bits": 2.922,
+      "z_block": 2.476,
+      "delta_4d": 0.3273
+    },
+    {
+      "score": 13.964,
+      "gene": "ENSG00000280893",
+      "tx_id": "ENST00000609618.2",
+      "frame": "+1",
+      "len_aa": 55,
+      "ell_mrf_bits": 1.343,
+      "z_block": 1.847,
+      "delta_4d": 0.2353
+    },
+    {
+      "score": 13.941,
+      "gene": "WDR41",
+      "tx_id": "ENST00000296679.9",
+      "frame": "+2",
+      "len_aa": 47,
+      "ell_mrf_bits": 8.708,
+      "z_block": 1.183,
+      "delta_4d": -0.1452
+    },
+    {
+      "score": 13.936,
+      "gene": "MBLAC2",
+      "tx_id": "ENST00000316610.7",
+      "frame": "-1",
+      "len_aa": 38,
+      "ell_mrf_bits": 0.278,
+      "z_block": 2.146,
+      "delta_4d": 0.0915
+    },
+    {
+      "score": 13.914,
+      "gene": "PLSCR3",
+      "tx_id": "ENST00000573070.5",
+      "frame": "+1",
+      "len_aa": 57,
+      "ell_mrf_bits": 2.367,
+      "z_block": 1.089,
+      "delta_4d": 0.2765
+    },
+    {
+      "score": 13.894,
+      "gene": "DGCR2",
+      "tx_id": "ENST00000263196.12",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.099,
+      "z_block": 2.784,
+      "delta_4d": 0.0758
+    },
+    {
+      "score": 13.861,
+      "gene": "ABCA2",
+      "tx_id": "ENST00000341511.11",
+      "frame": "-1",
+      "len_aa": 48,
+      "ell_mrf_bits": 0.077,
+      "z_block": 1.792,
+      "delta_4d": 0.0942
+    },
+    {
+      "score": 13.765,
+      "gene": "WNK1",
+      "tx_id": "ENST00000315939.11",
+      "frame": "+1",
+      "len_aa": 57,
+      "ell_mrf_bits": 1.634,
+      "z_block": 1.802,
+      "delta_4d": 0.0533
+    },
+    {
+      "score": 13.733,
+      "gene": "ENSG00000258589",
+      "tx_id": "ENST00000443952.6",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 6.99,
+      "z_block": 2.464,
+      "delta_4d": 0.0119
+    },
+    {
+      "score": 13.733,
+      "gene": "ENSG00000258543",
+      "tx_id": "ENST00000457089.6",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 6.99,
+      "z_block": 2.464,
+      "delta_4d": 0.0119
+    },
+    {
+      "score": 13.733,
+      "gene": "CSNK2B",
+      "tx_id": "ENST00000416194.5",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 6.99,
+      "z_block": 2.464,
+      "delta_4d": 0.0119
+    },
+    {
+      "score": 13.733,
+      "gene": "CSNK2B",
+      "tx_id": "ENST00000383431.6",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 6.99,
+      "z_block": 2.464,
+      "delta_4d": 0.0119
+    },
+    {
+      "score": 13.707,
+      "gene": "CFAP251",
+      "tx_id": "ENST00000288912.9",
+      "frame": "-2",
+      "len_aa": 71,
+      "ell_mrf_bits": 4.264,
+      "z_block": 1.658,
+      "delta_4d": 0.1407
+    },
+    {
+      "score": 13.659,
+      "gene": "SETDB2",
+      "tx_id": "ENST00000354234.8",
+      "frame": "+2",
+      "len_aa": 45,
+      "ell_mrf_bits": 11.191,
+      "z_block": 0.667,
+      "delta_4d": 0.1958
+    },
+    {
+      "score": 13.635,
+      "gene": "PTPRS",
+      "tx_id": "ENST00000588012.5",
+      "frame": "-1",
+      "len_aa": 35,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.081,
+      "delta_4d": 0.0878
+    },
+    {
+      "score": 13.59,
+      "gene": "PARK7",
+      "tx_id": "ENST00000493678.5",
+      "frame": "+2",
+      "len_aa": 57,
+      "ell_mrf_bits": 8.705,
+      "z_block": 1.458,
+      "delta_4d": 0.0605
+    },
+    {
+      "score": 13.563,
+      "gene": "MTBP",
+      "tx_id": "ENST00000305949.6",
+      "frame": "+2",
+      "len_aa": 63,
+      "ell_mrf_bits": 6.293,
+      "z_block": 1.148,
+      "delta_4d": -0.0628
+    },
+    {
+      "score": 13.535,
+      "gene": "HLA-DMA",
+      "tx_id": "ENST00000439054.6",
+      "frame": "+2",
+      "len_aa": 52,
+      "ell_mrf_bits": 5.91,
+      "z_block": 1.365,
+      "delta_4d": -0.0769
+    },
+    {
+      "score": 13.531,
+      "gene": "MT-CO1",
+      "tx_id": "ENST00000361624.2",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.403,
+      "delta_4d": 0.0391
+    },
+    {
+      "score": 13.502,
+      "gene": "DHX37",
+      "tx_id": "ENST00000308736.7",
+      "frame": "-1",
+      "len_aa": 40,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.43,
+      "delta_4d": 0.1661
+    },
+    {
+      "score": 13.494,
+      "gene": "SLC6A13",
+      "tx_id": "ENST00000343164.9",
+      "frame": "+1",
+      "len_aa": 136,
+      "ell_mrf_bits": 4.657,
+      "z_block": 1.494,
+      "delta_4d": -0.0683
+    },
+    {
+      "score": 13.483,
+      "gene": "HLA-DMA",
+      "tx_id": "ENST00000453490.6",
+      "frame": "+2",
+      "len_aa": 52,
+      "ell_mrf_bits": 5.925,
+      "z_block": 1.365,
+      "delta_4d": -0.076
+    },
+    {
+      "score": 13.483,
+      "gene": "HLA-DMA",
+      "tx_id": "ENST00000452615.6",
+      "frame": "+2",
+      "len_aa": 52,
+      "ell_mrf_bits": 5.925,
+      "z_block": 1.365,
+      "delta_4d": -0.076
+    },
+    {
+      "score": 13.48,
+      "gene": "HLA-DMA",
+      "tx_id": "ENST00000434337.6",
+      "frame": "+2",
+      "len_aa": 52,
+      "ell_mrf_bits": 5.925,
+      "z_block": 1.365,
+      "delta_4d": -0.076
+    },
+    {
+      "score": 13.418,
+      "gene": "H1-3",
+      "tx_id": "ENST00000244534.6",
+      "frame": "-1",
+      "len_aa": 141,
+      "ell_mrf_bits": 0.756,
+      "z_block": 0.999,
+      "delta_4d": 0.0272
+    },
+    {
+      "score": 13.409,
+      "gene": "ENSG00000263020",
+      "tx_id": "ENST00000375880.6",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 6.99,
+      "z_block": 2.515,
+      "delta_4d": 0.0088
+    },
+    {
+      "score": 13.393,
+      "gene": "PLPP6",
+      "tx_id": "ENST00000381883.4",
+      "frame": "-1",
+      "len_aa": 137,
+      "ell_mrf_bits": 0.286,
+      "z_block": 2.382,
+      "delta_4d": 0.0371
+    },
+    {
+      "score": 13.348,
+      "gene": "COL25A1",
+      "tx_id": "ENST00000399132.6",
+      "frame": "-0",
+      "len_aa": 46,
+      "ell_mrf_bits": 3.644,
+      "z_block": 1.995,
+      "delta_4d": 0.0208
+    },
+    {
+      "score": 13.329,
+      "gene": "ALX4",
+      "tx_id": "ENST00000652299.1",
+      "frame": "-0",
+      "len_aa": 90,
+      "ell_mrf_bits": 1.818,
+      "z_block": 1.214,
+      "delta_4d": 0.0546
+    },
+    {
+      "score": 13.311,
+      "gene": "CRYBA2",
+      "tx_id": "ENST00000295728.7",
+      "frame": "+1",
+      "len_aa": 76,
+      "ell_mrf_bits": 3.595,
+      "z_block": 2.035,
+      "delta_4d": -0.0002
+    },
+    {
+      "score": 13.292,
+      "gene": "F2RL2",
+      "tx_id": "ENST00000296641.5",
+      "frame": "+2",
+      "len_aa": 94,
+      "ell_mrf_bits": 4.862,
+      "z_block": 1.451,
+      "delta_4d": 0.0003
+    },
+    {
+      "score": 13.28,
+      "gene": "COL4A2",
+      "tx_id": "ENST00000360467.7",
+      "frame": "-1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.505,
+      "delta_4d": 0.0815
+    },
+    {
+      "score": 13.246,
+      "gene": "SCYGR6",
+      "tx_id": "ENST00000641918.1",
+      "frame": "+2",
+      "len_aa": 84,
+      "ell_mrf_bits": 3.927,
+      "z_block": 1.349,
+      "delta_4d": 0.2077
+    },
+    {
+      "score": 13.224,
+      "gene": "VPS45",
+      "tx_id": "ENST00000644510.2",
+      "frame": "+2",
+      "len_aa": 50,
+      "ell_mrf_bits": 8.023,
+      "z_block": 0.754,
+      "delta_4d": -0.0771
+    },
+    {
+      "score": 13.22,
+      "gene": "COL8A1",
+      "tx_id": "ENST00000261037.7",
+      "frame": "-0",
+      "len_aa": 63,
+      "ell_mrf_bits": 1.93,
+      "z_block": 1.7,
+      "delta_4d": 0.1181
+    },
+    {
+      "score": 13.218,
+      "gene": "POLR3C",
+      "tx_id": "ENST00000334163.4",
+      "frame": "-0",
+      "len_aa": 55,
+      "ell_mrf_bits": 3.02,
+      "z_block": 1.862,
+      "delta_4d": 0.0033
+    },
+    {
+      "score": 13.215,
+      "gene": "NELL1",
+      "tx_id": "ENST00000357134.10",
+      "frame": "+1",
+      "len_aa": 107,
+      "ell_mrf_bits": 2.381,
+      "z_block": 1.187,
+      "delta_4d": 0.0586
+    },
+    {
+      "score": 13.213,
+      "gene": "MAIP1",
+      "tx_id": "ENST00000295079.6",
+      "frame": "+1",
+      "len_aa": 39,
+      "ell_mrf_bits": 3.247,
+      "z_block": 2.261,
+      "delta_4d": 0.0575
+    },
+    {
+      "score": 13.211,
+      "gene": "NAV3",
+      "tx_id": "ENST00000536525.6",
+      "frame": "+1",
+      "len_aa": 102,
+      "ell_mrf_bits": 7.07,
+      "z_block": 0.476,
+      "delta_4d": -0.0677
+    },
+    {
+      "score": 13.16,
+      "gene": "DRC4",
+      "tx_id": "ENST00000268699.9",
+      "frame": "-2",
+      "len_aa": 40,
+      "ell_mrf_bits": 2.501,
+      "z_block": 1.85,
+      "delta_4d": 0.0643
+    },
+    {
+      "score": 13.155,
+      "gene": "AAK1",
+      "tx_id": "ENST00000409085.9",
+      "frame": "-0",
+      "len_aa": 93,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.636,
+      "delta_4d": 0.1497
+    },
+    {
+      "score": 13.106,
+      "gene": "MAP1S",
+      "tx_id": "ENST00000324096.9",
+      "frame": "-0",
+      "len_aa": 46,
+      "ell_mrf_bits": 1.863,
+      "z_block": 2.231,
+      "delta_4d": 0.1925
+    },
+    {
+      "score": 13.092,
+      "gene": "RUNX1",
+      "tx_id": "ENST00000300305.7",
+      "frame": "-0",
+      "len_aa": 36,
+      "ell_mrf_bits": 0.556,
+      "z_block": 2.788,
+      "delta_4d": 0.1587
+    },
+    {
+      "score": 13.09,
+      "gene": "SAV1",
+      "tx_id": "ENST00000324679.5",
+      "frame": "+2",
+      "len_aa": 63,
+      "ell_mrf_bits": 8.658,
+      "z_block": 0.74,
+      "delta_4d": -0.0739
+    },
+    {
+      "score": 13.072,
+      "gene": "SOX1",
+      "tx_id": "ENST00000330949.3",
+      "frame": "-1",
+      "len_aa": 69,
+      "ell_mrf_bits": 0.836,
+      "z_block": 2.043,
+      "delta_4d": -0.0013
+    },
+    {
+      "score": 13.052,
+      "gene": "PURA",
+      "tx_id": "ENST00000331327.5",
+      "frame": "-0",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.393,
+      "z_block": 1.635,
+      "delta_4d": 0.1486
+    },
+    {
+      "score": 13.02,
+      "gene": "PIK3C2B",
+      "tx_id": "ENST00000367187.7",
+      "frame": "+2",
+      "len_aa": 84,
+      "ell_mrf_bits": 3.538,
+      "z_block": 1.973,
+      "delta_4d": 0.044
+    },
+    {
+      "score": 12.998,
+      "gene": "DUSP5",
+      "tx_id": "ENST00000369583.4",
+      "frame": "-0",
+      "len_aa": 75,
+      "ell_mrf_bits": 0.949,
+      "z_block": 1.778,
+      "delta_4d": 0.1167
+    },
+    {
+      "score": 12.995,
+      "gene": "SASH1",
+      "tx_id": "ENST00000367467.8",
+      "frame": "-1",
+      "len_aa": 74,
+      "ell_mrf_bits": 1.819,
+      "z_block": 1.32,
+      "delta_4d": 0.0383
+    },
+    {
+      "score": 12.991,
+      "gene": "MC1R",
+      "tx_id": "ENST00000639847.1",
+      "frame": "-1",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.016,
+      "z_block": 1.88,
+      "delta_4d": 0.1099
+    },
+    {
+      "score": 12.98,
+      "gene": "GSK3A",
+      "tx_id": "ENST00000222330.8",
+      "frame": "+1",
+      "len_aa": 67,
+      "ell_mrf_bits": 5.823,
+      "z_block": 1.073,
+      "delta_4d": 0.0824
+    },
+    {
+      "score": 12.977,
+      "gene": "CSNK2B",
+      "tx_id": "ENST00000375882.6",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 7.093,
+      "z_block": 2.421,
+      "delta_4d": 0.0286
+    },
+    {
+      "score": 12.959,
+      "gene": "FBXO10",
+      "tx_id": "ENST00000432825.7",
+      "frame": "-0",
+      "len_aa": 81,
+      "ell_mrf_bits": 1.852,
+      "z_block": 1.492,
+      "delta_4d": -0.0322
+    },
+    {
+      "score": 12.93,
+      "gene": "SLC35E1",
+      "tx_id": "ENST00000595753.6",
+      "frame": "-1",
+      "len_aa": 102,
+      "ell_mrf_bits": 1.886,
+      "z_block": 1.415,
+      "delta_4d": 0.1348
+    },
+    {
+      "score": 12.929,
+      "gene": "PHF2",
+      "tx_id": "ENST00000359246.9",
+      "frame": "-1",
+      "len_aa": 82,
+      "ell_mrf_bits": 0.512,
+      "z_block": 1.862,
+      "delta_4d": 0.0891
+    },
+    {
+      "score": 12.883,
+      "gene": "ZNF830",
+      "tx_id": "ENST00000361952.5",
+      "frame": "-1",
+      "len_aa": 117,
+      "ell_mrf_bits": 3.404,
+      "z_block": 1.439,
+      "delta_4d": -0.1106
+    },
+    {
+      "score": 12.882,
+      "gene": "H2AC19",
+      "tx_id": "ENST00000607355.2",
+      "frame": "-1",
+      "len_aa": 62,
+      "ell_mrf_bits": 0.971,
+      "z_block": 2.033,
+      "delta_4d": 0.1224
+    },
+    {
+      "score": 12.714,
+      "gene": "GDF2",
+      "tx_id": "ENST00000581492.3",
+      "frame": "-1",
+      "len_aa": 106,
+      "ell_mrf_bits": 0.202,
+      "z_block": 2.227,
+      "delta_4d": 0.0342
+    },
+    {
+      "score": 12.711,
+      "gene": "TOR3A",
+      "tx_id": "ENST00000367627.8",
+      "frame": "-1",
+      "len_aa": 38,
+      "ell_mrf_bits": 0.745,
+      "z_block": 1.704,
+      "delta_4d": 0.1555
+    },
+    {
+      "score": 12.69,
+      "gene": "PRPF8",
+      "tx_id": "ENST00000304992.11",
+      "frame": "-1",
+      "len_aa": 38,
+      "ell_mrf_bits": 0.0,
+      "z_block": 3.887,
+      "delta_4d": 0.1558
+    },
+    {
+      "score": 12.646,
+      "gene": "CRISPLD2",
+      "tx_id": "ENST00000262424.10",
+      "frame": "+1",
+      "len_aa": 90,
+      "ell_mrf_bits": 1.495,
+      "z_block": 0.94,
+      "delta_4d": -0.0747
+    },
+    {
+      "score": 12.61,
+      "gene": "MTRF1L",
+      "tx_id": "ENST00000367233.10",
+      "frame": "+1",
+      "len_aa": 76,
+      "ell_mrf_bits": 2.406,
+      "z_block": 1.23,
+      "delta_4d": 0.0377
+    },
+    {
+      "score": 12.592,
+      "gene": "BMI1",
+      "tx_id": "ENST00000376663.8",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.075,
+      "z_block": 2.128,
+      "delta_4d": 0.0602
+    },
+    {
+      "score": 12.589,
+      "gene": "FFAR4",
+      "tx_id": "ENST00000371481.8",
+      "frame": "-1",
+      "len_aa": 89,
+      "ell_mrf_bits": 0.012,
+      "z_block": 2.21,
+      "delta_4d": 0.0653
+    },
+    {
+      "score": 12.575,
+      "gene": "GOLGA6L7",
+      "tx_id": "ENST00000567390.6",
+      "frame": "+2",
+      "len_aa": 84,
+      "ell_mrf_bits": 2.285,
+      "z_block": 3.432,
+      "delta_4d": 0.3012
+    },
+    {
+      "score": 12.547,
+      "gene": "SLC6A9",
+      "tx_id": "ENST00000372310.7",
+      "frame": "+2",
+      "len_aa": 47,
+      "ell_mrf_bits": 0.935,
+      "z_block": 1.79,
+      "delta_4d": 0.0974
+    },
+    {
+      "score": 12.545,
+      "gene": "MACIR",
+      "tx_id": "ENST00000319933.7",
+      "frame": "+1",
+      "len_aa": 99,
+      "ell_mrf_bits": 4.156,
+      "z_block": 0.799,
+      "delta_4d": 0.0105
+    },
+    {
+      "score": 12.522,
+      "gene": "HTATSF1",
+      "tx_id": "ENST00000535601.5",
+      "frame": "-2",
+      "len_aa": 35,
+      "ell_mrf_bits": 2.783,
+      "z_block": 1.388,
+      "delta_4d": 0.2021
+    },
+    {
+      "score": 12.493,
+      "gene": "BAHCC1",
+      "tx_id": "ENST00000584436.7",
+      "frame": "-0",
+      "len_aa": 94,
+      "ell_mrf_bits": 1.503,
+      "z_block": 1.546,
+      "delta_4d": -0.0145
+    },
+    {
+      "score": 12.484,
+      "gene": "MCM5",
+      "tx_id": "ENST00000216122.9",
+      "frame": "-1",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.0,
+      "z_block": 3.028,
+      "delta_4d": 0.0043
+    },
+    {
+      "score": 12.476,
+      "gene": "HIVEP1",
+      "tx_id": "ENST00000379388.7",
+      "frame": "-1",
+      "len_aa": 61,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.687,
+      "delta_4d": 0.0774
+    },
+    {
+      "score": 12.468,
+      "gene": "MEDAG",
+      "tx_id": "ENST00000380482.9",
+      "frame": "-1",
+      "len_aa": 76,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.304,
+      "delta_4d": -0.0948
+    },
+    {
+      "score": 12.458,
+      "gene": "KRT33A",
+      "tx_id": "ENST00000007735.4",
+      "frame": "-1",
+      "len_aa": 56,
+      "ell_mrf_bits": 0.542,
+      "z_block": 1.774,
+      "delta_4d": 0.0346
+    },
+    {
+      "score": 12.458,
+      "gene": "BCOR",
+      "tx_id": "ENST00000342274.8",
+      "frame": "+1",
+      "len_aa": 113,
+      "ell_mrf_bits": 4.431,
+      "z_block": 1.005,
+      "delta_4d": 0.0308
+    },
+    {
+      "score": 12.457,
+      "gene": "KIF3B",
+      "tx_id": "ENST00000375712.4",
+      "frame": "-1",
+      "len_aa": 94,
+      "ell_mrf_bits": 0.346,
+      "z_block": 1.544,
+      "delta_4d": 0.1249
+    },
+    {
+      "score": 12.442,
+      "gene": "ENSG00000285827",
+      "tx_id": "ENST00000648261.1",
+      "frame": "+1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.837,
+      "z_block": 1.138,
+      "delta_4d": 0.0699
+    },
+    {
+      "score": 12.437,
+      "gene": "TET2",
+      "tx_id": "ENST00000540549.5",
+      "frame": "+2",
+      "len_aa": 41,
+      "ell_mrf_bits": 0.573,
+      "z_block": 2.909,
+      "delta_4d": 0.2216
+    },
+    {
+      "score": 12.416,
+      "gene": "ADGRG4",
+      "tx_id": "ENST00000394143.6",
+      "frame": "+1",
+      "len_aa": 56,
+      "ell_mrf_bits": 5.068,
+      "z_block": 1.257,
+      "delta_4d": -0.044
+    },
+    {
+      "score": 12.413,
+      "gene": "MDFI",
+      "tx_id": "ENST00000373051.6",
+      "frame": "-1",
+      "len_aa": 80,
+      "ell_mrf_bits": 0.0,
+      "z_block": 3.004,
+      "delta_4d": -0.0557
+    },
+    {
+      "score": 12.368,
+      "gene": "SOX8",
+      "tx_id": "ENST00000293894.4",
+      "frame": "+1",
+      "len_aa": 128,
+      "ell_mrf_bits": 0.083,
+      "z_block": 1.631,
+      "delta_4d": 0.0347
+    },
+    {
+      "score": 12.367,
+      "gene": "BANK1",
+      "tx_id": "ENST00000322953.9",
+      "frame": "-2",
+      "len_aa": 35,
+      "ell_mrf_bits": 1.092,
+      "z_block": 1.633,
+      "delta_4d": 0.1269
+    },
+    {
+      "score": 12.344,
+      "gene": "PDE11A",
+      "tx_id": "ENST00000286063.11",
+      "frame": "-0",
+      "len_aa": 59,
+      "ell_mrf_bits": 3.452,
+      "z_block": 1.584,
+      "delta_4d": 0.0799
+    },
+    {
+      "score": 12.34,
+      "gene": "CSNK2B",
+      "tx_id": "ENST00000451917.6",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 7.093,
+      "z_block": 2.264,
+      "delta_4d": 0.0317
+    },
+    {
+      "score": 12.338,
+      "gene": "CSNK2B",
+      "tx_id": "ENST00000452985.6",
+      "frame": "+2",
+      "len_aa": 54,
+      "ell_mrf_bits": 7.093,
+      "z_block": 2.264,
+      "delta_4d": 0.0348
+    },
+    {
+      "score": 12.324,
+      "gene": "ANKRD40",
+      "tx_id": "ENST00000285243.7",
+      "frame": "-0",
+      "len_aa": 50,
+      "ell_mrf_bits": 3.417,
+      "z_block": 1.638,
+      "delta_4d": 0.0605
+    },
+    {
+      "score": 12.311,
+      "gene": "ARK2C",
+      "tx_id": "ENST00000269439.12",
+      "frame": "+1",
+      "len_aa": 115,
+      "ell_mrf_bits": 1.881,
+      "z_block": 0.782,
+      "delta_4d": 0.0184
+    },
+    {
+      "score": 12.31,
+      "gene": "COL5A1",
+      "tx_id": "ENST00000371817.7",
+      "frame": "-0",
+      "len_aa": 54,
+      "ell_mrf_bits": 0.695,
+      "z_block": 1.4,
+      "delta_4d": 0.1017
+    },
+    {
+      "score": 12.308,
+      "gene": "H2AC16",
+      "tx_id": "ENST00000613174.1",
+      "frame": "-1",
+      "len_aa": 59,
+      "ell_mrf_bits": 1.638,
+      "z_block": 2.267,
+      "delta_4d": 0.0806
+    },
+    {
+      "score": 12.304,
+      "gene": "MYH14",
+      "tx_id": "ENST00000598205.5",
+      "frame": "-1",
+      "len_aa": 61,
+      "ell_mrf_bits": 0.202,
+      "z_block": 2.796,
+      "delta_4d": 0.0465
+    },
+    {
+      "score": 12.299,
+      "gene": "LCE1B",
+      "tx_id": "ENST00000360090.4",
+      "frame": "-1",
+      "len_aa": 89,
+      "ell_mrf_bits": 2.374,
+      "z_block": 1.796,
+      "delta_4d": -0.0626
+    },
+    {
+      "score": 12.298,
+      "gene": "NF1",
+      "tx_id": "ENST00000356175.7",
+      "frame": "-0",
+      "len_aa": 63,
+      "ell_mrf_bits": 6.297,
+      "z_block": 1.233,
+      "delta_4d": 0.0402
+    },
+    {
+      "score": 12.294,
+      "gene": "TAF4B",
+      "tx_id": "ENST00000269142.9",
+      "frame": "+1",
+      "len_aa": 73,
+      "ell_mrf_bits": 4.428,
+      "z_block": 0.962,
+      "delta_4d": -0.0575
+    },
+    {
+      "score": 12.279,
+      "gene": "PTPRZ1",
+      "tx_id": "ENST00000393386.7",
+      "frame": "+2",
+      "len_aa": 68,
+      "ell_mrf_bits": 4.899,
+      "z_block": 1.603,
+      "delta_4d": -0.1572
+    },
+    {
+      "score": 12.26,
+      "gene": "PRDM7",
+      "tx_id": "ENST00000449207.7",
+      "frame": "+2",
+      "len_aa": 48,
+      "ell_mrf_bits": 8.178,
+      "z_block": 0.871,
+      "delta_4d": 0.2131
+    },
+    {
+      "score": 12.251,
+      "gene": "CCDC107",
+      "tx_id": "ENST00000426546.7",
+      "frame": "+1",
+      "len_aa": 84,
+      "ell_mrf_bits": 1.751,
+      "z_block": 1.415,
+      "delta_4d": -0.0354
+    },
+    {
+      "score": 12.227,
+      "gene": "VPS11",
+      "tx_id": "ENST00000621676.4",
+      "frame": "-1",
+      "len_aa": 58,
+      "ell_mrf_bits": 0.498,
+      "z_block": 2.709,
+      "delta_4d": 0.0974
+    },
+    {
+      "score": 12.203,
+      "gene": "IL11RA",
+      "tx_id": "ENST00000555003.5",
+      "frame": "+1",
+      "len_aa": 80,
+      "ell_mrf_bits": 3.45,
+      "z_block": 1.062,
+      "delta_4d": -0.157
+    },
+    {
+      "score": 12.192,
+      "gene": "THBS1",
+      "tx_id": "ENST00000260356.6",
+      "frame": "-1",
+      "len_aa": 40,
+      "ell_mrf_bits": 0.467,
+      "z_block": 3.046,
+      "delta_4d": 0.0569
+    },
+    {
+      "score": 12.19,
+      "gene": "CLCN3",
+      "tx_id": "ENST00000347613.8",
+      "frame": "+1",
+      "len_aa": 53,
+      "ell_mrf_bits": 4.684,
+      "z_block": 1.204,
+      "delta_4d": 0.3461
+    },
+    {
+      "score": 12.186,
+      "gene": "TRIM67",
+      "tx_id": "ENST00000366653.5",
+      "frame": "+1",
+      "len_aa": 126,
+      "ell_mrf_bits": 3.157,
+      "z_block": 1.492,
+      "delta_4d": 0.0636
+    },
+    {
+      "score": 12.186,
+      "gene": "CHRNA1",
+      "tx_id": "ENST00000348749.9",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.832,
+      "delta_4d": 0.0532
+    },
+    {
+      "score": 12.175,
+      "gene": "KRT28",
+      "tx_id": "ENST00000306658.8",
+      "frame": "-0",
+      "len_aa": 60,
+      "ell_mrf_bits": 3.982,
+      "z_block": 1.092,
+      "delta_4d": 0.0417
+    },
+    {
+      "score": 12.09,
+      "gene": "ZZZ3",
+      "tx_id": "ENST00000370801.8",
+      "frame": "+2",
+      "len_aa": 37,
+      "ell_mrf_bits": 9.94,
+      "z_block": 0.739,
+      "delta_4d": 0.0009
+    },
+    {
+      "score": 12.088,
+      "gene": "PYGM",
+      "tx_id": "ENST00000164139.4",
+      "frame": "-1",
+      "len_aa": 61,
+      "ell_mrf_bits": 0.602,
+      "z_block": 1.615,
+      "delta_4d": 0.0541
+    },
+    {
+      "score": 12.068,
+      "gene": "EPHB6",
+      "tx_id": "ENST00000619012.4",
+      "frame": "+1",
+      "len_aa": 142,
+      "ell_mrf_bits": 4.546,
+      "z_block": 1.409,
+      "delta_4d": -0.0209
+    },
+    {
+      "score": 12.067,
+      "gene": "QTMAN",
+      "tx_id": "ENST00000542155.5",
+      "frame": "-0",
+      "len_aa": 48,
+      "ell_mrf_bits": 2.93,
+      "z_block": 1.775,
+      "delta_4d": 0.068
+    },
+    {
+      "score": 12.056,
+      "gene": "LAP3",
+      "tx_id": "ENST00000226299.8",
+      "frame": "+1",
+      "len_aa": 74,
+      "ell_mrf_bits": 4.031,
+      "z_block": 0.727,
+      "delta_4d": -0.0747
+    },
+    {
+      "score": 12.051,
+      "gene": "DMRTA2",
+      "tx_id": "ENST00000404795.4",
+      "frame": "+1",
+      "len_aa": 58,
+      "ell_mrf_bits": 2.361,
+      "z_block": 1.312,
+      "delta_4d": 0.0343
+    },
+    {
+      "score": 11.913,
+      "gene": "ARFGAP1",
+      "tx_id": "ENST00000353546.7",
+      "frame": "-1",
+      "len_aa": 80,
+      "ell_mrf_bits": 0.221,
+      "z_block": 1.657,
+      "delta_4d": -0.0372
+    },
+    {
+      "score": 11.911,
+      "gene": "QKI",
+      "tx_id": "ENST00000361752.8",
+      "frame": "-0",
+      "len_aa": 64,
+      "ell_mrf_bits": 3.355,
+      "z_block": 1.994,
+      "delta_4d": 0.0519
+    },
+    {
+      "score": 11.907,
+      "gene": "DLX1",
+      "tx_id": "ENST00000361725.5",
+      "frame": "+1",
+      "len_aa": 75,
+      "ell_mrf_bits": 1.285,
+      "z_block": 1.613,
+      "delta_4d": 0.1975
+    },
+    {
+      "score": 11.901,
+      "gene": "HSPA1B",
+      "tx_id": "ENST00000375650.5",
+      "frame": "-1",
+      "len_aa": 69,
+      "ell_mrf_bits": 0.011,
+      "z_block": 1.874,
+      "delta_4d": 0.044
+    },
+    {
+      "score": 11.898,
+      "gene": "NFIX",
+      "tx_id": "ENST00000592199.5",
+      "frame": "-1",
+      "len_aa": 81,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.924,
+      "delta_4d": -0.008
+    },
+    {
+      "score": 11.89,
+      "gene": "EEF2",
+      "tx_id": "ENST00000309311.7",
+      "frame": "-1",
+      "len_aa": 44,
+      "ell_mrf_bits": 0.07,
+      "z_block": 1.525,
+      "delta_4d": 0.0649
+    },
+    {
+      "score": 11.889,
+      "gene": "SBNO1",
+      "tx_id": "ENST00000267176.8",
+      "frame": "+1",
+      "len_aa": 36,
+      "ell_mrf_bits": 3.479,
+      "z_block": 2.737,
+      "delta_4d": 0.0932
+    },
+    {
+      "score": 11.885,
+      "gene": "ATAD2B",
+      "tx_id": "ENST00000238789.10",
+      "frame": "-1",
+      "len_aa": 145,
+      "ell_mrf_bits": 1.982,
+      "z_block": 1.317,
+      "delta_4d": -0.0244
+    },
+    {
+      "score": 11.883,
+      "gene": "RAB11B",
+      "tx_id": "ENST00000328024.11",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.038,
+      "z_block": 2.616,
+      "delta_4d": 0.0026
+    },
+    {
+      "score": 11.873,
+      "gene": "SCAND3",
+      "tx_id": "ENST00000452236.3",
+      "frame": "+1",
+      "len_aa": 44,
+      "ell_mrf_bits": 3.949,
+      "z_block": 3.097,
+      "delta_4d": 0.0684
+    },
+    {
+      "score": 11.856,
+      "gene": "UBB",
+      "tx_id": "ENST00000302182.8",
+      "frame": "-1",
+      "len_aa": 37,
+      "ell_mrf_bits": 0.127,
+      "z_block": 2.726,
+      "delta_4d": 0.1274
+    },
+    {
+      "score": 11.832,
+      "gene": "DYNC1I2",
+      "tx_id": "ENST00000397119.7",
+      "frame": "+1",
+      "len_aa": 71,
+      "ell_mrf_bits": 1.838,
+      "z_block": 1.374,
+      "delta_4d": 0.135
+    },
+    {
+      "score": 11.79,
+      "gene": "MYH7",
+      "tx_id": "ENST00000355349.4",
+      "frame": "-1",
+      "len_aa": 48,
+      "ell_mrf_bits": 0.022,
+      "z_block": 1.456,
+      "delta_4d": 0.0217
+    },
+    {
+      "score": 11.768,
+      "gene": "POLG",
+      "tx_id": "ENST00000442287.6",
+      "frame": "+2",
+      "len_aa": 234,
+      "ell_mrf_bits": 6.909,
+      "z_block": 0.999,
+      "delta_4d": 0.0834
+    },
+    {
+      "score": 11.748,
+      "gene": "TEX13A",
+      "tx_id": "ENST00000600991.5",
+      "frame": "-0",
+      "len_aa": 43,
+      "ell_mrf_bits": 1.929,
+      "z_block": 3.125,
+      "delta_4d": 0.0931
+    },
+    {
+      "score": 11.719,
+      "gene": "SORL1",
+      "tx_id": "ENST00000260197.12",
+      "frame": "-2",
+      "len_aa": 41,
+      "ell_mrf_bits": 1.547,
+      "z_block": 1.929,
+      "delta_4d": 0.131
+    },
+    {
+      "score": 11.717,
+      "gene": "CDKN1C",
+      "tx_id": "ENST00000616138.2",
+      "frame": "+2",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.225,
+      "z_block": 3.128,
+      "delta_4d": -0.0777
+    },
+    {
+      "score": 11.696,
+      "gene": "ENST00000444264.1",
+      "tx_id": "ENST00000444264.1",
+      "frame": "+1",
+      "len_aa": 64,
+      "ell_mrf_bits": 3.866,
+      "z_block": 2.368,
+      "delta_4d": -0.262
+    },
+    {
+      "score": 11.68,
+      "gene": "GAB1",
+      "tx_id": "ENST00000262995.8",
+      "frame": "+1",
+      "len_aa": 92,
+      "ell_mrf_bits": 2.861,
+      "z_block": 1.144,
+      "delta_4d": 0.1177
+    },
+    {
+      "score": 11.66,
+      "gene": "EDC4",
+      "tx_id": "ENST00000358933.10",
+      "frame": "-1",
+      "len_aa": 38,
+      "ell_mrf_bits": 0.137,
+      "z_block": 2.476,
+      "delta_4d": 0.0603
+    },
+    {
+      "score": 11.621,
+      "gene": "SCAMP1",
+      "tx_id": "ENST00000621999.5",
+      "frame": "+2",
+      "len_aa": 35,
+      "ell_mrf_bits": 2.141,
+      "z_block": 2.455,
+      "delta_4d": 0.091
+    },
+    {
+      "score": 11.571,
+      "gene": "CLSPN",
+      "tx_id": "ENST00000318121.8",
+      "frame": "-1",
+      "len_aa": 78,
+      "ell_mrf_bits": 0.879,
+      "z_block": 1.638,
+      "delta_4d": -0.0177
+    },
+    {
+      "score": 11.551,
+      "gene": "GP6",
+      "tx_id": "ENST00000310373.7",
+      "frame": "-0",
+      "len_aa": 48,
+      "ell_mrf_bits": 1.17,
+      "z_block": 1.639,
+      "delta_4d": 0.1986
+    },
+    {
+      "score": 11.534,
+      "gene": "FOXC1",
+      "tx_id": "ENST00000645831.2",
+      "frame": "-1",
+      "len_aa": 67,
+      "ell_mrf_bits": 0.14,
+      "z_block": 2.452,
+      "delta_4d": 0.0353
+    },
+    {
+      "score": 11.526,
+      "gene": "ATG101",
+      "tx_id": "ENST00000336854.8",
+      "frame": "-1",
+      "len_aa": 73,
+      "ell_mrf_bits": 0.751,
+      "z_block": 2.047,
+      "delta_4d": -0.0018
+    },
+    {
+      "score": 11.52,
+      "gene": "PPP1R9A",
+      "tx_id": "ENST00000340694.8",
+      "frame": "+1",
+      "len_aa": 64,
+      "ell_mrf_bits": 3.565,
+      "z_block": 1.304,
+      "delta_4d": 0.0568
+    },
+    {
+      "score": 11.517,
+      "gene": "NEXMIF",
+      "tx_id": "ENST00000055682.12",
+      "frame": "-1",
+      "len_aa": 159,
+      "ell_mrf_bits": 4.047,
+      "z_block": 0.734,
+      "delta_4d": 0.0071
+    },
+    {
+      "score": 11.514,
+      "gene": "COMMD3-BMI1",
+      "tx_id": "ENST00000602390.5",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 0.049,
+      "z_block": 2.104,
+      "delta_4d": 0.0415
+    },
+    {
+      "score": 11.5,
+      "gene": "KCND1",
+      "tx_id": "ENST00000218176.4",
+      "frame": "-1",
+      "len_aa": 72,
+      "ell_mrf_bits": 0.86,
+      "z_block": 1.394,
+      "delta_4d": 0.005
+    },
+    {
+      "score": 11.498,
+      "gene": "SHISA9",
+      "tx_id": "ENST00000558583.3",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 0.322,
+      "z_block": 2.291,
+      "delta_4d": 0.0002
+    },
+    {
+      "score": 11.497,
+      "gene": "COG1",
+      "tx_id": "ENST00000299886.9",
+      "frame": "-1",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.66,
+      "z_block": 1.77,
+      "delta_4d": 0.0166
+    },
+    {
+      "score": 11.489,
+      "gene": "FOXD2",
+      "tx_id": "ENST00000334793.5",
+      "frame": "-0",
+      "len_aa": 172,
+      "ell_mrf_bits": 1.022,
+      "z_block": 2.028,
+      "delta_4d": 0.0386
+    },
+    {
+      "score": 11.471,
+      "gene": "SCAPER",
+      "tx_id": "ENST00000563290.6",
+      "frame": "-1",
+      "len_aa": 57,
+      "ell_mrf_bits": 0.416,
+      "z_block": 2.491,
+      "delta_4d": 0.0499
+    },
+    {
+      "score": 11.462,
+      "gene": "AFF4",
+      "tx_id": "ENST00000265343.10",
+      "frame": "+2",
+      "len_aa": 86,
+      "ell_mrf_bits": 10.816,
+      "z_block": 0.323,
+      "delta_4d": -0.0691
+    },
+    {
+      "score": 11.434,
+      "gene": "SH2D3C",
+      "tx_id": "ENST00000373277.8",
+      "frame": "-1",
+      "len_aa": 98,
+      "ell_mrf_bits": 2.619,
+      "z_block": 1.049,
+      "delta_4d": 0.0497
+    },
+    {
+      "score": 11.397,
+      "gene": "LRGUK",
+      "tx_id": "ENST00000285928.2",
+      "frame": "+2",
+      "len_aa": 45,
+      "ell_mrf_bits": 5.21,
+      "z_block": 1.83,
+      "delta_4d": 0.2886
+    },
+    {
+      "score": 11.395,
+      "gene": "HNF1A",
+      "tx_id": "ENST00000257555.10",
+      "frame": "-1",
+      "len_aa": 71,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.396,
+      "delta_4d": 0.0281
+    },
+    {
+      "score": 11.393,
+      "gene": "PITX3",
+      "tx_id": "ENST00000370002.8",
+      "frame": "-0",
+      "len_aa": 49,
+      "ell_mrf_bits": 1.974,
+      "z_block": 1.203,
+      "delta_4d": 0.0553
+    },
+    {
+      "score": 11.387,
+      "gene": "ELOVL4",
+      "tx_id": "ENST00000369816.5",
+      "frame": "+1",
+      "len_aa": 56,
+      "ell_mrf_bits": 8.318,
+      "z_block": 1.075,
+      "delta_4d": -0.0085
+    },
+    {
+      "score": 11.366,
+      "gene": "LRRC47",
+      "tx_id": "ENST00000378251.3",
+      "frame": "-1",
+      "len_aa": 145,
+      "ell_mrf_bits": 1.21,
+      "z_block": 1.047,
+      "delta_4d": 0.1238
+    },
+    {
+      "score": 11.314,
+      "gene": "CASZ1",
+      "tx_id": "ENST00000377022.8",
+      "frame": "-1",
+      "len_aa": 87,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.937,
+      "delta_4d": -0.0143
+    },
+    {
+      "score": 11.303,
+      "gene": "SPEF2",
+      "tx_id": "ENST00000356031.8",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 2.125,
+      "z_block": 1.667,
+      "delta_4d": 0.1817
+    },
+    {
+      "score": 11.284,
+      "gene": "MNT",
+      "tx_id": "ENST00000174618.5",
+      "frame": "-1",
+      "len_aa": 74,
+      "ell_mrf_bits": 0.2,
+      "z_block": 1.62,
+      "delta_4d": -0.044
+    },
+    {
+      "score": 11.278,
+      "gene": "ZNF281",
+      "tx_id": "ENST00000294740.3",
+      "frame": "-0",
+      "len_aa": 74,
+      "ell_mrf_bits": 3.251,
+      "z_block": 1.602,
+      "delta_4d": 0.0476
+    },
+    {
+      "score": 11.264,
+      "gene": "ZNF609",
+      "tx_id": "ENST00000326648.4",
+      "frame": "-0",
+      "len_aa": 52,
+      "ell_mrf_bits": 1.23,
+      "z_block": 1.538,
+      "delta_4d": 0.0674
+    },
+    {
+      "score": 11.261,
+      "gene": "NCOR1",
+      "tx_id": "ENST00000268712.8",
+      "frame": "-0",
+      "len_aa": 48,
+      "ell_mrf_bits": 1.069,
+      "z_block": 2.042,
+      "delta_4d": 0.0438
+    },
+    {
+      "score": 11.247,
+      "gene": "THRAP3",
+      "tx_id": "ENST00000354618.10",
+      "frame": "-1",
+      "len_aa": 62,
+      "ell_mrf_bits": 1.226,
+      "z_block": 1.561,
+      "delta_4d": 0.053
+    },
+    {
+      "score": 11.234,
+      "gene": "TMEM217",
+      "tx_id": "ENST00000356757.7",
+      "frame": "+1",
+      "len_aa": 53,
+      "ell_mrf_bits": 5.767,
+      "z_block": 0.903,
+      "delta_4d": -0.0409
+    },
+    {
+      "score": 11.229,
+      "gene": "PTH2R",
+      "tx_id": "ENST00000272847.6",
+      "frame": "+2",
+      "len_aa": 88,
+      "ell_mrf_bits": 10.752,
+      "z_block": 0.658,
+      "delta_4d": -0.0264
+    },
+    {
+      "score": 11.216,
+      "gene": "DAPK3",
+      "tx_id": "ENST00000545797.7",
+      "frame": "-1",
+      "len_aa": 48,
+      "ell_mrf_bits": 1.096,
+      "z_block": 1.575,
+      "delta_4d": 0.0674
+    },
+    {
+      "score": 11.214,
+      "gene": "ENSG00000273154",
+      "tx_id": "ENST00000496820.2",
+      "frame": "+1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.395,
+      "z_block": 1.776,
+      "delta_4d": 0.1302
+    },
+    {
+      "score": 11.202,
+      "gene": "SKOR1",
+      "tx_id": "ENST00000341418.10",
+      "frame": "-2",
+      "len_aa": 67,
+      "ell_mrf_bits": 6.812,
+      "z_block": 1.327,
+      "delta_4d": 0.1359
+    },
+    {
+      "score": 11.187,
+      "gene": "PTK7",
+      "tx_id": "ENST00000230419.9",
+      "frame": "-1",
+      "len_aa": 42,
+      "ell_mrf_bits": 0.817,
+      "z_block": 1.881,
+      "delta_4d": 0.1148
+    },
+    {
+      "score": 11.175,
+      "gene": "AP1M1",
+      "tx_id": "ENST00000291439.7",
+      "frame": "-1",
+      "len_aa": 47,
+      "ell_mrf_bits": 1.246,
+      "z_block": 1.896,
+      "delta_4d": 0.0373
+    },
+    {
+      "score": 11.156,
+      "gene": "IRX5",
+      "tx_id": "ENST00000394636.9",
+      "frame": "-1",
+      "len_aa": 72,
+      "ell_mrf_bits": 0.131,
+      "z_block": 1.641,
+      "delta_4d": 0.1588
+    },
+    {
+      "score": 11.143,
+      "gene": "OSBPL11",
+      "tx_id": "ENST00000296220.6",
+      "frame": "+2",
+      "len_aa": 45,
+      "ell_mrf_bits": 7.164,
+      "z_block": 0.525,
+      "delta_4d": -0.0983
+    },
+    {
+      "score": 11.141,
+      "gene": "MRPS9",
+      "tx_id": "ENST00000258455.8",
+      "frame": "+1",
+      "len_aa": 58,
+      "ell_mrf_bits": 4.859,
+      "z_block": 1.182,
+      "delta_4d": 0.0022
+    },
+    {
+      "score": 11.137,
+      "gene": "STIM2",
+      "tx_id": "ENST00000467087.5",
+      "frame": "-0",
+      "len_aa": 48,
+      "ell_mrf_bits": 2.203,
+      "z_block": 2.148,
+      "delta_4d": 0.1933
+    },
+    {
+      "score": 11.124,
+      "gene": "FAT3",
+      "tx_id": "ENST00000409404.6",
+      "frame": "+1",
+      "len_aa": 85,
+      "ell_mrf_bits": 4.515,
+      "z_block": 1.875,
+      "delta_4d": 0.0555
+    },
+    {
+      "score": 11.118,
+      "gene": "ATP2A2",
+      "tx_id": "ENST00000539276.7",
+      "frame": "-1",
+      "len_aa": 69,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.774,
+      "delta_4d": -0.0078
+    },
+    {
+      "score": 11.1,
+      "gene": "H2AC21",
+      "tx_id": "ENST00000331128.5",
+      "frame": "-1",
+      "len_aa": 52,
+      "ell_mrf_bits": 0.358,
+      "z_block": 4.875,
+      "delta_4d": 0.1077
+    },
+    {
+      "score": 11.071,
+      "gene": "TLX3",
+      "tx_id": "ENST00000296921.6",
+      "frame": "-1",
+      "len_aa": 58,
+      "ell_mrf_bits": 1.266,
+      "z_block": 1.133,
+      "delta_4d": -0.0051
+    },
+    {
+      "score": 11.063,
+      "gene": "CMIP",
+      "tx_id": "ENST00000537098.7",
+      "frame": "-1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.164,
+      "z_block": 1.9,
+      "delta_4d": 0.0847
+    },
+    {
+      "score": 11.049,
+      "gene": "DHX38",
+      "tx_id": "ENST00000268482.8",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.001,
+      "delta_4d": 0.11
+    },
+    {
+      "score": 11.035,
+      "gene": "ITGA4",
+      "tx_id": "ENST00000397033.7",
+      "frame": "+2",
+      "len_aa": 56,
+      "ell_mrf_bits": 5.079,
+      "z_block": 1.631,
+      "delta_4d": -0.0094
+    },
+    {
+      "score": 11.029,
+      "gene": "CFAP68",
+      "tx_id": "ENST00000260276.8",
+      "frame": "+2",
+      "len_aa": 36,
+      "ell_mrf_bits": 5.36,
+      "z_block": 1.754,
+      "delta_4d": 0.0081
+    },
+    {
+      "score": 11.029,
+      "gene": "IFT88",
+      "tx_id": "ENST00000351808.9",
+      "frame": "+1",
+      "len_aa": 67,
+      "ell_mrf_bits": 3.222,
+      "z_block": 2.745,
+      "delta_4d": 0.0532
+    },
+    {
+      "score": 11.01,
+      "gene": "ENSG00000285505",
+      "tx_id": "ENST00000644613.1",
+      "frame": "-1",
+      "len_aa": 55,
+      "ell_mrf_bits": 0.4,
+      "z_block": 2.532,
+      "delta_4d": 0.0253
+    },
+    {
+      "score": 11.001,
+      "gene": "ATP2B2",
+      "tx_id": "ENST00000646379.1",
+      "frame": "-1",
+      "len_aa": 39,
+      "ell_mrf_bits": 0.045,
+      "z_block": 2.977,
+      "delta_4d": 0.0735
+    },
+    {
+      "score": 10.996,
+      "gene": "ATP1A3",
+      "tx_id": "ENST00000648268.1",
+      "frame": "-1",
+      "len_aa": 55,
+      "ell_mrf_bits": 0.404,
+      "z_block": 2.516,
+      "delta_4d": 0.0248
+    },
+    {
+      "score": 10.972,
+      "gene": "PHC2",
+      "tx_id": "ENST00000257118.5",
+      "frame": "+1",
+      "len_aa": 136,
+      "ell_mrf_bits": 9.079,
+      "z_block": 1.271,
+      "delta_4d": 0.1305
+    },
+    {
+      "score": 10.931,
+      "gene": "CDKN1A",
+      "tx_id": "ENST00000615513.4",
+      "frame": "-1",
+      "len_aa": 51,
+      "ell_mrf_bits": 0.955,
+      "z_block": 2.094,
+      "delta_4d": 0.0088
+    },
+    {
+      "score": 10.896,
+      "gene": "KCNK5",
+      "tx_id": "ENST00000359534.4",
+      "frame": "-1",
+      "len_aa": 68,
+      "ell_mrf_bits": 0.22,
+      "z_block": 1.682,
+      "delta_4d": 0.0365
+    },
+    {
+      "score": 10.889,
+      "gene": "GPR179",
+      "tx_id": "ENST00000610650.1",
+      "frame": "+2",
+      "len_aa": 36,
+      "ell_mrf_bits": 2.816,
+      "z_block": 1.641,
+      "delta_4d": 0.0658
+    },
+    {
+      "score": 10.882,
+      "gene": "CYSTM1",
+      "tx_id": "ENST00000261811.6",
+      "frame": "-0",
+      "len_aa": 55,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.624,
+      "delta_4d": 0.0539
+    },
+    {
+      "score": 10.866,
+      "gene": "TUBB8",
+      "tx_id": "ENST00000568584.5",
+      "frame": "-1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.35,
+      "delta_4d": -0.0084
+    },
+    {
+      "score": 10.799,
+      "gene": "SMO",
+      "tx_id": "ENST00000249373.8",
+      "frame": "-1",
+      "len_aa": 61,
+      "ell_mrf_bits": 0.715,
+      "z_block": 1.767,
+      "delta_4d": 0.0068
+    },
+    {
+      "score": 10.77,
+      "gene": "ZNF618",
+      "tx_id": "ENST00000374126.9",
+      "frame": "+1",
+      "len_aa": 109,
+      "ell_mrf_bits": 2.549,
+      "z_block": 1.133,
+      "delta_4d": 0.129
+    },
+    {
+      "score": 10.769,
+      "gene": "NUFIP2",
+      "tx_id": "ENST00000225388.9",
+      "frame": "-2",
+      "len_aa": 69,
+      "ell_mrf_bits": 1.225,
+      "z_block": 1.984,
+      "delta_4d": 0.1614
+    },
+    {
+      "score": 10.768,
+      "gene": "LDHD",
+      "tx_id": "ENST00000450168.2",
+      "frame": "-1",
+      "len_aa": 45,
+      "ell_mrf_bits": 0.661,
+      "z_block": 1.901,
+      "delta_4d": 0.0547
+    },
+    {
+      "score": 10.748,
+      "gene": "TESK1",
+      "tx_id": "ENST00000336395.6",
+      "frame": "-0",
+      "len_aa": 40,
+      "ell_mrf_bits": 1.063,
+      "z_block": 2.242,
+      "delta_4d": 0.0821
+    },
+    {
+      "score": 10.739,
+      "gene": "CACNA1A",
+      "tx_id": "ENST00000360228.10",
+      "frame": "-1",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.146,
+      "z_block": 1.912,
+      "delta_4d": 0.2289
+    },
+    {
+      "score": 10.73,
+      "gene": "TCHH",
+      "tx_id": "ENST00000614923.1",
+      "frame": "-1",
+      "len_aa": 205,
+      "ell_mrf_bits": 0.676,
+      "z_block": 1.875,
+      "delta_4d": 0.0549
+    },
+    {
+      "score": 10.708,
+      "gene": "VPS4A",
+      "tx_id": "ENST00000254950.13",
+      "frame": "-1",
+      "len_aa": 45,
+      "ell_mrf_bits": 0.534,
+      "z_block": 3.987,
+      "delta_4d": 0.0909
+    },
+    {
+      "score": 10.705,
+      "gene": "H2AC18",
+      "tx_id": "ENST00000369159.2",
+      "frame": "-1",
+      "len_aa": 64,
+      "ell_mrf_bits": 0.995,
+      "z_block": 2.353,
+      "delta_4d": 0.1278
+    },
+    {
+      "score": 10.704,
+      "gene": "WDR7",
+      "tx_id": "ENST00000254442.7",
+      "frame": "+1",
+      "len_aa": 107,
+      "ell_mrf_bits": 4.27,
+      "z_block": 0.658,
+      "delta_4d": -0.0485
+    },
+    {
+      "score": 10.695,
+      "gene": "STYX",
+      "tx_id": "ENST00000354586.5",
+      "frame": "+2",
+      "len_aa": 46,
+      "ell_mrf_bits": 10.661,
+      "z_block": 0.562,
+      "delta_4d": -0.1051
+    },
+    {
+      "score": 10.658,
+      "gene": "HSPA5",
+      "tx_id": "ENST00000324460.7",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.257,
+      "z_block": 4.041,
+      "delta_4d": 0.0231
+    },
+    {
+      "score": 10.586,
+      "gene": "RRAGA",
+      "tx_id": "ENST00000380527.3",
+      "frame": "-1",
+      "len_aa": 53,
+      "ell_mrf_bits": 0.145,
+      "z_block": 3.986,
+      "delta_4d": 0.0436
+    },
+    {
+      "score": 10.566,
+      "gene": "SNU13",
+      "tx_id": "ENST00000401959.6",
+      "frame": "-1",
+      "len_aa": 44,
+      "ell_mrf_bits": 2.523,
+      "z_block": 1.908,
+      "delta_4d": 0.0768
+    },
+    {
+      "score": 10.561,
+      "gene": "ERI3",
+      "tx_id": "ENST00000372257.7",
+      "frame": "+1",
+      "len_aa": 50,
+      "ell_mrf_bits": 1.933,
+      "z_block": 2.087,
+      "delta_4d": 0.1477
+    },
+    {
+      "score": 10.559,
+      "gene": "NFRKB",
+      "tx_id": "ENST00000446488.7",
+      "frame": "-0",
+      "len_aa": 38,
+      "ell_mrf_bits": 0.852,
+      "z_block": 1.291,
+      "delta_4d": 0.0714
+    },
+    {
+      "score": 10.545,
+      "gene": "DAZ1",
+      "tx_id": "ENST00000405239.5",
+      "frame": "+2",
+      "len_aa": 78,
+      "ell_mrf_bits": 4.827,
+      "z_block": 0.858,
+      "delta_4d": 0.067
+    },
+    {
+      "score": 10.543,
+      "gene": "MYH4",
+      "tx_id": "ENST00000255381.2",
+      "frame": "-0",
+      "len_aa": 42,
+      "ell_mrf_bits": 0.609,
+      "z_block": 1.729,
+      "delta_4d": 0.1593
+    },
+    {
+      "score": 10.537,
+      "gene": "PLEKHA6",
+      "tx_id": "ENST00000272203.8",
+      "frame": "+1",
+      "len_aa": 262,
+      "ell_mrf_bits": 7.965,
+      "z_block": 0.673,
+      "delta_4d": -0.0419
+    },
+    {
+      "score": 10.517,
+      "gene": "MCM6",
+      "tx_id": "ENST00000264156.3",
+      "frame": "+2",
+      "len_aa": 55,
+      "ell_mrf_bits": 4.041,
+      "z_block": 1.678,
+      "delta_4d": 0.135
+    },
+    {
+      "score": 10.514,
+      "gene": "RASSF7",
+      "tx_id": "ENST00000397583.8",
+      "frame": "+1",
+      "len_aa": 37,
+      "ell_mrf_bits": 1.012,
+      "z_block": 1.227,
+      "delta_4d": 0.2076
+    },
+    {
+      "score": 10.51,
+      "gene": "APC",
+      "tx_id": "ENST00000257430.9",
+      "frame": "-1",
+      "len_aa": 101,
+      "ell_mrf_bits": 1.532,
+      "z_block": 1.014,
+      "delta_4d": 0.01
+    },
+    {
+      "score": 10.471,
+      "gene": "WFIKKN1",
+      "tx_id": "ENST00000319070.3",
+      "frame": "-1",
+      "len_aa": 117,
+      "ell_mrf_bits": 0.552,
+      "z_block": 1.085,
+      "delta_4d": 0.0801
+    },
+    {
+      "score": 10.468,
+      "gene": "NFATC2IP",
+      "tx_id": "ENST00000320805.8",
+      "frame": "-0",
+      "len_aa": 57,
+      "ell_mrf_bits": 1.686,
+      "z_block": 1.636,
+      "delta_4d": 0.0227
+    },
+    {
+      "score": 10.461,
+      "gene": "HIKESHI",
+      "tx_id": "ENST00000278483.8",
+      "frame": "+2",
+      "len_aa": 48,
+      "ell_mrf_bits": 3.184,
+      "z_block": 0.995,
+      "delta_4d": -0.0399
+    },
+    {
+      "score": 10.456,
+      "gene": "NKX2-1",
+      "tx_id": "ENST00000518149.5",
+      "frame": "-0",
+      "len_aa": 44,
+      "ell_mrf_bits": 0.421,
+      "z_block": 1.476,
+      "delta_4d": 0.1154
+    },
+    {
+      "score": 10.444,
+      "gene": "RGCC",
+      "tx_id": "ENST00000379359.4",
+      "frame": "+1",
+      "len_aa": 98,
+      "ell_mrf_bits": 7.516,
+      "z_block": 0.97,
+      "delta_4d": 0.1348
+    },
+    {
+      "score": 10.422,
+      "gene": "RAB40C",
+      "tx_id": "ENST00000535977.5",
+      "frame": "-1",
+      "len_aa": 43,
+      "ell_mrf_bits": 0.007,
+      "z_block": 1.782,
+      "delta_4d": 0.0971
+    },
+    {
+      "score": 10.42,
+      "gene": "THBS3",
+      "tx_id": "ENST00000368378.7",
+      "frame": "-1",
+      "len_aa": 39,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.824,
+      "delta_4d": 0.0538
+    },
+    {
+      "score": 10.407,
+      "gene": "ENSG00000283761",
+      "tx_id": "ENST00000639037.1",
+      "frame": "+1",
+      "len_aa": 46,
+      "ell_mrf_bits": 4.773,
+      "z_block": 0.896,
+      "delta_4d": -0.0815
+    },
+    {
+      "score": 10.389,
+      "gene": "ZMIZ1",
+      "tx_id": "ENST00000334512.10",
+      "frame": "-0",
+      "len_aa": 77,
+      "ell_mrf_bits": 0.354,
+      "z_block": 1.855,
+      "delta_4d": 0.0174
+    },
+    {
+      "score": 10.381,
+      "gene": "EHMT2",
+      "tx_id": "ENST00000629838.2",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.787,
+      "delta_4d": 0.0117
+    },
+    {
+      "score": 10.36,
+      "gene": "PTPN12",
+      "tx_id": "ENST00000248594.11",
+      "frame": "-1",
+      "len_aa": 58,
+      "ell_mrf_bits": 1.179,
+      "z_block": 2.097,
+      "delta_4d": -0.0001
+    },
+    {
+      "score": 10.358,
+      "gene": "ENST00000611099.1",
+      "tx_id": "ENST00000611099.1",
+      "frame": "+2",
+      "len_aa": 44,
+      "ell_mrf_bits": 0.548,
+      "z_block": 1.609,
+      "delta_4d": 0.0474
+    },
+    {
+      "score": 10.348,
+      "gene": "HDAC9",
+      "tx_id": "ENST00000441542.6",
+      "frame": "+1",
+      "len_aa": 68,
+      "ell_mrf_bits": 2.695,
+      "z_block": 0.889,
+      "delta_4d": -0.1087
+    },
+    {
+      "score": 10.341,
+      "gene": "ITPR1",
+      "tx_id": "ENST00000357086.10",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.0,
+      "z_block": 3.305,
+      "delta_4d": 0.0147
+    },
+    {
+      "score": 10.337,
+      "gene": "MAML1",
+      "tx_id": "ENST00000292599.4",
+      "frame": "+1",
+      "len_aa": 72,
+      "ell_mrf_bits": 1.389,
+      "z_block": 1.19,
+      "delta_4d": 0.0642
+    },
+    {
+      "score": 10.325,
+      "gene": "ECHS1",
+      "tx_id": "ENST00000368547.4",
+      "frame": "-1",
+      "len_aa": 49,
+      "ell_mrf_bits": 0.396,
+      "z_block": 1.325,
+      "delta_4d": 0.0289
+    },
+    {
+      "score": 10.306,
+      "gene": "SACS",
+      "tx_id": "ENST00000382292.9",
+      "frame": "-1",
+      "len_aa": 82,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.768,
+      "delta_4d": -0.0253
+    },
+    {
+      "score": 10.3,
+      "gene": "WIPF2",
+      "tx_id": "ENST00000323571.9",
+      "frame": "-0",
+      "len_aa": 52,
+      "ell_mrf_bits": 1.763,
+      "z_block": 1.286,
+      "delta_4d": 0.0636
+    },
+    {
+      "score": 10.286,
+      "gene": "CYSLTR1",
+      "tx_id": "ENST00000614798.1",
+      "frame": "+1",
+      "len_aa": 57,
+      "ell_mrf_bits": 7.862,
+      "z_block": 1.404,
+      "delta_4d": 0.0255
+    },
+    {
+      "score": 10.285,
+      "gene": "CDKN3",
+      "tx_id": "ENST00000335183.11",
+      "frame": "+1",
+      "len_aa": 40,
+      "ell_mrf_bits": 6.779,
+      "z_block": 1.358,
+      "delta_4d": -0.0518
+    },
+    {
+      "score": 10.24,
+      "gene": "CNP",
+      "tx_id": "ENST00000393892.8",
+      "frame": "-1",
+      "len_aa": 35,
+      "ell_mrf_bits": 0.017,
+      "z_block": 1.347,
+      "delta_4d": 0.0826
+    },
+    {
+      "score": 10.237,
+      "gene": "ENSG00000278384",
+      "tx_id": "ENST00000612565.1",
+      "frame": "+1",
+      "len_aa": 46,
+      "ell_mrf_bits": 2.56,
+      "z_block": 1.67,
+      "delta_4d": 0.1398
+    },
+    {
+      "score": 10.189,
+      "gene": "ENSG00000260914",
+      "tx_id": "ENST00000570054.3",
+      "frame": "-1",
+      "len_aa": 45,
+      "ell_mrf_bits": 0.463,
+      "z_block": 3.75,
+      "delta_4d": 0.1013
+    },
+    {
+      "score": 10.182,
+      "gene": "EVI5L",
+      "tx_id": "ENST00000270530.8",
+      "frame": "-1",
+      "len_aa": 35,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.878,
+      "delta_4d": 0.0542
+    },
+    {
+      "score": 10.175,
+      "gene": "RBM24",
+      "tx_id": "ENST00000379052.10",
+      "frame": "+1",
+      "len_aa": 125,
+      "ell_mrf_bits": 1.978,
+      "z_block": 0.828,
+      "delta_4d": -0.0958
+    },
+    {
+      "score": 10.169,
+      "gene": "INSR",
+      "tx_id": "ENST00000302850.10",
+      "frame": "-1",
+      "len_aa": 71,
+      "ell_mrf_bits": 0.129,
+      "z_block": 1.592,
+      "delta_4d": 0.0168
+    },
+    {
+      "score": 10.164,
+      "gene": "ARL4C",
+      "tx_id": "ENST00000390645.2",
+      "frame": "-1",
+      "len_aa": 46,
+      "ell_mrf_bits": 0.763,
+      "z_block": 2.116,
+      "delta_4d": 0.1044
+    },
+    {
+      "score": 10.158,
+      "gene": "IGSF9B",
+      "tx_id": "ENST00000533871.7",
+      "frame": "+1",
+      "len_aa": 76,
+      "ell_mrf_bits": 0.65,
+      "z_block": 1.157,
+      "delta_4d": -0.0092
+    },
+    {
+      "score": 10.158,
+      "gene": "CTR9",
+      "tx_id": "ENST00000361367.7",
+      "frame": "-1",
+      "len_aa": 40,
+      "ell_mrf_bits": 0.292,
+      "z_block": 2.108,
+      "delta_4d": 0.0955
+    },
+    {
+      "score": 10.123,
+      "gene": "SNRK",
+      "tx_id": "ENST00000429705.6",
+      "frame": "-0",
+      "len_aa": 63,
+      "ell_mrf_bits": 1.673,
+      "z_block": 1.355,
+      "delta_4d": 0.0396
+    },
+    {
+      "score": 10.12,
+      "gene": "CREBBP",
+      "tx_id": "ENST00000262367.9",
+      "frame": "+1",
+      "len_aa": 110,
+      "ell_mrf_bits": 3.063,
+      "z_block": 1.418,
+      "delta_4d": -0.008
+    },
+    {
+      "score": 10.115,
+      "gene": "PTPRF",
+      "tx_id": "ENST00000359947.9",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.444,
+      "z_block": 1.998,
+      "delta_4d": 0.0043
+    },
+    {
+      "score": 10.107,
+      "gene": "EPHB6",
+      "tx_id": "ENST00000632037.1",
+      "frame": "+1",
+      "len_aa": 142,
+      "ell_mrf_bits": 4.559,
+      "z_block": 1.251,
+      "delta_4d": -0.0211
+    },
+    {
+      "score": 10.106,
+      "gene": "PNN",
+      "tx_id": "ENST00000216832.9",
+      "frame": "-1",
+      "len_aa": 54,
+      "ell_mrf_bits": 0.0,
+      "z_block": 1.511,
+      "delta_4d": 0.1761
+    },
+    {
+      "score": 10.074,
+      "gene": "BMX",
+      "tx_id": "ENST00000357607.6",
+      "frame": "-1",
+      "len_aa": 40,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.023,
+      "delta_4d": 0.0997
+    },
+    {
+      "score": 10.072,
+      "gene": "RBBP6",
+      "tx_id": "ENST00000319715.10",
+      "frame": "-1",
+      "len_aa": 176,
+      "ell_mrf_bits": 0.189,
+      "z_block": 1.735,
+      "delta_4d": 0.0434
+    },
+    {
+      "score": 10.068,
+      "gene": "NEK1",
+      "tx_id": "ENST00000439128.6",
+      "frame": "-1",
+      "len_aa": 38,
+      "ell_mrf_bits": 0.0,
+      "z_block": 2.562,
+      "delta_4d": 0.1058
+    },
+    {
+      "score": 10.06,
+      "gene": "CPLANE2",
+      "tx_id": "ENST00000375599.8",
+      "frame": "-1",
+      "len_aa": 50,
+      "ell_mrf_bits": 0.776,
+      "z_block": 2.002,
+      "delta_4d": 0.0871
+    },
+    {
+      "score": 10.022,
+      "gene": "JMJD1C",
+      "tx_id": "ENST00000399262.7",
+      "frame": "+1",
+      "len_aa": 48,
+      "ell_mrf_bits": 1.426,
+      "z_block": 0.979,
+      "delta_4d": 0.1116
+    },
+    {
+      "score": 10.018,
+      "gene": "ENST00000304527.8",
+      "tx_id": "ENST00000304527.8",
+      "frame": "-1",
+      "len_aa": 73,
+      "ell_mrf_bits": 1.85,
+      "z_block": 1.267,
+      "delta_4d": -0.0237
+    }
+  ]
+}
