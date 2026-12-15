@@ -640,9 +640,48 @@ def scan_alignment_all_frames(
                 skip_ctmc_if_unsupported=(min_lambda_star > 0.0),
             )
             if ev["lambda_star"] >= min_lambda_star:
+                ev["is_shadow"] = False
                 results.append(ev)
 
-    results.sort(key=lambda d: (d["lambda_star"], d["ell_mrf_bits"]), reverse=True)
+    # Theorem 2: flag -0 mirror shadows overlapping strong (+1/+2 >= 15b) sense hits
+    sense_strong = [r for r in results if r["frame"] in ("+1", "+2") and float(r["lambda_star"]) >= 15.0]
+    if sense_strong:
+        ref_full = seq_codons[0]
+        for r in results:
+            if r["frame"] != "-0":
+                continue
+            ms, me = int(r["c_start"]), int(r["c_end"])
+            m_len = max(1, me - ms)
+            for sr in sense_strong:
+                ss, se = int(sr["c_start"]), int(sr["c_end"])
+                ov = max(0, min(me, se) - max(ms, ss))
+                if ov < 0.50 * m_len:
+                    continue
+                sub_ref = ref_full[ms:me]
+                cl_sub = sub_ref[sub_ref >= 0]
+                sh_exp = -1.0
+                if len(cl_sub) >= 10:
+                    obs_prim = _count_stops_in_codons(cl_sub, str(sr["frame"]), code)
+                    if obs_prim <= 5:
+                        flk_m = np.ones(n_cod, dtype=bool)
+                        flk_m[max(0, ms - 5) : min(n_cod, me + 5)] = False
+                        if int(flk_m.sum()) < 30:
+                            flk_m[:] = True
+                            flk_m[ms:me] = False
+                        flk_p = compute_flanking_codon_probs(ref_full[flk_m], code=code, pseudocount=0.25)
+                        dw = compute_dinuc_potentials(ref_full, mask=flk_m, shrink_n=60.0)
+                        sh_exp = exact_conditioned_shadow(
+                            cl_sub, flk_p, str(sr["frame"]), "-0", target_k=obs_prim, code=code, use_cpp=use_cpp, dinuc_w=dw
+                        )
+                obs_m0 = float(r.get("ref_obs_stops", 0))
+                if (sh_exp >= 0.0 and obs_m0 >= 0.70 * sh_exp) or int(r["len_aa"]) < int(sr["len_aa"]):
+                    r["is_shadow"] = True
+                    r["shadow_of_frame"] = str(sr["frame"])
+                    if sh_exp >= 0.0:
+                        r["shadow_cond_exp_m0"] = float(sh_exp)
+                    break
+
+    results.sort(key=lambda d: (not bool(d.get("is_shadow", False)), float(d["lambda_star"]), float(d["ell_mrf_bits"])), reverse=True)
     return results
 
 

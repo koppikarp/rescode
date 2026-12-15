@@ -23,6 +23,7 @@ from rescode.genetics import CODONS, STD_CODE, encode_codons
 from rescode.mdl_dual import evaluate_dual_interval
 from rescode.simulator import simulate_alignment
 from rescode.transfer_matrix import (
+    _dinuc_mat_from_vec,
     build_synonymous_chain,
     compute_dinuc_potentials,
     compute_flanking_codon_probs,
@@ -59,14 +60,51 @@ def bench_tm_vs_mc(rng: np.random.Generator) -> dict:
             tm_res = exact_stop_null(cods, probs, "+2", obs_stops=0, dinuc_w=dinuc_w, use_cpp=True)
         tm_ms = 1000.0 * (time.perf_counter() - t0) / n_tm_reps
 
+        # Exact backward pass for sampling the same dinucleotide-coupled Boltzmann chain
+        d_mat = _dinuc_mat_from_vec(dinuc_w)
+        b_vec = np.zeros((L, 6), dtype=np.float64)
+        b_vec[L - 1, : int(n_states[L - 1])] = 1.0
+        for t in range(L - 2, -1, -1):
+            nst = int(n_states[t])
+            nsn = int(n_states[t + 1])
+            c1 = syn_codons[t, :nst]
+            c2 = syn_codons[t + 1, :nsn]
+            w = d_mat[np.ix_(c1, c2)] * syn_probs[t + 1, :nsn][None, :] * b_vec[t + 1, :nsn][None, :]
+            b_vec[t, :nst] = w.sum(axis=1)
+            mx = float(b_vec[t, :nst].max())
+            if mx > 0.0:
+                b_vec[t, :nst] /= mx
+        ns0 = int(n_states[0])
+        p0_marg = syn_probs[0, :ns0] * b_vec[0, :ns0]
+        p0_marg /= p0_marg.sum()
+        p0_cdf = np.cumsum(p0_marg)
+        p0_cdf[-1] = 1.0
+        trans_cdf = np.ones((L - 1, 6, 6), dtype=np.float64)
+        for t in range(L - 1):
+            nst = int(n_states[t])
+            nsn = int(n_states[t + 1])
+            c1 = syn_codons[t, :nst]
+            c2 = syn_codons[t + 1, :nsn]
+            tw = d_mat[np.ix_(c1, c2)] * syn_probs[t + 1, :nsn][None, :] * b_vec[t + 1, :nsn][None, :]
+            tw /= tw.sum(axis=1, keepdims=True)
+            cdf = np.cumsum(tw, axis=1)
+            cdf[:, -1] = 1.0
+            trans_cdf[t, :nst, :nsn] = cdf
+
         mc_timings = {}
         ps = STD_CODE.pair_stop[1]  # +2
         for R in (1000, 10000, 100000):
             t1 = time.perf_counter()
+            u = rng.random((R, L))
+            idx_state = np.empty((R, L), dtype=np.int32)
+            idx_state[:, 0] = np.argmax(u[:, 0:1] <= p0_cdf[None, :ns0], axis=1)
             drawn = np.empty((R, L), dtype=np.int32)
-            for t in range(L):
-                ns = int(n_states[t])
-                drawn[:, t] = rng.choice(syn_codons[t, :ns], size=R, p=syn_probs[t, :ns])
+            drawn[:, 0] = syn_codons[0, idx_state[:, 0]]
+            for t in range(1, L):
+                nsn = int(n_states[t])
+                row_cdfs = trans_cdf[t - 1, idx_state[:, t - 1], :nsn]
+                idx_state[:, t] = np.argmax(u[:, t : t + 1] <= row_cdfs, axis=1)
+                drawn[:, t] = syn_codons[t, idx_state[:, t]]
             stops = np.zeros(R, dtype=np.int32)
             for t in range(L - 1):
                 stops += ps[drawn[:, t], drawn[:, t + 1]]

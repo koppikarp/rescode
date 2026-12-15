@@ -16,7 +16,7 @@ def draw(fig):
         ("ZNF / repeat\n(non-SProt)", len(cls["repeat_or_znf"]), PAL["gamma0"]),
         ("High-GC /\nExon-1 CpG", len(cls["high_gc_or_exon1_cpg"]), PAL["gamma0"]),
         ("PRRC2A/B\ncase study", len(cls["prior_preprint_prrc2"]), PAL["tard"]),
-        ("Peer-reviewed\n(HEXD, POLG)", len(cls["peer_reviewed_control"]), PAL["rescode"]),
+        ("Peer-reviewed\n(HEXD, POLG, XBP1)", len(cls["peer_reviewed_control"]), PAL["rescode"]),
         ("Goubert 2026\n(CAMKK2)", len(cls["literature_preprint_control"]), PAL["c5"]),
     ]
     assert sum(c[1] for c in cats) == int(tr["n_cohort_total"]), "Triage bars must equal exact cohort total"

@@ -9,7 +9,7 @@ def draw(fig):
     g3 = json.loads((RES_DIR / "gate3_code_sweep.json").read_text())["phage_hits_ge12b"]
     g2_hn = json.loads((RES_DIR / "gate2_v21_benchmarks.json").read_text())["gate2a"]["negatives_35"]
     hn_ids = {"CP000031.2", "CP015418.1", "CP001312.1", "MH745368"}
-    v1_map = {"CP000031.2": 55.5, "CP015418.1": 36.2, "CP001312.1": 12.4, "MH745368": 286.6}
+    v1_map = {"CP000031.2": 55.5, "CP015418.1": 36.2, "CP001312.1": 12.4, "MH745368": 37.4}
     hn_rows = [r for r in g2_hn if r["id"] in hn_ids]
 
     items = []
@@ -36,7 +36,7 @@ def draw(fig):
 
     ax.set_yticks(y)
     ax.set_yticklabels([r[0] for r in rows], fontsize=5.4, color=PAL["ink"])
-    ax.set_xlim(0, 445)
+    ax.set_xlim(0, 320)
     ax.set_xlabel(r"$\Gamma_{\mathrm{code}}$ MDL bit savings across 4,279 phages", fontsize=6.6, color=PAL["ink"])
     ax.tick_params(axis="x", labelsize=6.0, colors=PAL["ink"])
     ax.axvline(15, ls="--", color=PAL["rule"], lw=0.65)

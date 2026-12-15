@@ -11,8 +11,8 @@ def draw(fig):
     dec = g2b["decoy_stats"]
 
     cats = [
-        ("hard_neg_cis_rna", "Cis-RNA\n(n=10)"),
-        ("hard_neg_exon1_cpg", "Exon-1 CpG\n(n=6)"),
+        ("hard_neg_cis_rna", f"Cis-RNA\n(n={fpr['hard_neg_cis_rna']['n']})"),
+        ("hard_neg_exon1_cpg", f"Exon-1 CpG\n(n={fpr['hard_neg_exon1_cpg']['n']})"),
         ("high_gc", "High-GC\n(n=12)"),
         ("decoys", "Exon-rev\n(n=100)"),
     ]

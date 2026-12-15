@@ -33,7 +33,7 @@ def draw(fig):
         return [float(r["ell_mrf_bits"]) for r in recs], [float(r["lambda_star"]) for r in recs]
 
     px, py = _pts(tr["peer_reviewed_control"])
-    ax.scatter(px, py, s=36, color=PAL["rescode"], edgecolors=PAL["ink"], linewidths=0.5, label="Peer-reviewed (HEXD, POLG)", zorder=6)
+    ax.scatter(px, py, s=36, color=PAL["rescode"], edgecolors=PAL["ink"], linewidths=0.5, label="Peer-reviewed (HEXD, POLG, XBP1)", zorder=6)
 
     rx, ry = _pts(tr["prior_preprint_prrc2"])
     ax.scatter(rx, ry, s=36, color=PAL["tard"], edgecolors=PAL["ink"], linewidths=0.5, label="PRRC2A/B (prior preprint)", zorder=6)
@@ -57,6 +57,7 @@ def draw(fig):
         ("COL11A2", (2.6, 59)),
         ("C1orf167", (4.6, 39)),
         ("CAMKK2", (3.6, 26)),
+        ("XBP1", (11.0, 26)),
         ("POLG", (14.2, 39)),
         ("RBFOX2 decoy (+2)", (1.8, 102)),
     ]
@@ -67,7 +68,7 @@ def draw(fig):
             r = by_gene[gname]
             x0, y0 = float(r["ell_mrf_bits"]), float(r["lambda_star"])
         ax.annotate(gname, xy=(x0, y0), xytext=(tx, ty), fontsize=5.1, color=PAL["ink"],
-                    fontweight="bold" if gname in ("HEXD", "POLG", "HTR3D", "PRRC2A", "PRRC2B") else "normal",
+                    fontweight="bold" if gname in ("HEXD", "POLG", "XBP1", "HTR3D", "PRRC2A", "PRRC2B") else "normal",
                     arrowprops=dict(arrowstyle="-", color=PAL["ink"], lw=0.45, shrinkA=0, shrinkB=2))
 
     ax.axhline(17.0, ls="--", color=PAL["rescode"], lw=0.8)

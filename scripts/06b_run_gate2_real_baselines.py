@@ -245,10 +245,12 @@ def run_gate2a(codetta_workers: int = 8) -> Dict[str, object]:
     prok_hits = parse_diamond_hits_grouped(CACHE_DIR / "prok_panel_sprot.tsv", split_prefix=True)
     prok_hits.update(parse_diamond_hits_grouped(CACHE_DIR / "gate2_anomalous_sprot.tsv", split_prefix=True))
     exp_tsv = CACHE_DIR / "gate3_expanded_prok_sprot.tsv"
-    if exp_tsv.exists() and "GCA_965214965.1" not in prok_hits:
+    need_exp = {"GCA_965214965.1", "GCA_024275075.1", "GCA_040754215.1", "GCA_026989495.1"}
+    if exp_tsv.exists() and any(g not in prok_hits for g in need_exp):
         exp_hits = parse_diamond_hits_grouped(exp_tsv, split_prefix=True)
-        if "GCA_965214965.1" in exp_hits:
-            prok_hits["GCA_965214965.1"] = exp_hits["GCA_965214965.1"]
+        for gid_e in need_exp:
+            if gid_e in exp_hits and gid_e not in prok_hits:
+                prok_hits[gid_e] = exp_hits[gid_e]
     pub_hits = parse_diamond_hits_grouped(CACHE_DIR / "gate2_published_controls_sprot.tsv", split_prefix=True)
     phage_hits = parse_diamond_hits_grouped(CACHE_DIR / "inphared_5063_sprot.tsv", split_prefix=False)
 
@@ -267,11 +269,14 @@ def run_gate2a(codetta_workers: int = 8) -> Dict[str, object]:
         (arf1_accs[0], "prok", "sense_to_stop (Tardisphaeraceae CGA->*)", "", ""),
     ]
 
-    # Separate special-mechanism / taxonomy / sparse checks (not mixed into balanced AUC)
+    # Separate special-mechanism / taxonomy / sparse / confounder checks (not mixed into balanced AUC)
     special_specs = [
         ("GCA_965214965.1", "prok", "Mollicute MAG unannotated (o__CBDATW01)", "", panel_by_acc.get("GCA_965214965.1", {}).get("gtdb_taxonomy", "")),
         ("GCA_963931445.1", "prok", "frameshift (TANB77 CGG +1, Xu et al.)", "", ""),
         ("GCA_963931085.1", "prok", "frameshift (TANB77_UMGS1994 CGG +1, Xu et al.)", "", ""),
+        ("GCA_024275075.1", "prok", "candidate TAG->E (c__JAJRXV01)", "", panel_by_acc.get("GCA_024275075.1", {}).get("gtdb_taxonomy", "")),
+        ("GCA_040754215.1", "prok", "candidate TGA->C Sec cluster (g__JACPPY01)", "", panel_by_acc.get("GCA_040754215.1", {}).get("gtdb_taxonomy", "")),
+        ("GCA_026989495.1", "prok", "high-GC AGG:R->K confounder (GC3=0.900)", "", panel_by_acc.get("GCA_026989495.1", {}).get("gtdb_taxonomy", "")),
         ("GCA_005237295.1", "prok", "slippage_neg (Buchnera polyA)", "", ""),
         ("GCA_001304615.2", "prok", "pyl_sparse (Methanosarcina Pyl)", "", ""),
         ("GCA_963663305.1", "prok", "gracilibacteria_check", "", ""),
@@ -440,6 +445,13 @@ def run_gate2a(codetta_workers: int = 8) -> Dict[str, object]:
         "codetta_real_max_bits": compute_roc_pr_auc([1] * len(pos_no_s2stop) + [0] * len(neg_rows), [x["codetta_max_bits"] for x in pos_no_s2stop + neg_rows]),
         "diamond_triplet_lg_ablation": compute_roc_pr_auc([1] * len(pos_no_s2stop) + [0] * len(neg_rows), [x["ablation_triplet_lg_bits"] for x in pos_no_s2stop + neg_rows]),
     }
+    highgc_conf_rows = [x for x in special_rows if x["id"] == "GCA_026989495.1"]
+    neg_plus_highgc = neg_rows + highgc_conf_rows
+    auc_8_with_highgc_confounder = {
+        "rescode_v21": compute_roc_pr_auc([1] * len(balanced_pos) + [0] * len(neg_plus_highgc), [x["v2_bits"] for x in balanced_pos + neg_plus_highgc]),
+        "codetta_real_max_bits": compute_roc_pr_auc([1] * len(balanced_pos) + [0] * len(neg_plus_highgc), [x["codetta_max_bits"] for x in balanced_pos + neg_plus_highgc]),
+        "diamond_triplet_lg_ablation": compute_roc_pr_auc([1] * len(balanced_pos) + [0] * len(neg_plus_highgc), [x["ablation_triplet_lg_bits"] for x in balanced_pos + neg_plus_highgc]),
+    }
 
     binary_metrics = {
         "rescode_ge12b_sens_8": round(float(np.mean([x["v2_bits"] >= 12.0 for x in balanced_pos])), 4),
@@ -471,6 +483,7 @@ def run_gate2a(codetta_workers: int = 8) -> Dict[str, object]:
         "tardisphaeraceae_13_consistency": tardi_13,
         "auc_8_clades": auc_8,
         "auc_7_codetta_domain": auc_7_codetta_domain,
+        "auc_8_with_highgc_confounder": auc_8_with_highgc_confounder,
         "binary_metrics": binary_metrics,
     }
 
@@ -663,8 +676,7 @@ def _eval_dual_entry(item: Tuple[str, str, Optional[str], np.ndarray, Optional[L
     # For ground-truth positives, evaluate frame-aware score in truth_frame; also track blind max
     best_truth = best_by_fr.get(truth_frame) if truth_frame else best_any
 
-    # Candidate intervals for external OLGenie.pl & Z_4D
-    t1 = time.perf_counter()
+    # Candidate intervals for external OLGenie.pl & Z_4D (timed separately)
     eval_cands_any: List[Tuple[str, int, int]] = []
     for fr in ALT_FRAMES:
         if fr in best_by_fr:
@@ -672,19 +684,23 @@ def _eval_dual_entry(item: Tuple[str, str, Optional[str], np.ndarray, Optional[L
         lsf = _longest_stop_free(mat, fr, min_len=35)
         if lsf is not None:
             eval_cands_any.append((fr, lsf[0], lsf[1]))
-    # deduplicate
     eval_cands_any = list(dict.fromkeys(eval_cands_any))
 
     olg_by_fr: Dict[str, dict] = {}
-    z4d_by_fr: Dict[str, dict] = {}
+    t1 = time.perf_counter()
     for fr, cs, ce in eval_cands_any:
         o = _run_real_olgenie_interval(mat, cs, ce, fr)
         if fr not in olg_by_fr or o["olgenie_z"] > olg_by_fr[fr]["olgenie_z"]:
             olg_by_fr[fr] = {"frame": fr, "c_s": cs, "c_e": ce, **o}
+    dt_base = (time.perf_counter() - t1) * 1000.0
+
+    z4d_by_fr: Dict[str, dict] = {}
+    t2 = time.perf_counter()
+    for fr, cs, ce in eval_cands_any:
         z = score_z4d(mat, cs, ce)
         if fr not in z4d_by_fr or z["z_4d"] > z4d_by_fr[fr]["z_4d"]:
             z4d_by_fr[fr] = {"frame": fr, "c_s": cs, "c_e": ce, **z}
-    dt_base = (time.perf_counter() - t1) * 1000.0
+    dt_z4d = (time.perf_counter() - t2) * 1000.0
 
     olg_any = max(olg_by_fr.values(), key=lambda d: d["olgenie_z"], default={"olgenie_z": 0.0})
     z4d_any = max(z4d_by_fr.values(), key=lambda d: d["z_4d"], default={"z_4d": 0.0})
@@ -711,9 +727,10 @@ def _eval_dual_entry(item: Tuple[str, str, Optional[str], np.ndarray, Optional[L
         "v21_godambe": round(float(best_truth.get("godambe_scale", 1.0)), 3) if best_truth else 1.0,
         "v21_z_block": round(float(best_truth.get("z_block", 0.0)), 3) if best_truth else 0.0,
         "v21_delta_4d": round(float(best_truth.get("delta_4d", 0.0)), 4) if best_truth else 0.0,
-        # Blind max across all 5 frames (exposes wrong-frame calls such as FUS -0 vs +1)
+        # Blind max across all 5 frames (respecting Theorem 2 shadow de-prioritization)
         "v21_blind_max_lambda_star": round(float(best_any["lambda_star"]), 3) if best_any else 0.0,
         "v21_blind_frame": best_any["frame"] if best_any else None,
+        "v21_blind_is_shadow": bool(best_any.get("is_shadow", False)) if best_any else False,
         # Real OLGenie.pl & explicit Z_4D
         "olgenie_z": float(olg_eval.get("olgenie_z", 0.0)),
         "olgenie_blind_max_z": float(olg_any.get("olgenie_z", 0.0)),
@@ -723,6 +740,7 @@ def _eval_dual_entry(item: Tuple[str, str, Optional[str], np.ndarray, Optional[L
         "z_4d_blind_max": float(z4d_any.get("z_4d", 0.0)),
         "runtime_v21_ms": round(dt_v2, 2),
         "runtime_base_ms": round(dt_base, 2),
+        "runtime_z4d_ms": round(dt_z4d, 2),
     }
 
 
@@ -770,7 +788,11 @@ def _mafft_msa_codons(recs: List[dict]) -> np.ndarray:
 def _norm_eb(eb):
     if not eb:
         return None
-    return [(int(x[0]), int(x[1]), str(x[2]) if len(x) >= 3 else "") for x in eb]
+    # gate2_human_panel.pkl stores codon 2-tuples (cs_cod, ce_cod); convert to nt 3-tuples
+    return [
+        (int(x[0]), int(x[1]), str(x[2])) if len(x) >= 3 else (3 * int(x[0]), 3 * int(x[1]), "")
+        for x in eb
+    ]
 
 
 def run_gate2b(workers: int = 6) -> Dict[str, object]:
@@ -804,8 +826,8 @@ def run_gate2b(workers: int = 6) -> Dict[str, object]:
         ("pub_conserved_human", ["POLG", "HEXD", "XBP1"]),
         ("preprint_conserved_human", ["PRRC2A", "PRRC2B"]),
         ("pub_boundary_human", ["FUS", "CDKN2A", "ATXN1", "PRNP", "GNAS"]),
-        ("hard_neg_cis_rna", ["SRSF3", "TRA2B", "NOVA1", "PTBP2", "RBM39", "CLK1", "GRIA2", "NEIL1", "AZIN1", "SVEP1"]),
-        ("hard_neg_exon1_cpg", ["FAM174B", "FLVCR1", "TMTC1", "ADAMTS1", "KLHL11", "LRCH2"]),
+        ("hard_neg_cis_rna", ["SRSF3", "TRA2B", "NOVA1", "PTBP2", "RBM39", "CLK1", "GRIA2", "NEIL1", "AZIN1"]),
+        ("hard_neg_exon1_cpg", ["FAM174B", "FLVCR1", "TMTC1", "ADAMTS1", "KLHL11", "LRCH2", "SVEP1"]),
         ("hard_neg_anti_readthrough", ["ABI2", "AMBN", "PRRC2C", "ZNF781", "ENSG00000255835", "LEFTY1"]),
     ]
 
@@ -860,16 +882,16 @@ def run_gate2b(workers: int = 6) -> Dict[str, object]:
     items.append(("preprint_conserved_prok", "C5MT_Arch1", "+1", _mafft_msa_codons(arch_data["overprinted"][:30]), None, None, False))
     items.append(("hard_neg_prok", "C5MT_Controls", None, _mafft_msa_codons(ctrl_data["controls"]), None, None, False))
 
-    print(f"Evaluating {len(items)} Gate 2B targets & diagnostics...")
-    target_rows = []
-    for it in items:
-        r = _eval_dual_entry(it)
-        target_rows.append(r)
-        print(
-            f"  [{r['group']:24s}] {r['name']:15s} (truth={str(r['truth_frame']):4s} hit={str(r['v21_frame']):4s}) "
-            f"v2.1={r['v21_lambda_star']:6.2f}b (blind={r['v21_blind_max_lambda_star']:6.2f}b in {str(r['v21_blind_frame']):3s}) "
-            f"| OLG_z={r['olgenie_z']:6.2f} Z_4D={r['z_4d']:6.2f}"
-        )
+    print(f"Evaluating {len(items)} Gate 2B targets & diagnostics across {workers} workers...")
+    target_rows: List[dict] = []
+    with concurrent.futures.ProcessPoolExecutor(max_workers=workers) as ex:
+        for r in ex.map(_eval_dual_entry, items):
+            target_rows.append(r)
+            print(
+                f"  [{r['group']:24s}] {r['name']:15s} (truth={str(r['truth_frame']):4s} hit={str(r['v21_frame']):4s}) "
+                f"v2.1={r['v21_lambda_star']:6.2f}b (blind={r['v21_blind_max_lambda_star']:6.2f}b in {str(r['v21_blind_frame']):3s}) "
+                f"| OLG_z={r['olgenie_z']:6.2f} Z_4D={r['z_4d']:6.2f}"
+            )
 
     print(f"\nEvaluating 100 real-data exon-codon-reversed human decoys across {workers} workers...")
     decoy_items = [
@@ -937,6 +959,7 @@ def run_gate2b(workers: int = 6) -> Dict[str, object]:
         "decoy_stats": decoy_stats,
         "mean_runtime_v21_ms": round(float(np.mean([r["runtime_v21_ms"] for r in target_rows])), 2),
         "mean_runtime_base_ms": round(float(np.mean([r["runtime_base_ms"] for r in target_rows])), 2),
+        "mean_runtime_z4d_ms": round(float(np.mean([r["runtime_z4d_ms"] for r in target_rows])), 2),
     }
     print("\n--- Gate 2B Summary ---")
     print(json.dumps(summary, indent=2))

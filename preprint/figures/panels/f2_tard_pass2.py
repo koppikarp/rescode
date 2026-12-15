@@ -1,5 +1,6 @@
 """Figure 2, Panel C: Alignment audit distinguishing genuine shifts from biological/GC confounders."""
 import json
+import re
 import numpy as np
 from style import PAL, RES_DIR
 
@@ -30,7 +31,8 @@ def draw(fig):
     rows = []
     for disp, gid, col in reversed(specs):
         r = by_id[gid]
-        ng = int(r["events"].get("n_distinct_genes", 0))
+        m_ng = re.search(r"(\d+)g\)", str(r.get("v2_label", "")))
+        ng = int(m_ng.group(1)) if m_ng else int(r["events"].get("n_distinct_genes", 0))
         v2b = float(r["v2_bits"])
         codb = cod_real.get(gid)
         abl = float(r["codetta_bits"])

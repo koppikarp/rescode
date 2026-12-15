@@ -12,6 +12,7 @@ def draw(fig):
 
     items = [
         ("C5-MTase Ctrls (0/26)", g2_map.get("C5MT_Controls", 0.0), PAL["gamma0"], "rejected"),
+        ("Arch-1 C5-MTase (+1)", g2_map.get("C5MT_Arch1", 0.0), PAL["c5"], "153aa"),
     ]
 
     ph_map = {}
@@ -32,9 +33,10 @@ def draw(fig):
 
     pk_map = {h["family"]: h for h in g3d["prok_hits_ge10b"]}
     for key, disp in (
-        ("YNEN", "Prok YNEN (+1)"),
         ("ODB2", "Prok ODB2 (+1)"),
         ("MOEA", "Prok MOEA (+1)"),
+        ("PEPD", "Prok PEPD (+1)*"),
+        ("NIT1", "Prok NIT1 (+1)"),
     ):
         if key in pk_map:
             h = pk_map[key]

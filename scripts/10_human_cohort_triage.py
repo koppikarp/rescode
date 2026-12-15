@@ -3,8 +3,8 @@
 Gate 3C Step 2: Calibrated Human Discovery Cohort Triage & hg38 Genomic Coordinate Extraction.
 
 Reads results/gate3_dual_sweep.json and knownCanonical.exonNuc.fa.gz:
-  1. Computes calibrated Target-Decoy Empirical FDR tables under joint Theorem 1 +
-     Theorem 3 gating (sense +1/+2 with ell_mrf >= 1.5 & z_block >= 1.75 -> 0/1,000 decoys!).
+  1. Computes calibrated Target-Decoy Empirical FDR tables under composite Lambda*
+     gating (with Garwood 95% Poisson confidence intervals on decoy counts).
   2. Partitions all passing unique sense leads (+ HEXD, POLG, TAF15, PLEKHA1 checks) into:
        - Class 1: Published Peer-Reviewed Controls (HEXD, POLG)
        - Class 2: Swiss-Prot Canonical Isoform / Paralogue Matches
@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 import numpy as np
+from scipy.stats import chi2
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -58,6 +59,11 @@ def _is_repeat_or_znf(gene: str, alt_pep: str) -> Tuple[bool, str]:
     ent = _shannon_aa(alt_pep)
     if ent < 2.65:
         return True, f"low_complexity_H={ent:.2f}"
+    if len(alt_pep) >= 15:
+        km5 = Counter(alt_pep[i : i + 5] for i in range(len(alt_pep) - 4))
+        top_kmer, top_cnt = km5.most_common(1)[0]
+        if top_cnt >= 3:
+            return True, f"tandem_repeat_{top_kmer}x{top_cnt}"
     return False, ""
 
 
@@ -156,12 +162,18 @@ def main():
             nd = sum(1 for x in dec_hits if x["score"] >= thr and pred_d(x))
             p_dec = nd / max(1, n_dec)
             fdr = min(1.0, (n_scanned * p_dec) / max(1, nh))
+            lo_k = 0.0 if nd == 0 else 0.5 * float(chi2.ppf(0.025, 2 * nd))
+            hi_k = 0.5 * float(chi2.ppf(0.975, 2 * (nd + 1)))
+            fdr_lo = min(1.0, (n_scanned * (lo_k / max(1, n_dec))) / max(1, nh))
+            fdr_hi = min(1.0, (n_scanned * (hi_k / max(1, n_dec))) / max(1, nh))
             tbl.append({
                 "threshold_bits": thr,
                 "n_human_hits": nh,
                 "n_decoy_hits": nd,
+                "decoy_ci95": [round(lo_k, 3), round(hi_k, 3)],
                 "p_decoy": round(p_dec, 5),
                 "empirical_fdr": round(fdr, 4),
+                "fdr_ci95": [round(fdr_lo, 4), round(fdr_hi, 4)],
             })
         return tbl
 

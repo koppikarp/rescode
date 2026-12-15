@@ -65,14 +65,14 @@ Code Availability: \url{https://github.com/koppikarp/rescode}\par}
 
 \section*{Contents}
 \begin{itemize}
-  \item \textbf{Supplementary Note S1:} Formal mathematical proofs of Theorems~1--4, Corollary~1b, Missing-At-Random (MAR) flank-stop-profile masking, unbiased Bessel-corrected Godambe scaling, and Layer~1 ($\GammaCode$) generative channels.
+  \item \textbf{Supplementary Note S1:} Formal mathematical proofs of Theorems~1--4, Corollary~1b, Missing-At-Random (MAR) flank-stop-profile masking, unbiased Bessel-corrected block-variance autocorrelation scaling, and Layer~1 ($\GammaCode$) generative channels.
   \item \textbf{Supplementary Table S1:} Synthetic calibration (dinucleotide transfer-matrix vs.\ Monte Carlo runtimes, $+1$ and $+2$ cis-RNA stress tests, power horizon, and conditioned Theorem~2 shadowing).
   \item \textbf{Supplementary Table S2:} Head-to-head Gate~2B benchmark across RESCODE, unmodified published \texttt{OLGenie.pl} (2,000 codon bootstraps), and 4D synonymous conservation ($Z_{4\mathrm{D}}$) across 51 curated loci plus 100 real exon-reversed decoys.
   \item \textbf{Supplementary Table S3:} Gate~2A balanced 8-clade vs.\ 35-negative benchmark against unmodified \texttt{Codetta} (HMMER 3.4, \texttt{Pfam-A\_enone.hmm}) and the internal DIAMOND Triplet-LG ablation, alongside Layer~1 genome-wide scans across 708 prokaryotes and 4,279 INPHARED phages.
   \item \textbf{Supplementary Table S4:} Complete Layer~2 ($\GammaDual$) prokaryotic ($N=18$) and INPHARED bacteriophage ($N=8$) Star-MSA dual-coding hits ($\LambdaStar \ge 10\,$bits) plus \spname{Arch-1} C5-MTase controls.
   \item \textbf{Supplementary Table S5:} Real-data exon-codon-reversed empirical decoy FDR curves across 1,000 human decoys versus 20,919 human transcripts.
-  \item \textbf{Supplementary Table S6:} Complete triage of all $N=91$ unique human genes clearing $(\LambdaStar \ge 17\,$bits, $z_{\mathrm{block}} \ge 1.75)$, detailing controls and all 13 exploratory novel human candidates with hg38 coordinates.
-  \item \textbf{Supplementary Table S7:} Complete 3-stratum gnomAD v4.1 exact Cochran-Mantel-Haenszel cohort audit ($\mathrm{AC} \ge 1$, $\mathrm{AC} \ge 2$, Benjamini-Hochberg $q$, Bonferroni $P$, and pooled tests).
+  \item \textbf{Supplementary Table S6:} Complete triage of all $N=108$ unique human genes clearing $(\LambdaStar \ge 17\,$bits, $z_{\mathrm{block}} \ge 1.75)$, detailing controls and all 23 exploratory novel human candidates with hg38 coordinates.
+  \item \textbf{Supplementary Table S7:} Complete 3-stratum gnomAD v4.1 exact Cochran-Mantel-Haenszel cohort audit ($\mathrm{AC} \ge 1$, $\mathrm{AC} \ge 2$, Benjamini-Hochberg $q$, Bonferroni $P$, and pooled tests across 6 controls and 22 primary-chromosome novel leads).
   \item \textbf{Supplementary Table S8:} Verified bystander-free Frame-0-silent / alt-stop genetic switches across surviving prioritized human loci.
 \end{itemize}
 
@@ -112,7 +112,7 @@ P_{\GammaCis}(y_{t-1}, c_t \mid a, S_f=0)
 where $\mathbf{F}$ and $\mathbf{B}$ are the constrained forward and backward vectors. Summing $P_{\GammaCis}(y_{t-1}, c_t \mid a, S_f=0)\,\mathbf{1}[\mathrm{stop}_{f'}(y_{t-1}, c_t)=1]$ across all columns $t$ gives the exact conditional expected stop count in $f'$. Empirical Bayes mismatch between observed and expected mirror stops thus vanishes whenever mirror depletion is a pure passive shadow of frame $f$.\hfill$\diamond$
 
 \medskip
-\noindent\textbf{Theorem 3 (Leaf-Rerooted 61-State Decoupled-LG Phylogenetic CTMC, MAR Flank Masking, and Godambe Scaling).}
+\noindent\textbf{Theorem 3 (Leaf-Rerooted 61-State Decoupled-LG Phylogenetic CTMC, MAR Flank Masking, and Block-Variance Scaling).}
 \emph{Consider a codon alignment $X$ over $S$ species related by phylogenetic tree $\mathcal{T}$, rerooted at an observed reference leaf $x_{\mathrm{ref}}$ so that Felsenstein pruning evaluates strictly conditional evolutionary likelihoods $P(X_{-\mathrm{ref}} \mid x_{\mathrm{ref}}, \mathcal{T}, \Theta)$ without re-multiplying the static root prior. At Frame-0 column $j$ and species $s$, let $h_{s,j} \in \{\mathrm{A},\mathrm{C},\mathrm{G},\mathrm{T}\}^3$ denote the three observed flanking nucleotides straddling the alternative-frame codons overlapping Frame-0 codon $j$. To prevent asymmetric Missing-Not-At-Random (MNAR) fabrication of phantom stops, define the Missing-At-Random (MAR) flank-stop-profile indicator:}
 \[
 M_f(s, j) = \mathbf{1}\!\left[K_f^{(h_{s,j})} = K_f^{(h_{\mathrm{ref},j})}\right],
@@ -131,17 +131,17 @@ Q^{(h)}_{c, c'} &= \frac{\rho\,\pi_h(c')}{C_{\mathrm{syn}}}\,\kappa^{\mathbf{1}_
 \end{align*}
 where $C_{\mathrm{syn}}$ is the neutral Frame-0 synonymous normalization constant, $\tilde{w}_{\mathrm{LG}}$ is scaled to unit mean over single-base Frame-0 nonsynonymous neighbors, and $d_{\mathrm{LG}} = 0$ on stop states so $\beta_f$ governs stop depletion orthogonally to sense-AA conservation $\eta_f$. Detailed balance $\pi_h(c)\,Q^{(h)}_{c,c'} = \pi_h(c')\,Q^{(h)}_{c',c}$ holds identically via symmetric similarity matrix $S^{(h)}_{c,c'} = E^{(h)}_{c,c'}\sqrt{\pi_h(c)\pi_h(c')}$. Incorporating LG affinity absorbs the canonical rate asymmetry between Frame-0 position 1 (conservative swaps) and position 2 (hydropathy determinants) into baseline $\omega_0$ rather than leaking into spurious alternative-frame selection under $\GammaCis$ (where $\eta_f = 0$ and $\beta_f = 0$). Under $\GammaDual$, $(\eta_f \ge 0, \beta_f \ge 0)$ add $\Delta d = 2$ free parameters.
 
-Because Felsenstein pruning over rerooted $P(X_{-\mathrm{ref}} \mid x_{\mathrm{ref}}, \mathcal{T}, \Theta)$ conditions every site on fixed flanking triplets $h_{\mathrm{ref},j}$, adjacent columns form a composite pseudo-likelihood. Let $d_t = \log_2 P(X_{t,-\mathrm{ref}} \mid x_{t,\mathrm{ref}}, \hat{\Theta}_{\mathrm{dual}}) - \log_2 P(X_{t,-\mathrm{ref}} \mid x_{t,\mathrm{ref}}, \hat{\Theta}_{\mathrm{cis}})$ be column-wise bit differences across interval $t = 1,\dots,L$, and partition the interval into $K = \lfloor L/3 \rfloor$ non-overlapping 3-codon blocks $D_k = \sum_{t \in B_k} d_t$. Using unbiased Bessel-corrected (\texttt{ddof=1}) sample variances $\hat{s}^2_{\mathrm{col}}$ over $\{d_t\}_{t=1}^L$ and $\hat{s}^2_{\mathrm{block}}$ over $\{D_k\}_{k=1}^K$, the Godambe sandwich deflation factor is:
+Because Felsenstein pruning over rerooted $P(X_{-\mathrm{ref}} \mid x_{\mathrm{ref}}, \mathcal{T}, \Theta)$ conditions every site on fixed flanking triplets $h_{\mathrm{ref},j}$, adjacent columns form a composite pseudo-likelihood. Let $d_t = \log_2 P(X_{t,-\mathrm{ref}} \mid x_{t,\mathrm{ref}}, \hat{\Theta}_{\mathrm{dual}}) - \log_2 P(X_{t,-\mathrm{ref}} \mid x_{t,\mathrm{ref}}, \hat{\Theta}_{\mathrm{cis}})$ be column-wise bit differences across interval $t = 1,\dots,L$, and partition the interval into $K = \lfloor L/3 \rfloor$ non-overlapping 3-codon blocks $D_k = \sum_{t \in B_k} d_t$. Using unbiased Bessel-corrected (\texttt{ddof=1}) sample variances $\hat{s}^2_{\mathrm{col}}$ over $\{d_t\}_{t=1}^L$ and $\hat{s}^2_{\mathrm{block}}$ over $\{D_k\}_{k=1}^K$, the 3-codon block-variance autocorrelation deflation factor (a Godambe-inspired sandwich approximation) is:
 \[
 g_{\mathrm{Godambe}} = \min\!\left(1,\; \frac{L\,\hat{s}^2_{\mathrm{col}}}{K\,\hat{s}^2_{\mathrm{block}}}\right),
 \qquad
-z_{\mathrm{block}} = \frac{\sum_{t=1}^L d_t}{\sqrt{\max\!\big(10^{-12},\; K\,\hat{s}^2_{\mathrm{block}}\big)}}.
+z_{\mathrm{block}} = \frac{\sum_{t=1}^L d_t}{\sqrt{\max\!\big(10^{-12},\; K\,\hat{s}^2_{\mathrm{block}}\big)}},
 \]
-Under exact column independence ($\mathrm{Var}(D_k) = 3\,\mathrm{Var}(d_t)$), $\mathrm{E}[K\,\hat{s}^2_{\mathrm{block}}] = (L/3)(3\sigma^2) = L\sigma^2$, so the variance ratio expectation equals $1.000$ identically; under positive short-range autocorrelation (overlapping triplets or conserved stems), $K\,\hat{s}^2_{\mathrm{block}} > L\,\hat{s}^2_{\mathrm{col}}$ and $g_{\mathrm{Godambe}} < 1$ deflates effective degrees of freedom proportionally. Define the complexity penalty over effective species number $N_{\mathrm{eff}}$ and 5 frames as:
+noting minor boundary rounding across at most $L \bmod 3$ trailing columns when $L \not\equiv 0 \pmod 3$. Under exact column independence when $L \equiv 0 \pmod 3$ ($\mathrm{Var}(D_k) = 3\,\mathrm{Var}(d_t)$), $\mathrm{E}[K\,\hat{s}^2_{\mathrm{block}}] = (L/3)(3\sigma^2) = L\sigma^2$, so the variance ratio expectation equals $1.000$ identically; under positive short-range autocorrelation (overlapping triplets or conserved stems), $K\,\hat{s}^2_{\mathrm{block}} > L\,\hat{s}^2_{\mathrm{col}}$ and $g_{\mathrm{Godambe}} < 1$ deflates effective degrees of freedom proportionally. Define the complexity penalty over effective species number $N_{\mathrm{eff}}$ and 5 frames as:
 \[
 \Delta\mathrm{MDL} = \frac{\Delta d}{2}\log_2 \max(N_{\mathrm{eff}}, 2) + \log_2 5 = \log_2 \max(N_{\mathrm{eff}}, 2) + \log_2 5,
 \]
-plus $+1.0\,$bit when invoking a lineage-restricted Eutherian sub-clade. Setting $\ell_{\mathrm{CTMC,eff}} = g_{\mathrm{Godambe}} \cdot \ell_{\mathrm{CTMC}}$ and $\Lambda_{\mathrm{comp}} = \ell_{\mathrm{MRF}} + \ell_{\mathrm{CTMC,eff}} - \Delta\mathrm{MDL}$, the composite score equals $\LambdaStar = \Lambda_{\mathrm{comp}}$ whenever stop-depletion support holds and $\ell_{\mathrm{CTMC,eff}} \ge \Delta\mathrm{MDL}$, and $\LambdaStar = \min(\Lambda_{\mathrm{comp}},\; \ell_{\mathrm{CTMC,eff}} - \Delta\mathrm{MDL})$ otherwise. This gating prevents static stop depletion without phylogenetic support from emitting a positive call (yielding \texttt{C5MT\_Arch1} at $-5.38\,$bits despite $\ell_{\mathrm{MRF}}=15.65\,$bits, while \gene{HEXD} reaches $142.69\,$bits from $1.39 + 145.82 - 4.52$).\hfill$\diamond$
+plus $+1.0\,$bit when invoking a lineage-restricted Eutherian sub-clade. Setting $\ell_{\mathrm{CTMC,eff}} = g_{\mathrm{Godambe}} \cdot \ell_{\mathrm{CTMC}}$ and $\Lambda_{\mathrm{comp}} = \ell_{\mathrm{MRF}} + \ell_{\mathrm{CTMC,eff}} - \Delta\mathrm{MDL}$, the composite score equals $\LambdaStar = \Lambda_{\mathrm{comp}}$ whenever stop-depletion support holds and $\ell_{\mathrm{CTMC,eff}} \ge \Delta\mathrm{MDL}$, and $\LambdaStar = \min(\Lambda_{\mathrm{comp}},\; \ell_{\mathrm{CTMC,eff}} - \Delta\mathrm{MDL})$ otherwise. This gating prevents static stop depletion without phylogenetic support from emitting a positive call (yielding \gene{FUS} $+1$ at $-4.78\,$bits under unmasked flank absence, while \spname{Arch-1} C5-MTase $+1$ reaches $36.61\,$bits and \gene{HEXD} reaches $142.69\,$bits from $1.39 + 145.82 - 4.52$).\hfill$\diamond$
 
 \medskip
 \noindent\textbf{Theorem 4 (Exact 3-Stratum Hypergeometric Population Selection Convolution).}
@@ -157,8 +157,8 @@ P_{\psi}\!\left(\sum_{m=1}^3 K_m \le \sum_{m=1}^3 k_m\right)
 \noindent\textbf{Layer 1 ($\GammaCode$) Generative Channel Specifications.}
 On six-frame DIAMOND alignments against Swiss-Prot, Layer~1 computes log-likelihood ratios across three structurally orthogonal evidence channels (covering stop-to-sense, sense-to-sense, sense-to-stop, and frameshift hypotheses):
 \begin{enumerate}
-  \item \emph{Conditional codon-to-amino-acid substitution ($\ell_{\mathrm{subst}}$):} Rather than relying on marginal global $GC_3$, $\GammaCode$ evaluates the conditional log-odds $\log_2 P(a_{\mathrm{DB}} \mid c, \Gamma_{\mathrm{shift}}) / P(a_{\mathrm{DB}} \mid c, \GammaZero)$ per aligned triplet $c$, requiring multi-gene diversity ($n_{\mathrm{genes}} \ge 10$) and consistent dominant amino-acid specificity ($>50\%$ for stop-to-sense shifts).
-  \item \emph{Disjoint C-terminal vs.\ interior termination odds ($\ell_{\mathrm{s2stop}}$):} For sense-to-stop reassignments (e.g.\ \texttt{CGA->*}), termination signals must enrich at true aligned C-terminal stop boundaries without triggering internal truncation penalties inside conserved globular cores, subject to a strict minimum sample floor of at least $10$ total C-terminal events and at least $4$ C-terminal stop observations to avoid false calls in tiny organellar genomes.
+  \item \emph{Conditional codon-to-amino-acid substitution ($\ell_{\mathrm{subst}}$):} Rather than relying on marginal global $GC_3$, $\GammaCode$ evaluates the conditional log-odds $\log_2 P(a_{\mathrm{DB}} \mid c, \Gamma_{\mathrm{shift}}) / P(a_{\mathrm{DB}} \mid c, \GammaZero)$ per aligned triplet $c$. Stop-to-sense calls require $n_{\mathrm{genes}} \ge 4$ distinct genes, $\ge 6$ total stop-codon observations, and $>50\%$ dominant amino-acid specificity; sense-to-sense calls require $n_{\mathrm{genes}} \ge 5$ distinct genes (relaxed to $\ge 4$ for compact genomes below $8,000$ aligned codons).
+  \item \emph{Disjoint C-terminal vs.\ interior termination odds ($\ell_{\mathrm{s2stop}}$):} For sense-to-stop reassignments (e.g.\ \texttt{CGA->*}), termination signals must enrich at true aligned C-terminal stop boundaries without triggering internal truncation penalties inside conserved globular cores, subject to a strict minimum floor of $\ge 10$ C-terminal events with $\ge 4$ C-terminal stop hits (or $\ge 12$ and $\ge 6$ across the $\pm 15$-codon C-terminal window) to restrict termination auditing to cellular proteomes and avoid false calls in small organellar genomes.
   \item \emph{Homopolymer-masked frameshift channel ($\ell_{\mathrm{fs}}$):} Slips ($\pm 1\,$bp) are masked inside homopolymer tracts ($\ge 4\,$nt identical bases) and scored using a codon-specific Binomial log-likelihood ratio ($\hat{\varepsilon}_c$ vs.\ background slip rate $\hat{\varepsilon}_{\mathrm{bg}}$) gated on $n_{\mathrm{genes}} \ge 5$ distinct genes.
 \end{enumerate}
 
@@ -172,17 +172,17 @@ All core kernels (exact transfer-matrix recursion matching brute-force enumerati
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Part A: Exact Dinucleotide Transfer Matrix (TM) vs.\ Monte Carlo (MC, $R=10^5$) Speed and Precision.}}
+\caption{\textbf{Part A: Exact Dinucleotide Transfer Matrix (TM) vs.\ Backward-Pass Boltzmann Chain Monte Carlo (MC, $R=10^5$) Speed and Precision ($|z| \le 1.21$ across all lengths).}}
 \small
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
-Length (aa) & TM Runtime (ms) & MC $10^5$ Runtime (ms) & Speedup & Exact TM $p_0$ & MC $10^5$ Estimate \\
+Length (aa) & TM Runtime (ms) & MC $10^5$ Runtime (ms) & Speedup & Exact TM $p_0$ & MC $10^5$ Estimate ($z$) \\
 \midrule
-40  & 0.0653 &  87.231 & $1,336.2\times$ & $8.78 \times 10^{-2}$ & $7.66 \times 10^{-2}$ \\
-60  & 0.0628 & 133.423 & $2,124.1\times$ & $6.13 \times 10^{-2}$ & $4.81 \times 10^{-2}$ \\
-80  & 0.0715 & 171.704 & $2,402.2\times$ & $6.98 \times 10^{-3}$ & $4.85 \times 10^{-3}$ \\
-100 & 0.0778 & 215.522 & $2,770.2\times$ & $2.29 \times 10^{-4}$ & $1.00 \times 10^{-4}$ \\
-120 & 0.0862 & 261.982 & $3,040.1\times$ & $2.17 \times 10^{-3}$ & $1.45 \times 10^{-3}$ \\
+40  & 0.0731 & 177.070 & $2,420.8\times$ & $8.78 \times 10^{-2}$ & $8.87 \times 10^{-2}$ ($+0.98$) \\
+60  & 0.0667 & 267.988 & $4,017.4\times$ & $6.13 \times 10^{-2}$ & $6.22 \times 10^{-2}$ ($+1.21$) \\
+80  & 0.0724 & 363.658 & $5,023.3\times$ & $6.98 \times 10^{-3}$ & $6.72 \times 10^{-3}$ ($-0.99$) \\
+100 & 0.0864 & 447.282 & $5,178.3\times$ & $2.29 \times 10^{-4}$ & $2.20 \times 10^{-4}$ ($-0.20$) \\
+120 & 0.0968 & 572.804 & $5,916.8\times$ & $2.17 \times 10^{-3}$ & $2.21 \times 10^{-3}$ ($+0.27$) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -208,17 +208,17 @@ Dual TPR ($\LambdaStar \ge 15\,$bits)    & 92.5\%  & 95.0\%  & 93.75\% & -- \\
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Part C: Synthetic Power Horizon ($\LambdaStar \ge 15\,$bits) Across Overlap Lengths and Divergence Depths ($\Delta_{4\mathrm{D}}$).}}
+\caption{\textbf{Part C: Synthetic Power Horizon ($\LambdaStar \ge 15\,$bits) Across Overlap Lengths and Divergence Depths ($d_{4\mathrm{D}}$).}}
 \small
 \begin{tabular}{@{}ccccc@{}}
 \toprule
-Length (aa) & $\Delta_{4\mathrm{D}}=0.3$ & $\Delta_{4\mathrm{D}}=0.6$ & $\Delta_{4\mathrm{D}}=0.9$ & $\Delta_{4\mathrm{D}}=1.5$ \\
+Length (aa) & $d_{4\mathrm{D}}=0.3$ & $d_{4\mathrm{D}}=0.6$ & $d_{4\mathrm{D}}=0.9$ & $d_{4\mathrm{D}}=1.5$ \\
 \midrule
-35  &  5.0\% (3.06b)  & 20.0\% (6.52b)  &  30.0\% (10.74b) &  45.0\% (14.85b) \\
-50  & 15.0\% (8.25b)  & 20.0\% (7.74b)  &  55.0\% (15.56b) &  90.0\% (22.08b) \\
-75  & 25.0\% (13.05b) & 85.0\% (22.39b) & 100.0\% (35.56b) & 100.0\% (41.86b) \\
-100 & 45.0\% (14.71b) & 90.0\% (31.02b) &  95.0\% (40.59b) & 100.0\% (58.79b) \\
-150 & 95.0\% (25.40b) & 100.0\% (48.03b) & 100.0\% (63.48b) & 100.0\% (81.75b) \\
+35  &  5.0\% (3.06b)  & 20.0\% (6.88b)  &  30.0\% (10.49b) &  45.0\% (14.85b) \\
+50  & 15.0\% (8.25b)  & 20.0\% (12.24b) &  55.0\% (15.63b) &  90.0\% (22.08b) \\
+75  & 25.0\% (13.05b) & 85.0\% (23.62b) & 100.0\% (27.16b) & 100.0\% (41.86b) \\
+100 & 45.0\% (14.71b) & 90.0\% (31.33b) &  95.0\% (43.58b) & 100.0\% (58.79b) \\
+150 & 95.0\% (25.40b) & 100.0\% (43.01b) & 100.0\% (57.30b) & 100.0\% (81.75b) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -241,7 +241,7 @@ Simulated $+1$ Selection ($-0$ mirror, $n=80$)      & 2.00 (med) / 2.40 (mean) &
 \section*{Supplementary Table S2: Head-to-Head Gate 2B Benchmark (RESCODE vs.\ Published \texttt{OLGenie.pl} and Z\_4D)}
 \label{tab:s2}
 
-Published baselines were executed directly from unmodified upstream software using exact codon-bootstrap settings (\texttt{chasewnelson/OLGenie} commit \texttt{16d074a}, \texttt{OLGenie.pl} with \texttt{--bootstrap\_reps=2000} evaluated frame-aware over exact target coordinates) alongside a 4D synonymous conservation baseline ($Z_{4\mathrm{D}}$). The 7 canonical prokaryotic hard negatives are \texttt{COBT}, \texttt{ARGJ}, \texttt{ATPG}, \texttt{BFR}, \texttt{NIFK}, \texttt{REX}, and \texttt{C5MT\_Controls}. RESCODE achieved a mean per-gene runtime of $543.02\,$ms versus $16,458.06\,$ms for \texttt{OLGenie.pl} ($30.3\times$ speedup).
+Published baselines were executed directly from unmodified upstream software using exact codon-bootstrap settings (\texttt{chasewnelson/OLGenie} commit \texttt{16d074a}, \texttt{OLGenie.pl} with \texttt{--bootstrap\_reps=2000} evaluated frame-aware over exact target coordinates) alongside a 4D synonymous conservation baseline ($Z_{4\mathrm{D}}$). The 7 canonical prokaryotic hard negatives are \texttt{COBT}, \texttt{ARGJ}, \texttt{ATPG}, \texttt{BFR}, \texttt{NIFK}, \texttt{REX}, and \texttt{C5MT\_Controls}. Under parallel worker evaluation across the full panel, RESCODE achieved a mean per-gene runtime of $1,778.19\,$ms versus $47,204.68\,$ms for \texttt{OLGenie.pl} ($26.5\times$ speedup; $Z_{4\mathrm{D}}$ averaged $44.05\,$ms). Note that \texttt{TMTC1} scores \texttt{OLGenie.pl} $Z=3.05$ ($\ge 2.33$) and $Z_{4\mathrm{D}}=1.80$ ($<2.33$), while \gene{SVEP1} ($+2$ [3--182], $GC_3=0.849$) is properly grouped with Exon-1 CpG negatives.
 
 \begin{scriptsize}
 \setlength{\tabcolsep}{3pt}
@@ -252,58 +252,60 @@ Group & Locus & Truth & RESCODE Frame [iv] & $\LambdaStar$ (bits) & $\ell_{\math
 \endhead
 Pub.\ Conserved & \gene{HEXD} & $+2$ & $+2$ [361--508] & \textbf{142.69} & 1.39 & 145.82 & 3.72 & 12.90 & 4.05 \\
 Pub.\ Conserved & \gene{POLG} & $+2$ & $+2$ [0--241]   & \textbf{45.35}  & 12.51 & 38.52 & 2.90 & 0.87 & 2.69 \\
-Pub.\ Conserved & \gene{XBP1} & $+1$ & $+1$ [158--252] & \textbf{30.92}  & 9.75 & 25.11  & 1.49 & 5.23 & 2.72 \\
-Pub.\ Phage & \texttt{SPAN1\_BPT7} & $+1$ & $+1$ [37--120] & \textbf{34.78} & 7.25 & 31.51 & 1.51 & 2.94 & 3.17 \\
-Pub.\ Phage & \texttt{SPAN1\_BPT3} & $+1$ & $+1$ [37--121] & \textbf{25.68} & 4.29 & 24.89 & 1.63 & 2.24 & 1.61 \\
+Pub.\ Conserved & \gene{XBP1} & $+1$ & $+1$ [158--252] & \textbf{37.87}  & 9.75 & 32.07  & 2.32 & 5.23 & 2.72 \\
+Pub.\ Phage & \texttt{SPAN1\_BPT7} & $+1$ & $+1$ [37--120] & \textbf{44.51} & 7.25 & 41.25 & 2.73 & 2.94 & 3.17 \\
+Pub.\ Phage & \texttt{SPAN1\_BPT3} & $+1$ & $+1$ [37--121] & \textbf{30.56} & 4.29 & 29.77 & 2.51 & 2.24 & 1.61 \\
 Pub.\ Phage & \texttt{SPAN1\_BPP22} & $+1$ & None & 0.00 & 0.00 & 0.00 & 0.00 & 2.84 & 2.10 \\
 \midrule
-Prior Preprint & \gene{PRRC2A} & $+2$ & $+2$ [72--214] & \textbf{59.05} & 10.86 & 52.66 & 2.29 & 4.06 & 3.81 \\
-Prior Preprint & \gene{PRRC2B} & $+2$ & $+2$ [68--226] & \textbf{56.83} & 11.21 & 50.24 & 2.13 & 6.21 & 4.66 \\
-Prior Preprint & \texttt{C5MT\_Arch1} & $+1$ & $+1$ [30--183] (bl: $-0$ 25.13) & $-5.38$ & 15.65 & 0.00 & 0.00 & 4.09 & 2.82 \\
+Prior Preprint & \gene{PRRC2A} & $+2$ & $+2$ [72--214] & \textbf{64.03} & 10.86 & 57.65 & 3.27 & 4.06 & 3.81 \\
+Prior Preprint & \gene{PRRC2B}$^\dagger$ & $+2$ & $+2$ [68--226] & \textbf{57.19} & 11.57 & 50.24 & 2.13 & 6.21 & 4.66 \\
+Prior Preprint & \texttt{C5MT\_Arch1} & $+1$ & $+1$ [30--183] (bl: $+1$ 36.61) & \textbf{36.61} & 15.65 & 26.34 & 1.04 & 4.09 & 2.82 \\
 \midrule
 Pub.\ Boundary & \gene{FUS} (\gene{altFUS}) & $+1$ & $+1$ [184--300] (bl: $-0$ 20.54) & $-4.78$ & 0.62 & 0.00 & 0.00 & 5.85 & 0.43 \\
 Pub.\ Boundary & \gene{CDKN2A} & $+1$ & $+1$ [53--144] & $-4.56$ & 6.36 & 0.00 & 0.00 & 2.60 & 0.93 \\
 Pub.\ Boundary & \gene{ATXN1} & $+1$ & $+1$ [512--562] & $-4.72$ & 1.85 & 0.00 & 0.00 & 3.50 & 0.60 \\
 Pub.\ Boundary & \gene{PRNP} & $+1$ & $+1$ [19--108] & $-4.75$ & 0.00 & 0.00 & 0.00 & 2.75 & $-0.07$ \\
-Pub.\ Boundary & \gene{GNAS} & $+1$ & $+1$ [1--40] & $-4.64$ & 4.68 & 0.00 & 0.00 & 1.13 & 0.70 \\
+Pub.\ Boundary & \gene{GNAS} & $+1$ & $+1$ [1--40] & $-4.64$ & 4.66 & 0.00 & 0.00 & 1.13 & 0.70 \\
 \midrule
 Cis-RNA Neg. & \gene{SRSF3} & None & $+1$ [78--164] & $-4.78$ & 1.18 & 0.00 & 0.00 & 1.79 & 0.31 \\
-Cis-RNA Neg. & \gene{TRA2B} & None & $+2$ [0--53]   & 5.71 & 5.48 & 4.87 & 0.80 & 2.33 & 1.47 \\
+Cis-RNA Neg. & \gene{TRA2B} & None & $+2$ [0--53]   & 7.07 & 5.48 & 6.22 & 1.13 & 2.33 & 1.47 \\
 Cis-RNA Neg. & \gene{NOVA1} & None & $-1$ & $-3.48$ & 4.66 & 0.00 & 0.00 & 2.40 & 0.79 \\
 Cis-RNA Neg. & \gene{PTBP2} & None & $-1$ [302--348] & $-3.85$ & 0.00 & 1.52 & 1.04 & 2.65 & 1.07 \\
 Cis-RNA Neg. & \gene{RBM39} & None & $+1$ [22--119] & $-4.54$ & 0.94 & 0.00 & 0.00 & 3.12 & $-0.20$ \\
 Cis-RNA Neg. & \gene{CLK1} & None & $-2$ [61--130] & $-4.66$ & 3.36 & 0.00 & 0.00 & 2.43 & 1.58 \\
-Cis-RNA Neg. & \gene{GRIA2} & None & $-2$ [808--854] & $-3.94$ & 2.27 & 1.15 & 0.63 & 1.78 & 1.69 \\
+Cis-RNA Neg. & \gene{GRIA2} & None & $+1$ [808--854] & $-2.77$ & 1.32 & 1.31 & 0.25 & 1.78 & 1.69 \\
 Cis-RNA Neg. & \gene{NEIL1} & None & $-0$ [317--366] & $-4.68$ & 1.55 & 0.00 & 0.00 & 2.23 & 1.34 \\
-Cis-RNA Neg. & \gene{AZIN1} & None & $+2$ [30--76] & 8.79 & 4.71 & 9.17 & 2.30 & 1.71 & 1.04 \\
-Cis-RNA Neg. & \gene{SVEP1} & None & $+2$ [3--182] & $-4.79$ & 4.77 & 0.00 & 0.00 & 5.14 & 2.39 \\
+Cis-RNA Neg. & \gene{AZIN1} & None & $+2$ [30--76] & $-0.74$ & 4.71 & 4.35 & 1.11 & 1.71 & 1.04 \\
 \midrule
-Exon-1 CpG Neg. & \gene{FAM174B} & None & $-0$ & $-4.12$ & 2.66 & 0.00 & 0.00 & 2.82 & 1.59 \\
+Exon-1 CpG Neg. & \gene{FAM174B} & None & $-0$ & 4.05 & 2.66 & 5.51 & 0.57 & 2.82 & 1.59 \\
 Exon-1 CpG Neg. & \gene{FLVCR1} & None & $+1$ & $-4.56$ & 10.25 & 0.00 & 0.00 & 5.07 & 1.47 \\
-Exon-1 CpG Neg. & \gene{TMTC1} & None & $+2$ & $-4.75$ & 3.78 & 0.00 & 0.00 & 3.05 & 1.80 \\
-Exon-1 CpG Neg. & \gene{ADAMTS1} & None & $-1$ & $-4.65$ & 0.76 & 1.27 & 1.48 & 5.91 & 1.75 \\
-Exon-1 CpG Neg. & \gene{KLHL11} & None & $-1$ & 3.69 & 3.21 & 5.38 & 0.47 & 3.32 & 1.70 \\
-Exon-1 CpG Neg. & \gene{LRCH2} & None & $-0$ & $-0.11$ & 6.82 & 5.31 & 0.71 & 5.31 & 0.81 \\
+Exon-1 CpG Neg. & \gene{TMTC1} & None & $-1$ & $-4.55$ & 0.00 & 0.20 & 0.02 & 3.05 & 1.80 \\
+Exon-1 CpG Neg. & \gene{ADAMTS1} & None & $-1$ & $-1.13$ & 0.76 & 4.79 & 0.69 & 5.91 & 1.75 \\
+Exon-1 CpG Neg. & \gene{KLHL11} & None & $-1$ & 8.40 & 3.21 & 10.09 & 1.24 & 3.32 & 1.70 \\
+Exon-1 CpG Neg. & \gene{LRCH2} & None & $-0$ & 8.50 & 6.82 & 7.10 & 1.24 & 5.31 & 0.81 \\
+Exon-1 CpG Neg. & \gene{SVEP1} & None & $+2$ [3--182] & $-4.79$ & 4.77 & 0.00 & 0.00 & 5.14 & 2.39 \\
 \midrule
 Anti/Readthrough & \gene{ZNF781} (spliced) & None & $+2$ [130--315] & 375.17 & 17.16 & 362.20 & 5.38 & 15.03 & 2.02 \\
 Anti/Readthrough & \texttt{ENSG00000255835} & None & $+1$ [183--359] & 107.24 & 2.32 & 109.20 & 4.38 & 7.59 & 3.82 \\
-Anti/Readthrough & \gene{ABI2} & None & $-0$ [288--344] & 11.46 & 3.00 & 12.87 & 1.08 & 4.78 & 2.63 \\
-Anti/Readthrough & \gene{PRRC2C} & None & $+2$ [2344--2397] & 1.63 & 1.04 & 5.35 & 0.72 & 4.78 & 2.23 \\
-Anti/Readthrough & \gene{LEFTY1} & None & $-1$ [290--332] & $-3.75$ & 0.01 & 1.85 & 1.81 & 4.53 & 1.58 \\
+Anti/Readthrough & \gene{ABI2} & None & $-0$ [288--344] & 12.49 & 3.00 & 13.89 & 1.57 & 4.78 & 2.63 \\
+Anti/Readthrough & \gene{PRRC2C} & None & $+2$ [2344--2397] & 3.50 & 1.04 & 7.23 & 1.22 & 4.78 & 2.23 \\
+Anti/Readthrough & \gene{LEFTY1} & None & $-1$ [290--332] & $-2.23$ & 0.01 & 3.37 & 0.88 & 4.53 & 1.58 \\
 Anti/Readthrough & \gene{AMBN} & None & $-2$ [131--175] & $-3.82$ & 2.11 & 0.00 & 0.00 & 1.30 & 1.50 \\
 \midrule
-Phage Neg. & \texttt{VG28, VG20, VG26, VG06, CAPSD} & None & $\le 0.00$ & $\le 0.00$ & $\le 4.92$ & 0.00 & 0.00 & 60\% $\ge 2.33$ & 0\% \\
-Prok.\ Neg. & 7 canonical prok.\ ctrls & None & $\le 0.00$ & $\le 0.00$ & $\le 2.58$ & 0.00 & 0.00 & 71.4\% $\ge 2.33$ & 0\% \\
+Phage Neg. & \texttt{VG28, VG20, VG26, VG06, CAPSD} & None & $+2/-0$ & $\le 1.16$ & $\le 4.92$ & $\le 5.21$ & $\le 0.45$ & 60\% $\ge 2.33$ & 0\% \\
+Prok.\ Neg. & 7 canonical prok.\ ctrls & None & $-1/-0$ & $\le 0.00$ & $\le 2.58$ & 0.00 & 0.00 & 71.4\% $\ge 2.33$ & 0\% \\
 Diag.\ $\Delta_{4\mathrm{D}}$ & \texttt{ZRAR, HYFB, SCPB} & None & $+2/-1/-0$ & $-5.70..-5.04$ & $\le 7.66$ & 0.00 & 0.00 & 4.53--6.57 & $\le 0.83$ \\
 \midrule
-\multicolumn{2}{@{}l}{\textbf{Summary AUCs (vs.\ 34 Hard Negatives)}} & \multicolumn{4}{l}{Published Conserved ($n=6$): RESCODE \textbf{0.9069}} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5049 \textbar\ $Z_{4\mathrm{D}}$ \textbf{0.9216}} \\
-\multicolumn{2}{@{}l}{} & \multicolumn{4}{l}{All Conserved ($n=9$): RESCODE 0.8137} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5752 \textbar\ $Z_{4\mathrm{D}}$ \textbf{0.9412}} \\
-\multicolumn{2}{@{}l}{} & \multicolumn{4}{l}{All Positives ($n=14$): RESCODE 0.5914} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5378 \textbar\ $Z_{4\mathrm{D}}$ 0.6933} \\
-\multicolumn{2}{@{}l}{\textbf{100 Random Exon-Reversed Decoys}} & \multicolumn{4}{l}{RESCODE: \textbf{0/100} $\ge 10\,$b (max 8.721)} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 73/100 \textbar\ $Z_{4\mathrm{D}}$ 1/100} \\
+\multicolumn{2}{@{}l}{\textbf{Summary AUCs (vs.\ 34 Hard Negatives)}} & \multicolumn{4}{l}{Published Conserved ($n=6$): RESCODE \textbf{0.8971}} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5049 \textbar\ $Z_{4\mathrm{D}}$ \textbf{0.9216}} \\
+\multicolumn{2}{@{}l}{} & \multicolumn{4}{l}{All Conserved ($n=9$): RESCODE 0.9118} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5752 \textbar\ $Z_{4\mathrm{D}}$ \textbf{0.9412}} \\
+\multicolumn{2}{@{}l}{} & \multicolumn{4}{l}{All Positives ($n=14$): RESCODE 0.6387} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5378 \textbar\ $Z_{4\mathrm{D}}$ 0.6933} \\
+\multicolumn{2}{@{}l}{\textbf{100 Random Exon-Reversed Decoys}} & \multicolumn{4}{l}{RESCODE: \textbf{0/100} $\ge 12\,$b (max 11.66; 1/100 $\ge 10\,$b)} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 73/100 \textbar\ $Z_{4\mathrm{D}}$ 1/100} \\
 \bottomrule
 \end{longtable}
 \setlength{\tabcolsep}{6pt}
 \end{scriptsize}
+\vspace{-4pt}
+\noindent{\footnotesize $^\dagger$\gene{PRRC2B} in Gate~2B (\texttt{gate2\_human\_panel.pkl}) uses codon-rounded exon boundaries whereas Table~S6 uses exact hg38 nucleotide exon offsets from UCSC \texttt{exonNuc}, causing a $0.25$-bit boundary-interpolation difference in $\ell_{\mathrm{MRF}}$ ($11.57$ vs.\ $11.82\,$bits) while the phylogenetic CTMC effective LLR is identical ($50.24\,$bits).}
 
 \newpage
 \section*{Supplementary Table S3: Gate 2A Head-to-Head Against Published \texttt{Codetta} and Complete Layer~1 Scans}
@@ -330,8 +332,9 @@ Aeromonas phage & \texttt{MG676224} & Stop$\to$Sense & \texttt{TAG->A} (28/104, 
 \midrule
 \multicolumn{8}{@{}l}{\textbf{Part B: Balanced 35 Negatives (5 Hard Negatives + 20 Canonical GTDB + 10 Canonical Phages)}} \\
 All 35 Negatives & e.g.\ \texttt{CP015418.1, MH745368} & Canonical & 0/35 RESCODE $\ge 12\,$b; 0/35 \texttt{Codetta} binary & \textbf{0.00 max} & 0.00 max & 12.21 max & 0/35 False \\
-\multicolumn{8}{@{}l}{\textbf{ROC / PR Summary:} 8 Clades: RESCODE \textbf{1.0000 / 1.0000} vs.\ \texttt{Codetta} 0.8393 / 0.8131 (Triplet Ablation: 0.9375 / 1.0000).} \\
+\multicolumn{8}{@{}l}{\textbf{ROC / PR Summary:} 8 Clades (vs.\ 35 Neg): RESCODE \textbf{1.0000 / 1.0000} vs.\ \texttt{Codetta} 0.8393 / 0.8131 (Triplet Ablation: 0.9375 / 1.0000).} \\
 \multicolumn{8}{@{}l}{7-Clade \texttt{Codetta} Domain (excl.\ \texttt{CGA->*}): RESCODE \textbf{1.0000} vs.\ \texttt{Codetta} 0.8939 (Sens 100\% vs.\ 85.7\%, Spec 100\% vs.\ 100\%).} \\
+\multicolumn{8}{@{}l}{8 Clades + \texttt{GCA\_026989495.1} High-GC Confounder (vs.\ 36 Neg): RESCODE \textbf{0.9931 / 0.9705} vs.\ \texttt{Codetta} 0.8299 / 0.7723.} \\
 \midrule
 \multicolumn{8}{@{}l}{\textbf{Part C: Highlighted Layer~1 Discoveries and Audits Across 708 Prokaryotes ($32 \ge 12\,$b) and 4,279 Phages ($5 \ge 12\,$b)}} \\
 \spname{Tardisphaeraceae} (13) & \texttt{GCA\_049966815.1}.. & Sense$\to$Stop & \texttt{CGA->*} (13/13 genomes $35.46$--$185.68\,$b) & 185.68 max & 0.00 & 2.89 & False \\
@@ -341,9 +344,9 @@ All 35 Negatives & e.g.\ \texttt{CP015418.1, MH745368} & Canonical & 0/35 RESCOD
 \texttt{TANB77} & \texttt{GCA\_963931445.1} & Frameshift & \texttt{+1:CGG} (15/15, 13g; Xu et al.\ control) & 215.12 & 0.00 & 2.21 & False \\
 Novel \texttt{+1:TGA} & \texttt{GCA\_038131935.1} & Frameshift & \texttt{+1:TGA} (8/8, 8g; \texttt{tbl=none}) & 79.78 & 0.00 & -- & -- \\
 Novel \texttt{+1:TGA} & \texttt{GCA\_963728315.1} & Frameshift & \texttt{+1:TGA} (7/7, 7g; \texttt{tbl=none}) & 75.97 & 0.00 & -- & -- \\
-Candidate \texttt{TAG->E} & \texttt{GCA\_024275075.1} & Stop$\to$Sense & \texttt{TAG->E} (19/35, 32g; \texttt{tbl=none}) & 29.41 & 24.99 & -- & -- \\
-Candidate \texttt{TGA->C} & \texttt{GCA\_040754215.1} & Stop$\to$Sense & \texttt{TGA->C} (8/12, 9g; \texttt{tbl=11}) & 30.15 & 25.73 & -- & -- \\
-High-GC \texttt{AGG:R->K} & \texttt{GCA\_026989495.1} & GC-bias trap & $GC_3=0.900$ (\texttt{AGG:R->K}, 259/850, 489g) & 108.97 & 105.78 & -- & High-GC homoplasy \\
+Candidate \texttt{TAG->E} & \texttt{GCA\_024275075.1} & Stop$\to$Sense & \texttt{TAG->E} (19/35, 32g; \texttt{tbl=none}) & 29.41 & 24.99 & 40.16 & True (\texttt{TAG:*->E}) \\
+Candidate \texttt{TGA->C} & \texttt{GCA\_040754215.1} & Stop$\to$Sense & \texttt{TGA->C} (8/12, 9g; \texttt{tbl=11}) & 30.15 & 25.73 & 8.80 & False \\
+High-GC \texttt{AGG:R->K} & \texttt{GCA\_026989495.1} & GC-bias trap & $GC_3=0.900$ (\texttt{AGG:R->K}, 259/850, 489g) & 108.97 & 105.78 & 212.04 & True (High-GC conf.) \\
 Phage \texttt{SVU28974..SPVDNA} & 4 Spiroplasma phages & Stop$\to$Sense & \texttt{TGA->W} (43/43 to 16/16; 92.52--261.20b) & 261.20 max & 256.78 & 63.23 & True (\texttt{TGA:*->W}) \\
 \bottomrule
 \end{longtable}
@@ -354,7 +357,7 @@ Phage \texttt{SVU28974..SPVDNA} & 4 Spiroplasma phages & Stop$\to$Sense & \textt
 \section*{Supplementary Table S4: Layer 2 (Gamma\_dual) Prokaryotic and INPHARED Phage Star-MSA Hits (10 Bits or Above)}
 \label{tab:s4}
 
-Under MAR flank-stop-profile masking, previously inflated negative-$\Delta_{4\mathrm{D}}$ loci (\texttt{ZRAR} $-5.70\,$b, \texttt{HYFB} $-5.07\,$b, \texttt{SCPB} $-5.04\,$b) are eliminated cleanly. All surviving Star-MSA candidates clearing $\LambdaStar \ge 10\,$bits are tabulated below alongside the \spname{Arch-1} C5-MTase blind scan.
+Under MAR flank-stop-profile masking, previously inflated negative-$\Delta_{4\mathrm{D}}$ loci (\texttt{ZRAR} $-5.70\,$b, \texttt{HYFB} $-5.07\,$b, \texttt{SCPB} $-5.04\,$b) are eliminated cleanly, and Theorem~2 shadow ranking restores \spname{Arch-1} C5-MTase $+1$ as top blind hit ($36.61\,$b). Across the remaining prokaryotic ($N=27$) and INPHARED phage ($N=11$) Star-MSA candidates clearing $\LambdaStar \ge 10\,$bits, representative sense and antisense hits are tabulated below; note transparently that \texttt{PEPD} ($\Delta_{4\mathrm{D}}=-0.072$) and \texttt{YNEN} ($\Delta_{4\mathrm{D}}=-0.078$), along with several antisense loci, still retain negative fourfold-degenerate synonymous constraint and require experimental validation.
 
 \begin{small}
 \begin{longtable}{@{}llrrrrrr@{}}
@@ -362,38 +365,40 @@ Under MAR flank-stop-profile masking, previously inflated negative-$\Delta_{4\ma
 Domain / Family & Representative ID & $N_{\mathrm{genomes}}$ & Frame [iv] (aa) & $\LambdaStar$ (bits) & $\ell_{\mathrm{MRF}}$ & $\ell_{\mathrm{CTMC,eff}}$ & $\Delta_{4\mathrm{D}}$ \\
 \midrule
 \endhead
-\multicolumn{8}{@{}l}{\textbf{Prokaryotic Star-MSA Hits ($N=18$)}} \\
-\texttt{YIFB} & \texttt{sp|P57015|YIFB\_SALTY} & 46 & $-0$ [10--255] (245) & 135.29 & 0.00 & 140.48 & 0.007 \\
+\multicolumn{8}{@{}l}{\textbf{Prokaryotic Star-MSA Hits (All 5 Sense $+1$ Hits and Top Antisense Hits; $N=27$ Total $\ge 10\,$b)}} \\
+\texttt{YIFB} & \texttt{sp|P57015|YIFB\_SALTY} & 46 & $-0$ [10--255] (245) & 76.58 & 0.00 & 81.76 & 0.007 \\
+\texttt{CAH}  & \texttt{sp|Q57752|CAH\_METJA}  & 38 & $-0$ [5--145] (140)   & 59.11 & 0.05 & 64.15 & 0.181 \\
 \texttt{SCOT} & \texttt{sp|Q54JD9|SCOT\_DICDI} & 20 & $-1$ [270--440] (170) & 52.59 & 2.90 & 54.78 & 0.018 \\
-\texttt{CAH}  & \texttt{sp|Q57752|CAH\_METJA}  & 38 & $-0$ [5--145] (140)   & 49.40 & 0.05 & 54.45 & 0.181 \\
-\texttt{APBC} & \texttt{sp|Q57731|APBC\_METJA} & 46 & $-0$ [0--90] (90)     & 44.64 & 0.65 & 49.13 & $-0.046$ \\
-\texttt{FTSK} & \texttt{sp|Q8R5S4|FTSK\_CALS4} & 48 & $-0$ [410--530] (120) & 44.20 & 3.36 & 46.33 & $-0.029$ \\
-\texttt{MLAE} & \texttt{sp|P45030|MLAE\_HAEIN} & 18 & $-0$ [40--250] (210)  & 39.03 & 0.00 & 43.62 & 0.099 \\
-\texttt{PFKA2} & \texttt{sp|Q8XL57|PFKA2\_CLOPE} & 20 & $-0$ [255--360] (105) & 37.08 & 1.07 & 40.98 & $-0.034$ \\
-\texttt{CAXA} & \texttt{sp|Q0ZAI3|CAXA\_ALKAM} & 64 & $-0$ [170--285] (115) & 33.68 & 4.48 & 34.44 & 0.054 \\
-\texttt{YKWC} & \texttt{sp|O34948|YKWC\_BACSU} & 13 & $-0$ [0--95] (95)     & 24.80 & 9.48 & 19.81 & $-0.104$ \\
-\texttt{YNEN} (sense) & \texttt{sp|O31820|YNEN\_BACSU} & 22 & $+1$ [20--56] (36) & \textbf{23.09} & 5.69 & 22.81 & $-0.078$ \\
-\texttt{ODB2} (sense) & \texttt{sp|P37942|ODB2\_BACSU} & 11 & $+1$ [41--115] (74) & \textbf{20.35} & 6.06 & 19.13 & 0.016 \\
+\texttt{YQGH} & \texttt{sp|P46339|YQGH\_BACSU} & 62 & $-0$ [10--120] (110)  & 48.08 & 2.64 & 50.77 & 0.025 \\
+\texttt{FTSK} & \texttt{sp|Q8R5S4|FTSK\_CALS4} & 48 & $-0$ [410--530] (120) & 38.76 & 3.36 & 40.88 & $-0.029$ \\
+\texttt{OPPB} & \texttt{sp|P24138|OPPB\_BACSU} & 25 & $-0$ [15--300] (285)  & 35.10 & 5.99 & 34.03 & $-0.010$ \\
+\texttt{CAXA} & \texttt{sp|Q0ZAI3|CAXA\_ALKAM} & 64 & $-0$ [170--285] (115) & 27.94 & 4.48 & 28.70 & 0.054 \\
+\texttt{YOZB} & \texttt{sp|O31845|YOZB\_BACSU} & 28 & $-0$ [10--130] (120)  & 27.48 & 12.69 & 19.55 & 0.155 \\
+\texttt{APBC} & \texttt{sp|Q57731|APBC\_METJA} & 46 & $-0$ [0--90] (90)     & 27.11 & 0.65 & 31.60 & $-0.046$ \\
+\texttt{LCDC} & \texttt{sp|G3KIM5|LCDC\_ANAPI} & 19 & $-0$ [175--239] (64)  & 23.39 & 2.81 & 25.97 & 0.016 \\
+\texttt{MLAE} & \texttt{sp|P45030|MLAE\_HAEIN} & 18 & $-0$ [40--250] (210)  & 22.03 & 0.00 & 26.62 & 0.099 \\
+\texttt{RNY}  & \texttt{sp|B0TII8|RNY\_HELMI}  & 30 & $-0$ [125--240] (115) & 20.76 & 2.12 & 23.83 & 0.023 \\
+\texttt{ODB2} (sense) & \texttt{sp|P37942|ODB2\_BACSU} & 11 & $+1$ [41--115] (74) & \textbf{20.66} & 6.06 & 19.43 & 0.016 \\
 \texttt{MOEA} (sense) & \texttt{sp|P12281|MOEA\_ECOLI} & 19 & $+1$ [2--37] (35) & \textbf{16.58} & 2.93 & 18.83 & 0.093 \\
-\texttt{MODB} & \texttt{sp|P0AF02|MODB\_ECO57} & 19 & $-0$ [15--125] (110)  & 14.17 & 1.24 & 17.58 & $-0.009$ \\
-\texttt{PEPD} (sense) & \texttt{sp|P15288|PEPD\_ECOLI} & 13 & $+1$ [29--83] (54) & 13.58 & 8.58 & 10.04 & $-0.072$ \\
-\texttt{LCDC} & \texttt{sp|G3KIM5|LCDC\_ANAPI} & 19 & $-0$ [175--239] (64)  & 13.43 & 2.81 & 16.01 & 0.015 \\
-\texttt{DRMA} & \texttt{sp|P0DW05|DRMA\_BACP9} & 11 & $-0$ [266--313] (47)  & 13.40 & 0.47 & 17.64 & 0.173 \\
-\texttt{Y640} & \texttt{sp|P72958|Y640\_SYNY3} & 16 & $-0$ [533--569] (36)  & 11.69 & 1.46 & 15.13 & 0.156 \\
-\texttt{NIT1} (sense) & \texttt{sp|P55175|NIT1\_SYNY3} & 14 & $+1$ [64--141] (77) & 11.45 & 10.03 & 6.47 & 0.102 \\
+\texttt{PEPD} (sense) & \texttt{sp|P15288|PEPD\_ECOLI} & 13 & $+1$ [29--83] (54) & \textbf{15.58} & 8.58 & 12.04 & $-0.072$ \\
+\texttt{NIT1} (sense) & \texttt{sp|P55175|NIT1\_SYNY3} & 14 & $+1$ [64--141] (77) & \textbf{15.10} & 10.03 & 10.12 & 0.102 \\
+\texttt{YNEN} (sense) & \texttt{sp|O31820|YNEN\_BACSU} & 22 & $+1$ [20--56] (36) & 13.87 & 5.69 & 13.59 & $-0.078$ \\
 \midrule
-\multicolumn{8}{@{}l}{\textbf{INPHARED Bacteriophage Star-MSA Hits ($N=8$)}} \\
+\multicolumn{8}{@{}l}{\textbf{INPHARED Bacteriophage Star-MSA Hits ($N=11$)}} \\
+\texttt{SPAN1\_BPT7} (ctrl) & \texttt{sp|P03803|SPAN1\_BPT7} & 62 & $+1$ [37--120] (83) & \textbf{44.51} & 7.25 & 41.25 & 0.281 \\
+\texttt{PSBD\_BPSYS} & \texttt{sp|Q0QZ08|PSBD\_BPSYS} & 24 & $+1$ [6--120] (114)  & \textbf{39.69} & 7.42 & 36.63 & 0.205 \\
 \texttt{VG58\_BPML5} & \texttt{sp|Q05271|VG58\_BPML5} & 66 & $+1$ [70--128] (58)  & \textbf{35.79} & 0.78 & 38.75 & 0.463 \\
-\texttt{SPAN1\_BPT7} (ctrl) & \texttt{sp|P03803|SPAN1\_BPT7} & 62 & $+1$ [37--120] (83) & \textbf{34.78} & 7.25 & 31.51 & 0.281 \\
-\texttt{PSBD\_BPSYS} & \texttt{sp|Q0QZ08|PSBD\_BPSYS} & 24 & $+1$ [6--120] (114)  & \textbf{32.99} & 7.42 & 29.93 & 0.205 \\
-\texttt{SPAN1\_BPT3} (ctrl) & \texttt{sp|P10305|SPAN1\_BPT3} & 42 & $+1$ [37--121] (84) & \textbf{25.68} & 4.29 & 24.89 & 0.267 \\
-\texttt{PSBD\_BPSYW} & \texttt{sp|Q6H952|PSBD\_BPSYW} & 21 & $+1$ [6--133] (127)  & 14.95 & 7.21 & 12.28 & 0.113 \\
-\texttt{CAPSH\_BPT4} & \texttt{sp|P04535|CAPSH\_BPT4} & 136 & $+1$ [322--380] (58) & 14.89 & 1.13 & 17.60 & 0.063 \\
-\texttt{CAPSP\_BPT4} & \texttt{sp|P19896|CAPSP\_BPT4} & 65 & $-1$ [131--183] (52)  & 13.39 & 0.77 & 17.74 & 0.055 \\
+\texttt{SPAN1\_BPT3} (ctrl) & \texttt{sp|P10305|SPAN1\_BPT3} & 42 & $+1$ [37--121] (84) & \textbf{30.56} & 4.29 & 29.77 & 0.267 \\
+\texttt{PSBD\_BPSYW} & \texttt{sp|Q6H952|PSBD\_BPSYW} & 21 & $+1$ [6--133] (127)  & 19.64 & 7.21 & 16.97 & 0.113 \\
+\texttt{CAPSH\_BPT4} & \texttt{sp|P04535|CAPSH\_BPT4} & 136 & $+1$ [322--380] (58) & 16.14 & 1.13 & 18.85 & 0.063 \\
+\texttt{CAPSP\_BPT4} & \texttt{sp|P19896|CAPSP\_BPT4} & 65 & $-1$ [131--183] (52)  & 14.61 & 0.77 & 18.96 & 0.055 \\
+\texttt{AOX4\_ARATH} & \texttt{sp|Q56X52|AOX4\_ARATH} & 22 & $+1$ [62--110] (48) & 13.47 & 4.28 & 13.43 & 0.249 \\
+\texttt{G6PD\_NOSS1} & \texttt{sp|P48992|G6PD\_NOSS1} & 11 & $+1$ [108--165] (57) & 12.40 & 5.69 & 10.92 & 0.179 \\
+\texttt{6PGDH\_GLUOX} & \texttt{sp|G5EBD7|6PGDH\_GLUOX} & 27 & $+1$ [85--160] (75) & 12.23 & 4.72 & 11.82 & 0.121 \\
 \texttt{RANT\_BPP22} & \texttt{sp|P03037|RANT\_BPP22} & 14 & $+2$ [186--232] (46) & 11.24 & 6.81 & 8.28 & 0.091 \\
 \midrule
-\multicolumn{8}{@{}l}{\textbf{\spname{Arch-1} C5-MTase Audit vs.\ Non-MTase Controls (MAR Flank Trade-off)}} \\
-\texttt{C5MT\_Arch1} (targeted $+1$) & Synthetic Star-MSA & -- & $+1$ [30--183] (bl: $-0$ 25.13) & $-5.38$ & 15.65 & 0.00 & 0.203 \\
+\multicolumn{8}{@{}l}{\textbf{\spname{Arch-1} C5-MTase Blind Audit vs.\ Non-MTase Controls}} \\
+\texttt{C5MT\_Arch1} (blind \#1) & Synthetic Star-MSA & -- & $+1$ [30--183] (153) & \textbf{36.61} & 15.65 & 26.34 & 0.203 \\
 \texttt{C5MT\_Controls} (7 families) & Unrelated Star-MSAs & -- & None & 0.00 & 0.00 & 0.00 & 0.000 \\
 \bottomrule
 \end{longtable}
@@ -403,33 +408,35 @@ Domain / Family & Representative ID & $N_{\mathrm{genomes}}$ & Frame [iv] (aa) &
 \section*{Supplementary Table S5: Real-Data Exon-Reversed Empirical Decoy Calibration (1,000 Decoys)}
 \label{tab:s5}
 
-Empirical false-discovery calibration compares the unique human gene hit counts among $20,919$ audited GENCODE transcripts against $1,000$ structure-preserving exon-codon-reversed real decoys evaluated identically through the transfer-matrix, MAR-CTMC, and Kadane scanning pipeline. Only one sense decoy cleared $\LambdaStar \ge 15\,$bits (\gene{RBFOX2}, \texttt{ENST00000627872.2}, $+2$, $52\,$aa, $\LambdaStar=74.91\,$b, $z_{\mathrm{block}}=3.33$, $\Delta_{4\mathrm{D}}=0.377$, reflecting an authentic cassette-exon reading-frame transition). Four antisense decoys cleared $\ge 20\,$bits (\gene{CRTAC1} $35.72\,$b, \gene{BRD2} $29.01\,$b, \gene{DDX17} $26.57\,$b, \gene{JUP} $22.38\,$b), yielding elevated empirical FDR in antisense frames.
+Empirical false-discovery calibration compares the unique human gene hit counts among $20,919$ audited GENCODE transcripts against $1,000$ structure-preserving exon-codon-reversed real decoys evaluated identically through the transfer-matrix, MAR-CTMC, and Kadane scanning pipeline, with exact Garwood Poisson $95\%$ confidence intervals reported for decoy counts ($0/100$ decoys cleared $\ge 12\,$bits in Gate~2B; across all $1,000$ decoys, one sense decoy cleared $\ge 15\,$bits: \gene{RBFOX2}, \texttt{ENST00000627872.2}, $+2$, $52\,$aa, $\LambdaStar=74.91\,$b, $z_{\mathrm{block}}=3.33$, $\Delta_{4\mathrm{D}}=0.377$, reflecting an authentic cassette-exon reading-frame transition). Imposing $z_{\mathrm{block}} \ge 1.75$ reduces decoy hits from $9 \to 2$ ($12\,$b), $4 \to 1$ ($15\,$b), and $3 \to 1$ ($17\,$b), lowering empirical FDR across $12$--$20\,$bits while retaining peer-reviewed control \gene{XBP1} ($37.87\,$b, $z_{\mathrm{block}}=2.32$).
 
 \begin{table}[h!]
 \centering
-\small
+\scriptsize
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}rrrrrrr@{}}
 \toprule
-$\LambdaStar$ Cutoff (bits) & \multicolumn{2}{c}{Sense Composite ($\text{no } z_{\mathrm{block}}$)} & \multicolumn{2}{c}{Sense Composite ($z_{\mathrm{block}} \ge 1.75$)} & \multicolumn{2}{c}{All 5 Frames ($z_{\mathrm{block}} \ge 1.75$)} \\
+$\LambdaStar$ Cutoff & \multicolumn{2}{c}{Sense Composite ($\text{no } z_{\mathrm{block}}$)} & \multicolumn{2}{c}{Sense Composite ($z_{\mathrm{block}} \ge 1.75$)} & \multicolumn{2}{c}{All 5 Frames ($z_{\mathrm{block}} \ge 1.75$)} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
-& Human Genes / Decoys & Emp.\ FDR & Human Genes / Decoys & Emp.\ FDR & Human Genes / Decoys & Emp.\ FDR \\
+(bits) & Human / Decoy & Emp.\ FDR [95\% CI] & Human / Decoy & Emp.\ FDR [95\% CI] & Human / Decoy & Emp.\ FDR [95\% CI] \\
 \midrule
-12.0 & 206 / 5 & 0.5077 & 117 / 3 & 0.5364 & 233 / 9 & 0.8080 \\
-15.0 & 152 / 1 & 0.1376 & 101 / 1 & 0.2071 & 181 / 4 & 0.4623 \\
-\textbf{17.0} & 128 / 1 & 0.1634 & \textbf{91 / 1} & \textbf{0.2299} & 158 / 4 & 0.5296 \\
-18.0 & 126 / 1 & 0.1660 & 90 / 1 & 0.2324 & 150 / 4 & 0.5578 \\
-20.0 & 110 / 1 & 0.1902 & 85 / 1 & 0.2461 & 135 / 4 & 0.6198 \\
-25.0 &  89 / 1 & 0.2350 & 77 / 1 & 0.2717 & 103 / 3 & 0.6093 \\
-30.0 &  79 / 1 & 0.2648 & 72 / 1 & 0.2905 &  91 / 1 & 0.2299 \\
+12.0 & 256 / 9 & 0.735 [0.336, 1.000] & 139 / 2 & 0.301 [0.037, 1.000] & 304 / 13 & 0.895 [0.476, 1.000] \\
+15.0 & 172 / 4 & 0.487 [0.133, 1.000] & 119 / 1 & 0.176 [0.005, 0.979] & 223 / 5  & 0.469 [0.152, 1.000] \\
+\textbf{17.0} & 145 / 3 & 0.433 [0.089, 1.000] & \textbf{108 / 1} & \textbf{0.194 [0.005, 1.000]} & 193 / 5 & 0.542 [0.176, 1.000] \\
+18.0 & 139 / 2 & 0.301 [0.037, 1.000] & 105 / 1 & 0.199 [0.005, 1.000] & 180 / 4  & 0.465 [0.127, 1.000] \\
+20.0 & 123 / 2 & 0.340 [0.041, 1.000] &  98 / 1 & 0.214 [0.005, 1.000] & 159 / 4  & 0.526 [0.143, 1.000] \\
+25.0 &  99 / 1 & 0.211 [0.005, 1.000] &  83 / 1 & 0.252 [0.006, 1.000] & 117 / 3  & 0.536 [0.111, 1.000] \\
+30.0 &  82 / 1 & 0.255 [0.007, 1.000] &  73 / 1 & 0.287 [0.007, 1.000] &  93 / 1  & 0.225 [0.006, 1.000] \\
 \bottomrule
 \end{tabular}
+\setlength{\tabcolsep}{6pt}
 \end{table}
 
 \newpage
-\section*{Supplementary Table S6: Complete Human Sense Audit (91 Unique Genes) and Exploratory Candidates}
+\section*{Supplementary Table S6: Complete Human Sense Audit (108 Unique Genes) and Exploratory Candidates}
 \label{tab:s6}
 
-At the calibrated sense operating point $(\LambdaStar \ge 17\,$bits, $z_{\mathrm{block}} \ge 1.75)$, exactly $91$ unique human genes pass triage: $64$ annotated Swiss-Prot alternative isoforms or readthrough transcripts, $2$ peer-reviewed dual-coding controls (\gene{HEXD}, \gene{POLG}; \gene{XBP1} scores $\LambdaStar=30.92\,$bits with $z_{\mathrm{block}}=1.485$), $1$ literature-preprint control (\gene{CAMKK2}, Goubert et al.), $2$ prior-preprint \gene{PRRC2} paralogs (\gene{PRRC2A}, \gene{PRRC2B}), $6$ ZNF or coding-repeat loci (\gene{ZNF781} $375.17\,$b, \gene{ZNF844} $181.96\,$b, \texttt{ENSG00000286098} $144.31\,$b, \gene{ZNF852} $33.30\,$b, \gene{ZNF843} $33.08\,$b, \gene{ZNF440} $18.94\,$b), $3$ residual high-GC / Exon-1 CpG loci (\gene{KRTAP4-3} $82.86\,$b, \gene{BICRA} $29.01\,$b, \gene{PINX1} $24.97\,$b), and $13$ exploratory novel candidates without Swiss-Prot homologs. Note that $64 + 2 + 1 + 2 + 6 + 3 + 13 = 91$ exactly.
+At the calibrated sense operating point $(\LambdaStar \ge 17\,$bits, $z_{\mathrm{block}} \ge 1.75)$, exactly $108$ unique human genes pass triage: $67$ annotated Swiss-Prot alternative isoforms or readthrough transcripts, $3$ peer-reviewed dual-coding controls (\gene{HEXD}, \gene{POLG}, \gene{XBP1}), $1$ literature-preprint control (\gene{CAMKK2}, Goubert et al.), $2$ prior-preprint \gene{PRRC2} paralogs (\gene{PRRC2A}, \gene{PRRC2B}), $8$ ZNF or coding-repeat loci (including \gene{REST}, whose 21-aa tandem repeat is removed by our $k$-mer filter, alongside \gene{ZNF781}, \gene{ZNF844}, \texttt{ENSG00000286098}, \gene{ZNF852}, \gene{ZNF843}, \gene{ZNF219}, and \gene{ZNF440}), $4$ residual high-GC / Exon-1 CpG loci (\gene{BICRA}, \gene{PINX1}, \gene{ERICH6}, \gene{RBM38}), and $23$ exploratory novel candidates without Swiss-Prot homologs. Note that $67 + 3 + 1 + 2 + 8 + 4 + 23 = 108$ exactly.
 
 \begin{scriptsize}
 \setlength{\tabcolsep}{2.5pt}
@@ -438,27 +445,38 @@ At the calibrated sense operating point $(\LambdaStar \ge 17\,$bits, $z_{\mathrm
 Class / Gene & Transcript & Frame [iv] (aa) & $\LambdaStar$ & $\ell_{\mathrm{MRF}}$ & $z_{\mathrm{block}}$ & $\Delta_{4\mathrm{D}}$ & Start (Kozak) & Exons & Representative hg38 Coordinate \\
 \midrule
 \endhead
-\multicolumn{10}{@{}l}{\textbf{Peer-Reviewed and Prior-Preprint Reference Loci ($N=5$)}} \\
+\multicolumn{10}{@{}l}{\textbf{Peer-Reviewed and Prior-Preprint Reference Loci ($N=6$)}} \\
 \gene{HEXD} (ctrl) & \texttt{ENST00000337014.10} & $+2$ [361--508] (147) & 142.69 & 1.39 & 3.72 & 0.306 & \texttt{CTG} (weak) & 3 & \texttt{chr17:82440997-82441266+} \\
-\gene{PRRC2A} (preprint) & \texttt{ENST00000376033.3} & $+2$ [72--214] (142) & 59.05 & 10.86 & 2.29 & 0.218 & \texttt{ATG} (strong) & 5 & \texttt{chr6:31623732-31623909+} \\
+\gene{PRRC2A} (preprint) & \texttt{ENST00000376033.3} & $+2$ [72--214] (142) & 64.03 & 10.86 & 3.27 & 0.218 & \texttt{ATG} (strong) & 5 & \texttt{chr6:31623732-31623909+} \\
 \gene{PRRC2B} (preprint) & \texttt{ENST00000357304.8} & $+2$ [68--226] (158) & 57.44 & 11.82 & 2.13 & 0.269 & \texttt{ATG} (strong) & 5 & \texttt{chr9:131432617-131432794+} \\
 \gene{POLG} (ctrl) & \texttt{ENST00000442287.6} & $+2$ [0--241] (241) & 45.35 & 12.51 & 2.90 & 0.120 & none & 2 & \texttt{chr15:89333096-89333754-} \\
+\gene{XBP1} (ctrl) & \texttt{ENST00000611155.4} & $+1$ [158--252] (94) & 37.87 & 9.75 & 2.32 & 0.292 & \texttt{ATG} (adeq.) & 3 & \texttt{chr22:28796150-28796192-} \\
 \gene{CAMKK2} (lit.\ ctrl) & \texttt{ENST00000324774.9} & $+1$ [518--555] (37) & 29.27 & 2.11 & 2.86 & 0.361 & \texttt{CTG} (adeq.) & 2 & \texttt{chr12:121244573-121244615-} \\
 \midrule
-\multicolumn{10}{@{}l}{\textbf{All 13 Exploratory Novel Human Candidates (Deep-Vertebrate Conservation Only; Unvalidated in Population Variation)}} \\
+\multicolumn{10}{@{}l}{\textbf{All 23 Exploratory Novel Human Candidates (Deep-Vertebrate Conservation Only; Unvalidated in Population Variation)}} \\
 \gene{HTR3D} & \texttt{ENST00000382489.3} & $+2$ [137--196] (59) & 70.13 & 2.06 & 4.07 & 0.152 & \texttt{ATG} (weak) & 2 & \texttt{chr3:184036375-184036505+} \\
-\gene{COL11A2}$^\dagger$ & \texttt{ENST00000383087.6} & $+1$ [945--1116] (171) & 55.30 & 1.21 & 2.33 & $-0.006$ & \texttt{CTG} (adeq.) & 8 & \texttt{chr6\_GL000251v2\_alt:4583221-} \\
+\gene{COL11A2}$^\dagger$ & \texttt{ENST00000383087.6} & $+1$ [945--1116] (171) & 57.17 & 1.21 & 3.12 & $-0.006$ & \texttt{CTG} (adeq.) & 8 & \texttt{chr6\_GL000251v2\_alt:4583221-} \\
 \gene{PCNT} & \texttt{ENST00000359568.10} & $+1$ [0--55] (55) & 36.05 & 0.91 & 1.89 & 0.343 & none & 2 & \texttt{chr21:46324229-46324282+} \\
 \gene{C1orf167} & \texttt{ENST00000433342.5} & $+1$ [1324--1423] (99) & 34.08 & 2.86 & 2.04 & 0.080 & \texttt{ATG} (adeq.) & 3 & \texttt{chr1:11788164-11788378+} \\
 \gene{FHAD1} & \texttt{ENST00000358897.8} & $+1$ [623--700] (77) & 30.39 & 1.30 & 2.66 & 0.236 & none & 3 & \texttt{chr1:15329346-15329541+} \\
-\gene{NOC3L} & \texttt{ENST00000371361.3} & $+2$ [612--662] (50) & 30.17 & 4.69 & 1.95 & $-0.005$ & \texttt{GTG} (weak) & 2 & \texttt{chr10:94339739-94339920-} \\
-\gene{REST} & \texttt{ENST00000309042.12} & $+2$ [648--760] (112) & 29.86 & 5.71 & 2.27 & 0.101 & none & 1 & \texttt{chr4:56929841-56932152+} \\
-\gene{DMPK} & \texttt{ENST00000291270.8} & $+1$ [550--626] (76) & 24.55 & 4.82 & 3.46 & 0.299 & \texttt{ATG} (adeq.) & 2 & \texttt{chr19:45770971-45771060-} \\
+\gene{CARMIL2} & \texttt{ENST00000545661.5} & $+1$ [872--1031] (159) & 29.97 & 2.45 & 2.01 & 0.082 & \texttt{ATG} (adeq.) & 4 & \texttt{chr16:67652199-67652339+} \\
+\gene{CFAP46} & \texttt{ENST00000368586.10} & $+1$ [2521--2591] (70) & 29.62 & 1.59 & 2.26 & 0.250 & \texttt{ATG} (adeq.) & 3 & \texttt{chr10:132810950-132811031-} \\
+\gene{HIPK1} & \texttt{ENST00000426820.7} & $+1$ [1054--1157] (103) & 28.30 & 2.11 & 1.97 & $-0.039$ & \texttt{GTG} (weak) & 1 & \texttt{chr1:113973024-113973512+} \\
+\gene{PLEKHM2} & \texttt{ENST00000375799.8} & $+1$ [417--516] (99) & 27.10 & 2.01 & 2.07 & 0.215 & \texttt{GTG} (weak) & 1 & \texttt{chr1:15727014-15727832+} \\
+\gene{WAC} & \texttt{ENST00000347934.8} & $+1$ [5--163] (158) & 25.70 & 4.00 & 2.19 & 0.141 & none & 5 & \texttt{chr10:28533580-28533620+} \\
+\gene{HAS2} & \texttt{ENST00000303924.5} & $+1$ [12--52] (40) & 25.62 & 2.74 & 1.94 & 0.056 & none & 1 & \texttt{chr8:121628714-121629340-} \\
+\gene{HYOU1} & \texttt{ENST00000617285.5} & $+1$ [609--695] (86) & 24.21 & 2.32 & 1.94 & 0.148 & \texttt{ATG} (strong) & 2 & \texttt{chr11:119049018-119049203-} \\
+\gene{ATP11B} & \texttt{ENST00000323116.10} & $+1$ [1089--1139] (50) & 23.43 & 3.65 & 1.99 & 0.088 & \texttt{ATG} (weak) & 2 & \texttt{chr3:182898607-182898772+} \\
+\gene{FKBP14} & \texttt{ENST00000222803.9} & $+2$ [69--116] (47) & 23.32 & 3.07 & 1.89 & $-0.111$ & none & 1 & \texttt{chr7:30022665-30022816-} \\
 \gene{SCART1} & \texttt{ENST00000640237.1} & $+1$ [708--762] (54) & 22.22 & 0.69 & 1.84 & 0.292 & \texttt{GTG} (strong) & 2 & \texttt{chr10:133464606-133464911+} \\
 \gene{UEVLD} & \texttt{ENST00000396197.8} & $+1$ [249--298] (49) & 21.37 & 6.58 & 2.01 & $-0.017$ & \texttt{ATG} (weak) & 2 & \texttt{chr11:18546880-18547050-} \\
-\gene{PBK} & \texttt{ENST00000301905.9} & $+2$ [14--65] (51) & 20.70 & 2.85 & 2.32 & $-0.003$ & none & 3 & \texttt{chr8:27833056-27833113-} \\
+\gene{PBK} & \texttt{ENST00000301905.9} & $+2$ [14--65] (51) & 21.27 & 2.85 & 2.88 & $-0.003$ & none & 3 & \texttt{chr8:27833056-27833113-} \\
+\gene{MS4A14} & \texttt{ENST00000300187.11} & $+2$ [606--679] (73) & 21.01 & 6.71 & 1.97 & 0.084 & none & 1 & \texttt{chr11:60415437-60417008+} \\
+\gene{REEP1} & \texttt{ENST00000165698.9} & $+1$ [134--201] (67) & 20.81 & 3.17 & 2.16 & 0.063 & \texttt{ATG} (adeq.) & 3 & \texttt{chr2:86251957-86252070-} \\
 \gene{ASXL1} & \texttt{ENST00000375687.9} & $+1$ [508--701] (193) & 19.93 & 5.61 & 2.08 & 0.172 & \texttt{CTG} (adeq.) & 2 & \texttt{chr20:32433284-32433917+} \\
 \gene{FOXA3} & \texttt{ENST00000302177.3} & $+1$ [311--346] (35) & 18.61 & 0.40 & 2.53 & 0.153 & \texttt{GTG} (strong) & 1 & \texttt{chr19:45872075-45873058+} \\
+\gene{FRMPD3} & \texttt{ENST00000276185.8} & $+1$ [524--582] (58) & 18.12 & 3.38 & 1.90 & 0.062 & \texttt{ATG} (adeq.) & 1 & \texttt{chrX:107597321-107598142+} \\
+\gene{PTHLH} & \texttt{ENST00000201015.8} & $+1$ [16--62] (46) & 17.41 & 2.64 & 2.56 & 0.012 & none & 2 & \texttt{chr12:27969394-27969494-} \\
 \bottomrule
 \end{longtable}
 \setlength{\tabcolsep}{6pt}
@@ -470,7 +488,7 @@ Class / Gene & Transcript & Frame [iv] (aa) & $\LambdaStar$ & $\ell_{\mathrm{MRF
 \section*{Supplementary Table S7: Complete Theorem 4 gnomAD v4.1 Exact 3-Stratum CMH Cohort Audit}
 \label{tab:s7}
 
-All 5 control/preprint loci and all 12 primary-chromosome exploratory candidates were queried in gnomAD v4.1 ($0$ reference mismatches across all sites). Benjamini-Hochberg $q$-values and Bonferroni $P$-values are computed across the 12 exploratory novel loci. While known purifying controls (\gene{PRRC2A}, \gene{PRRC2B}, \gene{POLG}) exhibit strong selective depletion of alt-nonsense polymorphism (pooled $\hat{\psi}_{\mathrm{MLE}} = 0.295$, $P = 6.65 \times 10^{-5}$), the exploratory 12-gene novel cohort is collectively indistinguishable from neutral variation ($\hat{\psi}_{\mathrm{MLE}} = 0.983$, $P = 0.536$, $0/12$ BH-significant).
+All 6 control/preprint loci and all 22 primary-chromosome exploratory candidates were queried in gnomAD v4.1 ($0$ reference mismatches across all sites). Benjamini-Hochberg $q$-values and Bonferroni $P$-values are computed across the 22 exploratory novel loci. While known purifying controls (\gene{PRRC2A}, \gene{PRRC2B}, \gene{POLG}) exhibit strong selective depletion of alt-nonsense polymorphism (pooled across $n=6$ controls: $\hat{\psi}_{\mathrm{MLE}} = 0.286$, $95\%$ CI $0.139$--$0.549$, $P = 1.71 \times 10^{-5}$), the exploratory 22-gene novel cohort is collectively indistinguishable from neutral variation ($\hat{\psi}_{\mathrm{MLE}} = 0.757$, $95\%$ CI $0.462$--$1.201$, $P = 0.1336$, $0/22$ BH-significant).
 
 \begin{scriptsize}
 \setlength{\tabcolsep}{3.5pt}
@@ -482,25 +500,36 @@ Gene & Class & Alt-Stop ($\mathrm{AC}\ge 1$) & Ctrl ($\mathrm{AC}\ge 1$) & $\hat
 \gene{PRRC2A} & Prior preprint & 1 / 24 & 55 / 301 & 0.056 & 0.0019 & -- & -- & 0.000 ($P=0.0083$) \\
 \gene{PRRC2B} & Prior preprint & 1 / 25 & 67 / 318 & 0.053 & 0.0020 & -- & -- & 0.095 ($P=0.0354$) \\
 \gene{POLG}   & Pub.\ control  & 8 / 30 & 177 / 502 & 0.343 & 0.0207 & -- & -- & 0.229 ($P=0.0124$) \\
-\gene{HEXD}   & Pub.\ control  & 4 / 13 & 68 / 325 & 1.323 & 0.7868 & -- & -- & 1.082 ($P=0.7160$) \\
-\gene{CAMKK2} & Lit.\ preprint & 2 / 3  & 22 / 84  & 6.071 & 0.9845 & -- & -- & 0.000 ($P=0.5786$) \\
+\gene{XBP1}   & Pub.\ control  & 1 / 13 &  50 / 207 & 0.261 & 0.1620 & -- & -- & 0.000 ($P=0.2578$) \\
+\gene{HEXD}   & Pub.\ control  & 4 / 13 &  68 / 325 & 1.323 & 0.7868 & -- & -- & 1.082 ($P=0.7160$) \\
+\gene{CAMKK2} & Lit.\ preprint & 2 / 3  &  22 / 84  & 6.071 & 0.9845 & -- & -- & 0.000 ($P=0.5786$) \\
 \midrule
-\textbf{Pooled Controls ($n=5$)} & Cohort sum & \textbf{16 / 95} & \textbf{389 / 1,530} & \textbf{0.295} & \textbf{$6.65\times 10^{-5}$} & -- & -- & -- \\
+\textbf{Pooled Controls ($n=6$)} & Cohort sum & \textbf{17 / 108} & \textbf{439 / 1,737} & \textbf{0.286} & \textbf{$1.71\times 10^{-5}$} & -- & -- & -- \\
 \midrule
-\gene{DMPK}     & Novel lead & 4 / 11 & 95 / 195 & 0.394 & 0.1486 & 0.9277 & 1.000 & 0.647 ($P=0.4109$) \\
-\gene{C1orf167} & Novel lead & 1 / 9  & 50 / 231 & 0.374 & 0.3172 & 0.9277 & 1.000 & 0.834 ($P=0.6737$) \\
-\gene{ASXL1}    & Novel lead & 1 / 11 & 114 / 424 & 0.408 & 0.3418 & 0.9277 & 1.000 & 0.000 ($P=0.3335$) \\
-\gene{FOXA3}    & Novel lead & 0 / 2  & 18 / 79  & 0.000 & 0.5042 & 0.9277 & 1.000 & 0.000 ($P=0.7815$) \\
-\gene{REST}     & Novel lead & 1 / 5  & 57 / 223 & 0.000 & 0.6359 & 0.9277 & 1.000 & 0.000 ($P=0.8747$) \\
-\gene{PBK}      & Novel lead & 0 / 4  & 23 / 103 & 0.000 & 0.6854 & 0.9277 & 1.000 & 0.000 ($P=0.7413$) \\
-\gene{HTR3D}    & Novel lead & 3 / 9  & 31 / 106 & 1.193 & 0.7415 & 0.9277 & 1.000 & 0.676 ($P=0.5915$) \\
-\gene{NOC3L}    & Novel lead & 2 / 7  & 18 / 105 & 1.654 & 0.8509 & 0.9277 & 1.000 & 1.922 ($P=0.8928$) \\
-\gene{UEVLD}    & Novel lead & 4 / 12 & 24 / 92  & 1.680 & 0.8727 & 0.9277 & 1.000 & 2.334 ($P=0.9386$) \\
-\gene{PCNT}     & Novel lead & 2 / 4  & 42 / 104 & 2.208 & 0.9066 & 0.9277 & 1.000 & 1.335 ($P=0.8200$) \\
-\gene{SCART1}   & Novel lead & 2 / 5  & 22 / 129 & 2.380 & 0.9240 & 0.9277 & 1.000 & 5.384 ($P=0.9869$) \\
-\gene{FHAD1}    & Novel lead & 1 / 3  & 34 / 160 & 2.532 & 0.9277 & 0.9277 & 1.000 & 0.000 ($P=0.7188$) \\
+\gene{CARMIL2}  & Novel lead & 2 / 11 & 110 / 349 & 0.424 & 0.2378 & 0.9864 & 1.000 & 0.456 ($P=0.3998$) \\
+\gene{FRMPD3}   & Novel lead & 0 / 9  &  23 / 103 & 0.000 & 0.2400 & 0.9864 & 1.000 & 0.000 ($P=0.6480$) \\
+\gene{FKBP14}   & Novel lead & 0 / 6  &  20 / 89  & 0.000 & 0.3137 & 0.9864 & 1.000 & 0.000 ($P=0.6010$) \\
+\gene{C1orf167} & Novel lead & 1 / 9  &  50 / 231 & 0.374 & 0.3172 & 0.9864 & 1.000 & 0.834 ($P=0.6737$) \\
+\gene{ASXL1}    & Novel lead & 1 / 11 & 114 / 424 & 0.408 & 0.3418 & 0.9864 & 1.000 & 0.000 ($P=0.3335$) \\
+\gene{PLEKHM2}  & Novel lead & 0 / 5  &  61 / 215 & 0.000 & 0.3493 & 0.9864 & 1.000 & 0.000 ($P=0.6500$) \\
+\gene{ATP11B}   & Novel lead & 0 / 6  &  19 / 94  & 0.000 & 0.3738 & 0.9864 & 1.000 & 0.000 ($P=0.5630$) \\
+\gene{HYOU1}    & Novel lead & 0 / 5  &  34 / 167 & 0.000 & 0.3973 & 0.9864 & 1.000 & 0.000 ($P=0.6169$) \\
+\gene{HIPK1}    & Novel lead & 1 / 5  &  76 / 237 & 0.428 & 0.4144 & 0.9864 & 1.000 & 1.057 ($P=0.7575$) \\
+\gene{FOXA3}    & Novel lead & 0 / 2  &  18 / 79  & 0.000 & 0.5042 & 0.9864 & 1.000 & 0.000 ($P=0.7815$) \\
+\gene{CFAP46}   & Novel lead & 0 / 4  &  33 / 151 & 0.000 & 0.5114 & 0.9864 & 1.000 & 0.000 ($P=0.6416$) \\
+\gene{WAC}      & Novel lead & 1 / 9  &  89 / 272 & 0.653 & 0.5702 & 0.9864 & 1.000 & 1.968 ($P=0.8998$) \\
+\gene{MS4A14}   & Novel lead & 3 / 10 &  32 / 124 & 0.868 & 0.6148 & 0.9864 & 1.000 & 0.767 ($P=0.6400$) \\
+\gene{PBK}      & Novel lead & 0 / 4  &  23 / 103 & 0.000 & 0.6854 & 0.9864 & 1.000 & 0.000 ($P=0.7413$) \\
+\gene{HTR3D}    & Novel lead & 3 / 9  &  31 / 106 & 1.193 & 0.7415 & 0.9864 & 1.000 & 0.676 ($P=0.5915$) \\
+\gene{UEVLD}    & Novel lead & 4 / 12 &  24 / 92  & 1.680 & 0.8727 & 0.9864 & 1.000 & 2.334 ($P=0.9386$) \\
+\gene{PCNT}     & Novel lead & 2 / 4  &  42 / 104 & 2.208 & 0.9066 & 0.9864 & 1.000 & 1.335 ($P=0.8200$) \\
+\gene{REEP1}    & Novel lead & 1 / 4  &  36 / 148 & 2.368 & 0.9221 & 0.9864 & 1.000 & 8.273 ($P=0.9905$) \\
+\gene{SCART1}   & Novel lead & 2 / 5  &  22 / 129 & 2.380 & 0.9240 & 0.9864 & 1.000 & 5.384 ($P=0.9869$) \\
+\gene{FHAD1}    & Novel lead & 1 / 3  &  34 / 160 & 2.532 & 0.9277 & 0.9864 & 1.000 & 0.000 ($P=0.7188$) \\
+\gene{HAS2}     & Novel lead & 1 / 5  &  19 / 84  & 4.840 & 0.9746 & 0.9864 & 1.000 & 9.503 ($P=0.9911$) \\
+\gene{PTHLH}    & Novel lead & 3 / 6  &  27 / 94  & 4.688 & 0.9864 & 0.9864 & 1.000 & 1.631 ($P=0.8648$) \\
 \midrule
-\textbf{Pooled Novel ($n=12$)} & Exploratory & \textbf{21 / 82} & \textbf{528 / 1,951} & \textbf{0.983} & \textbf{0.5365} & -- & -- & \textbf{1.181 ($P=0.7590$)} \\
+\textbf{Pooled Novel ($n=22$)} & Exploratory & \textbf{26 / 144} & \textbf{937 / 3,555} & \textbf{0.757} & \textbf{0.1336} & -- & -- & \textbf{0.949 ($P=0.4928$)} \\
 \bottomrule
 \end{longtable}
 \setlength{\tabcolsep}{6pt}
@@ -510,7 +539,7 @@ Gene & Class & Alt-Stop ($\mathrm{AC}\ge 1$) & Ctrl ($\mathrm{AC}\ge 1$) & $\hat
 \section*{Supplementary Table S8: Verified Bystander-Free Frame-0-Silent / Alt-Stop Genetic Switches}
 \label{tab:s8}
 
-Because all mutations below are strictly synonymous in the canonical reading frame while introducing a termination codon inside the alternative reading frame, base editing or prime editing provides a direct orthogonal test of dual-coding function without altering the host protein sequence. Switches are reported for prioritized human loci within the $N=91$ cohort (\gene{PRRC2A}, \gene{PRRC2B}, \gene{POLG}, \gene{HTR3D}, and \gene{C1orf167}).
+Because all mutations below are strictly synonymous in the canonical reading frame while introducing a termination codon inside the alternative reading frame, base editing or prime editing provides a direct orthogonal test of dual-coding function without altering the host protein sequence. Switches are reported for prioritized human loci within the $N=108$ cohort (\gene{PRRC2A}, \gene{PRRC2B}, \gene{POLG}, \gene{HTR3D}, and \gene{C1orf167}).
 
 \begin{scriptsize}
 \setlength{\tabcolsep}{2.8pt}

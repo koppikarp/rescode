@@ -979,16 +979,15 @@ def evaluate_ctmc_dual_vs_cis(
 
     c_scr, _ = eval_ctmc_conditional_cols(
         tree_rerooted, leaf_states, unique_h, col_h_idx, pi_loc, frame_label,
-        kappa=kap_cis, gamma_cpg=gamma_cpg, eta_0=eta0_cis, eta_f=0.35, beta_f=2.0,
+        kappa=kap_cis, gamma_cpg=gamma_cpg, eta_0=eta0_cis, eta_f=0.25, beta_f=2.0,
         rate_scales=cis_rates, rate_weights=cis_weights, code=code, use_cpp=use_cpp, omega_0=omega0_cis,
     )
     sm_scr = float(np.sum(c_scr))
     if sm_scr > best_sum:
-        best_sum, best_eta, best_beta, best_cols = sm_scr, 0.35, 2.0, c_scr
+        best_sum, best_eta, best_beta, best_cols = sm_scr, 0.25, 2.0, c_scr
 
     if sm_scr > ll_cis_sum - 0.5:
-        cand_pairs = ((0.65, 2.5), (0.0, 2.5)) if sm_scr > ll_cis_sum else ((0.0, 2.5),)
-        for ef, bf in cand_pairs:
+        for ef, bf in ((0.35, 2.0), (0.65, 2.5)):
             cols_d, _ = eval_ctmc_conditional_cols(
                 tree_rerooted, leaf_states, unique_h, col_h_idx, pi_loc, frame_label,
                 kappa=kap_cis, gamma_cpg=gamma_cpg, eta_0=eta0_cis, eta_f=ef, beta_f=bf,

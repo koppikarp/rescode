@@ -10,26 +10,31 @@ def draw(fig):
     by_g = {r["gene"]: r for r in gn["per_locus"]}
     pooled = gn["pooled"]
 
+    n_ctrl = sum(1 for r in gn["per_locus"] if r["class"] != "clean_novel_human_lead")
+    n_nov = sum(1 for r in gn["per_locus"] if r["class"] == "clean_novel_human_lead")
+
     rows = [
-        ("Controls pooled (n=5)", pooled["controls_ac1"], PAL["rescode"],
+        (f"Controls pooled (n={n_ctrl})", pooled["controls_ac1"], PAL["rescode"],
          f"{pooled['controls_ac1']['obs_stop']}/{pooled['controls_ac1']['poss_stop']}"),
         ("POLG (+2, Khan 2020)", by_g["POLG"]["ac1"], PAL["rescode"],
          f"{by_g['POLG']['ac1']['obs_test']}/{by_g['POLG']['ac1']['poss_test']}"),
+        ("XBP1 (+1, Yoshida 2001)", by_g["XBP1"]["ac1"], PAL["rescode"],
+         f"{by_g['XBP1']['ac1']['obs_test']}/{by_g['XBP1']['ac1']['poss_test']}"),
         ("PRRC2A (+2, prior)", by_g["PRRC2A"]["ac1"], PAL["tard"],
          f"{by_g['PRRC2A']['ac1']['obs_test']}/{by_g['PRRC2A']['ac1']['poss_test']}"),
         ("PRRC2B (+2, prior)", by_g["PRRC2B"]["ac1"], PAL["tard"],
          f"{by_g['PRRC2B']['ac1']['obs_test']}/{by_g['PRRC2B']['ac1']['poss_test']}"),
         ("HEXD (+2, small n)", by_g["HEXD"]["ac1"], PAL["rescode"],
          f"{by_g['HEXD']['ac1']['obs_test']}/{by_g['HEXD']['ac1']['poss_test']}"),
-        ("DMPK (+1, expl.)", by_g["DMPK"]["ac1"], PAL["ochre"],
-         f"{by_g['DMPK']['ac1']['obs_test']}/{by_g['DMPK']['ac1']['poss_test']}"),
+        ("FRMPD3 (+1, expl.)", by_g["FRMPD3"]["ac1"], PAL["ochre"],
+         f"{by_g['FRMPD3']['ac1']['obs_test']}/{by_g['FRMPD3']['ac1']['poss_test']}"),
         ("C1orf167 (+1, expl.)", by_g["C1orf167"]["ac1"], PAL["ochre"],
          f"{by_g['C1orf167']['ac1']['obs_test']}/{by_g['C1orf167']['ac1']['poss_test']}"),
         ("ASXL1 (+1, expl.)", by_g["ASXL1"]["ac1"], PAL["ochre"],
          f"{by_g['ASXL1']['ac1']['obs_test']}/{by_g['ASXL1']['ac1']['poss_test']}"),
         ("HTR3D (+2, expl.)", by_g["HTR3D"]["ac1"], PAL["ochre"],
          f"{by_g['HTR3D']['ac1']['obs_test']}/{by_g['HTR3D']['ac1']['poss_test']}"),
-        ("Novel pooled (n=12)", pooled["novel_cohort_ac1"], PAL["gamma0"],
+        (f"Novel pooled (n={n_nov})", pooled["novel_cohort_ac1"], PAL["gamma0"],
          f"{pooled['novel_cohort_ac1']['obs_stop']}/{pooled['novel_cohort_ac1']['poss_stop']}"),
     ]
 
