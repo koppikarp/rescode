@@ -137,7 +137,7 @@ g_{\mathrm{Godambe}} = \min\!\left(1,\; \frac{L\,\hat{s}^2_{\mathrm{col}}}{K\,\h
 \qquad
 z_{\mathrm{block}} = \frac{\sum_{t=1}^L d_t}{\sqrt{\max\!\big(10^{-12},\; K\,\hat{s}^2_{\mathrm{block}}\big)}},
 \]
-noting minor boundary rounding across at most $L \bmod 3$ trailing columns when $L \not\equiv 0 \pmod 3$. Under exact column independence when $L \equiv 0 \pmod 3$ ($\mathrm{Var}(D_k) = 3\,\mathrm{Var}(d_t)$), $\mathrm{E}[K\,\hat{s}^2_{\mathrm{block}}] = (L/3)(3\sigma^2) = L\sigma^2$, so the variance ratio expectation equals $1.000$ identically; under positive short-range autocorrelation (overlapping triplets or conserved stems), $K\,\hat{s}^2_{\mathrm{block}} > L\,\hat{s}^2_{\mathrm{col}}$ and $g_{\mathrm{Godambe}} < 1$ deflates effective degrees of freedom proportionally. Define the complexity penalty over effective species number $N_{\mathrm{eff}}$ and 5 frames as:
+noting minor boundary rounding across at most $L \bmod 3$ trailing columns when $L \not\equiv 0 \pmod 3$. Under exact column independence when $L \equiv 0 \pmod 3$ ($\mathrm{Var}(D_k) = 3\,\mathrm{Var}(d_t)$), $\mathrm{E}[K\,\hat{s}^2_{\mathrm{block}}] = (L/3)(3\sigma^2) = L\sigma^2$, so the ratio of expectations equals $\mathrm{E}[L\,\hat{s}^2_{\mathrm{col}}] / \mathrm{E}[K\,\hat{s}^2_{\mathrm{block}}] = 1.000$ identically and the sample ratio converges to $1$ asymptotically as $K \to \infty$ (noting that for finite $K$, $\mathrm{E}[L\,\hat{s}^2_{\mathrm{col}} / (K\,\hat{s}^2_{\mathrm{block}})] > 1$ by Jensen's inequality and $\min(1, \cdot)$ truncation pulls $\mathrm{E}[g_{\mathrm{Godambe}}]$ slightly below $1$); under positive short-range autocorrelation (overlapping triplets or conserved stems), $K\,\hat{s}^2_{\mathrm{block}} > L\,\hat{s}^2_{\mathrm{col}}$ and $g_{\mathrm{Godambe}} < 1$ deflates effective degrees of freedom proportionally. Define the complexity penalty over effective species number $N_{\mathrm{eff}}$ and 5 frames as:
 \[
 \Delta\mathrm{MDL} = \frac{\Delta d}{2}\log_2 \max(N_{\mathrm{eff}}, 2) + \log_2 5 = \log_2 \max(N_{\mathrm{eff}}, 2) + \log_2 5,
 \]
@@ -164,7 +164,7 @@ On six-frame DIAMOND alignments against Swiss-Prot, Layer~1 computes log-likelih
 
 \medskip
 \noindent\textbf{Unit-Test Verification.}
-All core kernels (exact transfer-matrix recursion matching brute-force enumeration to $10^{-12}$, Theorem~2 reverse-complement symmetry, stop-alphabet flank-compatibility masking suppressing high-GC phantom stops, unbiased \texttt{ddof=1} block-variance scaling centering at $1.000$ under column independence, and exact 3-stratum CMH hypergeometric probabilities) pass $9/9$ automated unit tests in \texttt{tests/test\_rescode\_core.py}.
+All core kernels (exact transfer-matrix recursion matching brute-force enumeration to $10^{-12}$, Theorem~2 reverse-complement symmetry, stop-alphabet flank-compatibility masking suppressing high-GC phantom stops, unbiased \texttt{ddof=1} block-variance scaling whose expectation ratio equals $1.000$ under column independence, and exact 3-stratum CMH hypergeometric probabilities) pass $9/9$ automated unit tests in \texttt{tests/test\_rescode\_core.py}.
 
 \newpage
 \section*{Supplementary Table S1: Synthetic Calibration, Cis Stress Test, and Shadowing}
