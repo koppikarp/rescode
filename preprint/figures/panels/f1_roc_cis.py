@@ -43,7 +43,7 @@ def draw(fig):
     ax.plot(fz4, tz4, ":", color=PAL["ochre"], lw=1.25,
             label=r"$Z_{\mathrm{4D}}$" + f" (AUC={summ['z_4d']['roc_auc']:.2f})")
     ax.plot(fv2, tv2, "-", color=PAL["rescode"], lw=1.55,
-            label=f"RESCODE v2.1 (AUC={summ['rescode_v21']['roc_auc']:.2f})")
+            label=f"RESCODE (AUC={summ['rescode_v21']['roc_auc']:.2f})")
 
     tpr12 = float(np.mean(np.asarray(p_v2) >= 12.0))
     fpr12 = float(np.mean(np.asarray(n_v2) >= 12.0))

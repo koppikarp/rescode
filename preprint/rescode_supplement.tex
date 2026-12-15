@@ -40,7 +40,7 @@
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
-\fancyhead[L]{\footnotesize\color{black}Koppikar (2026) \textbar\ Supplementary Information (RESCODE v2.1)}
+\fancyhead[L]{\footnotesize\color{black}Koppikar (2026) \textbar\ Supplementary Information (RESCODE)}
 \fancyhead[R]{\footnotesize\color{black}Supplementary Information}
 \fancyfoot[C]{\footnotesize\color{black}S\thepage\ / S\pageref{LastPage}}
 
@@ -66,8 +66,8 @@ Code Availability: \url{https://github.com/koppikarp/rescode}\par}
 \section*{Contents}
 \begin{itemize}
   \item \textbf{Supplementary Note S1:} Formal mathematical proofs of Theorems~1--4, Corollary~1b, Missing-At-Random (MAR) flank-stop-profile masking, unbiased Bessel-corrected Godambe scaling, and Layer~1 ($\GammaCode$) generative channels.
-  \item \textbf{Supplementary Table S1:} v2.1 synthetic calibration (dinucleotide transfer-matrix vs.\ Monte Carlo runtimes, $+1$ and $+2$ cis-RNA stress tests, power horizon, and conditioned Theorem~2 shadowing).
-  \item \textbf{Supplementary Table S2:} Head-to-head Gate~2B benchmark across RESCODE v2.1, unmodified published \texttt{OLGenie.pl} (2,000 codon bootstraps), and 4D synonymous conservation ($Z_{4\mathrm{D}}$) across 51 curated loci plus 100 real exon-reversed decoys.
+  \item \textbf{Supplementary Table S1:} Synthetic calibration (dinucleotide transfer-matrix vs.\ Monte Carlo runtimes, $+1$ and $+2$ cis-RNA stress tests, power horizon, and conditioned Theorem~2 shadowing).
+  \item \textbf{Supplementary Table S2:} Head-to-head Gate~2B benchmark across RESCODE, unmodified published \texttt{OLGenie.pl} (2,000 codon bootstraps), and 4D synonymous conservation ($Z_{4\mathrm{D}}$) across 51 curated loci plus 100 real exon-reversed decoys.
   \item \textbf{Supplementary Table S3:} Gate~2A balanced 8-clade vs.\ 35-negative benchmark against unmodified \texttt{Codetta} (HMMER 3.4, \texttt{Pfam-A\_enone.hmm}) and the internal DIAMOND Triplet-LG ablation, alongside Layer~1 genome-wide scans across 708 prokaryotes and 4,279 INPHARED phages.
   \item \textbf{Supplementary Table S4:} Complete Layer~2 ($\GammaDual$) prokaryotic ($N=18$) and INPHARED bacteriophage ($N=8$) Star-MSA dual-coding hits ($\LambdaStar \ge 10\,$bits) plus \spname{Arch-1} C5-MTase controls.
   \item \textbf{Supplementary Table S5:} Real-data exon-codon-reversed empirical decoy FDR curves across 1,000 human decoys versus 20,919 human transcripts.
@@ -80,7 +80,7 @@ Code Availability: \url{https://github.com/koppikarp/rescode}\par}
 \section*{Supplementary Note S1: Formal Mathematical Proofs and Layer Specifications}
 \label{note:s1}
 
-RESCODE v2.1 replaces heuristic aggregation with two domain-appropriate generative models: Layer~1 ($\GammaCode$) audits translation-table integrity and reading-frame shifts using six-frame DIAMOND alignments against Swiss-Prot, while Layer~2 ($\GammaDual$) audits overlapping coding frames inside multi-species codon alignments and human population polymorphism data. Both layers share normalized log-likelihood ratio ($\log_2$, bits) units penalized for discrete hypothesis testing.
+RESCODE replaces heuristic aggregation with two domain-appropriate generative models: Layer~1 ($\GammaCode$) audits translation-table integrity and reading-frame shifts using six-frame DIAMOND alignments against Swiss-Prot, while Layer~2 ($\GammaDual$) audits overlapping coding frames inside multi-species codon alignments and human population polymorphism data. Both layers share normalized log-likelihood ratio ($\log_2$, bits) units penalized for discrete hypothesis testing.
 
 \medskip
 \noindent\textbf{Theorem 1 (Dinucleotide-Coupled Boltzmann Transfer-Matrix Null).}
@@ -167,12 +167,12 @@ On six-frame DIAMOND alignments against Swiss-Prot, Layer~1 computes log-likelih
 All core kernels (exact transfer-matrix recursion matching brute-force enumeration to $10^{-12}$, Theorem~2 reverse-complement symmetry, MAR flank-stop-profile masking suppressing high-GC phantom stops, unbiased \texttt{ddof=1} Godambe variance scaling centering at $1.000$ under column independence, and exact 3-stratum CMH hypergeometric probabilities) pass $9/9$ automated unit tests in \texttt{tests/test\_rescode\_core.py}.
 
 \newpage
-\section*{Supplementary Table S1: v2.1 Synthetic Calibration, Cis Stress Test, and Shadowing}
+\section*{Supplementary Table S1: Synthetic Calibration, Cis Stress Test, and Shadowing}
 \label{tab:s1}
 
 \begin{table}[h!]
 \centering
-\caption{\textbf{Part A: Exact Dinucleotide Transfer Matrix (TM) vs.\ Monte Carlo (MC, $R=10^5$) Speed and Precision (\texttt{v2\_synthetic\_calibration.json}).}}
+\caption{\textbf{Part A: Exact Dinucleotide Transfer Matrix (TM) vs.\ Monte Carlo (MC, $R=10^5$) Speed and Precision.}}
 \small
 \begin{tabular}{@{}rrrrrr@{}}
 \toprule
@@ -238,16 +238,16 @@ Simulated $+1$ Selection ($-0$ mirror, $n=80$)      & 2.00 (med) / 2.40 (mean) &
 \end{table}
 
 \newpage
-\section*{Supplementary Table S2: Head-to-Head Gate 2B Benchmark (RESCODE v2.1 vs.\ Published \texttt{OLGenie.pl} and Z\_4D)}
+\section*{Supplementary Table S2: Head-to-Head Gate 2B Benchmark (RESCODE vs.\ Published \texttt{OLGenie.pl} and Z\_4D)}
 \label{tab:s2}
 
-Published baselines were executed directly from unmodified upstream software using exact codon-bootstrap settings (\texttt{chasewnelson/OLGenie} commit \texttt{16d074a}, \texttt{OLGenie.pl} with \texttt{--bootstrap\_reps=2000} evaluated frame-aware over exact target coordinates) alongside a 4D synonymous conservation baseline ($Z_{4\mathrm{D}}$). The 7 canonical prokaryotic hard negatives are \texttt{COBT}, \texttt{ARGJ}, \texttt{ATPG}, \texttt{BFR}, \texttt{NIFK}, \texttt{REX}, and \texttt{C5MT\_Controls}. RESCODE v2.1 achieved a mean per-gene runtime of $543.02\,$ms versus $16,458.06\,$ms for \texttt{OLGenie.pl} ($30.3\times$ speedup).
+Published baselines were executed directly from unmodified upstream software using exact codon-bootstrap settings (\texttt{chasewnelson/OLGenie} commit \texttt{16d074a}, \texttt{OLGenie.pl} with \texttt{--bootstrap\_reps=2000} evaluated frame-aware over exact target coordinates) alongside a 4D synonymous conservation baseline ($Z_{4\mathrm{D}}$). The 7 canonical prokaryotic hard negatives are \texttt{COBT}, \texttt{ARGJ}, \texttt{ATPG}, \texttt{BFR}, \texttt{NIFK}, \texttt{REX}, and \texttt{C5MT\_Controls}. RESCODE achieved a mean per-gene runtime of $543.02\,$ms versus $16,458.06\,$ms for \texttt{OLGenie.pl} ($30.3\times$ speedup).
 
 \begin{scriptsize}
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{@{}llllrrrrrr@{}}
 \toprule
-Group & Locus & Truth & v2.1 Frame [iv] & $\LambdaStar$ (bits) & $\ell_{\mathrm{MRF}}$ & $\ell_{\mathrm{CTMC,eff}}$ & $z_{\mathrm{block}}$ & \texttt{OLGenie.pl} $Z$ & $Z_{4\mathrm{D}}$ \\
+Group & Locus & Truth & RESCODE Frame [iv] & $\LambdaStar$ (bits) & $\ell_{\mathrm{MRF}}$ & $\ell_{\mathrm{CTMC,eff}}$ & $z_{\mathrm{block}}$ & \texttt{OLGenie.pl} $Z$ & $Z_{4\mathrm{D}}$ \\
 \midrule
 \endhead
 Pub.\ Conserved & \gene{HEXD} & $+2$ & $+2$ [361--508] & \textbf{142.69} & 1.39 & 145.82 & 3.72 & 12.90 & 4.05 \\
@@ -299,7 +299,7 @@ Diag.\ $\Delta_{4\mathrm{D}}$ & \texttt{ZRAR, HYFB, SCPB} & None & $+2/-1/-0$ & 
 \multicolumn{2}{@{}l}{\textbf{Summary AUCs (vs.\ 34 Hard Negatives)}} & \multicolumn{4}{l}{Published Conserved ($n=6$): RESCODE \textbf{0.9069}} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5049 \textbar\ $Z_{4\mathrm{D}}$ \textbf{0.9216}} \\
 \multicolumn{2}{@{}l}{} & \multicolumn{4}{l}{All Conserved ($n=9$): RESCODE 0.8137} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5752 \textbar\ $Z_{4\mathrm{D}}$ \textbf{0.9412}} \\
 \multicolumn{2}{@{}l}{} & \multicolumn{4}{l}{All Positives ($n=14$): RESCODE 0.5914} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 0.5378 \textbar\ $Z_{4\mathrm{D}}$ 0.6933} \\
-\multicolumn{2}{@{}l}{\textbf{100 Random Exon-Reversed Decoys}} & \multicolumn{4}{l}{RESCODE v2.1: \textbf{0/100} $\ge 10\,$b (max 8.721)} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 73/100 \textbar\ $Z_{4\mathrm{D}}$ 1/100} \\
+\multicolumn{2}{@{}l}{\textbf{100 Random Exon-Reversed Decoys}} & \multicolumn{4}{l}{RESCODE: \textbf{0/100} $\ge 10\,$b (max 8.721)} & \multicolumn{4}{l}{\texttt{OLGenie.pl} 73/100 \textbar\ $Z_{4\mathrm{D}}$ 1/100} \\
 \bottomrule
 \end{longtable}
 \setlength{\tabcolsep}{6pt}
@@ -315,7 +315,7 @@ Published \texttt{Codetta} (commit \texttt{863359e}) was executed directly via \
 \setlength{\tabcolsep}{2.8pt}
 \begin{longtable}{@{}llp{1.65cm}p{3.2cm}rrrr@{}}
 \toprule
-Cohort / Clade & Accession & Class & Label / Notes & RESCODE v2.1 & Ablation & \texttt{Codetta} Max & \texttt{Codetta} Call \\
+Cohort / Clade & Accession & Class & Label / Notes & RESCODE & Ablation & \texttt{Codetta} Max & \texttt{Codetta} Call \\
 \midrule
 \endhead
 \multicolumn{8}{@{}l}{\textbf{Part A: Balanced 8 Non-Pseudoreplicated Positive Clades}} \\
@@ -354,7 +354,7 @@ Phage \texttt{SVU28974..SPVDNA} & 4 Spiroplasma phages & Stop$\to$Sense & \textt
 \section*{Supplementary Table S4: Layer 2 (Gamma\_dual) Prokaryotic and INPHARED Phage Star-MSA Hits (10 Bits or Above)}
 \label{tab:s4}
 
-Under v2.1 MAR flank-stop-profile masking, previously inflated negative-$\Delta_{4\mathrm{D}}$ loci (\texttt{ZRAR} $-5.70\,$b, \texttt{HYFB} $-5.07\,$b, \texttt{SCPB} $-5.04\,$b) are eliminated cleanly. All surviving Star-MSA candidates clearing $\LambdaStar \ge 10\,$bits are tabulated below alongside the \spname{Arch-1} C5-MTase blind scan.
+Under MAR flank-stop-profile masking, previously inflated negative-$\Delta_{4\mathrm{D}}$ loci (\texttt{ZRAR} $-5.70\,$b, \texttt{HYFB} $-5.07\,$b, \texttt{SCPB} $-5.04\,$b) are eliminated cleanly. All surviving Star-MSA candidates clearing $\LambdaStar \ge 10\,$bits are tabulated below alongside the \spname{Arch-1} C5-MTase blind scan.
 
 \begin{small}
 \begin{longtable}{@{}llrrrrrr@{}}
@@ -403,7 +403,7 @@ Domain / Family & Representative ID & $N_{\mathrm{genomes}}$ & Frame [iv] (aa) &
 \section*{Supplementary Table S5: Real-Data Exon-Reversed Empirical Decoy Calibration (1,000 Decoys)}
 \label{tab:s5}
 
-Empirical false-discovery calibration compares the unique human gene hit counts among $20,919$ audited GENCODE transcripts against $1,000$ structure-preserving exon-codon-reversed real decoys evaluated identically through the v2.1 transfer-matrix, MAR-CTMC, and Kadane scanning pipeline. Only one sense decoy cleared $\LambdaStar \ge 15\,$bits (\gene{RBFOX2}, \texttt{ENST00000627872.2}, $+2$, $52\,$aa, $\LambdaStar=74.91\,$b, $z_{\mathrm{block}}=3.33$, $\Delta_{4\mathrm{D}}=0.377$, reflecting an authentic cassette-exon reading-frame transition). Four antisense decoys cleared $\ge 20\,$bits (\gene{CRTAC1} $35.72\,$b, \gene{BRD2} $29.01\,$b, \gene{DDX17} $26.57\,$b, \gene{JUP} $22.38\,$b), yielding elevated empirical FDR in antisense frames.
+Empirical false-discovery calibration compares the unique human gene hit counts among $20,919$ audited GENCODE transcripts against $1,000$ structure-preserving exon-codon-reversed real decoys evaluated identically through the transfer-matrix, MAR-CTMC, and Kadane scanning pipeline. Only one sense decoy cleared $\LambdaStar \ge 15\,$bits (\gene{RBFOX2}, \texttt{ENST00000627872.2}, $+2$, $52\,$aa, $\LambdaStar=74.91\,$b, $z_{\mathrm{block}}=3.33$, $\Delta_{4\mathrm{D}}=0.377$, reflecting an authentic cassette-exon reading-frame transition). Four antisense decoys cleared $\ge 20\,$bits (\gene{CRTAC1} $35.72\,$b, \gene{BRD2} $29.01\,$b, \gene{DDX17} $26.57\,$b, \gene{JUP} $22.38\,$b), yielding elevated empirical FDR in antisense frames.
 
 \begin{table}[h!]
 \centering
@@ -510,7 +510,7 @@ Gene & Class & Alt-Stop ($\mathrm{AC}\ge 1$) & Ctrl ($\mathrm{AC}\ge 1$) & $\hat
 \section*{Supplementary Table S8: Verified Bystander-Free Frame-0-Silent / Alt-Stop Genetic Switches}
 \label{tab:s8}
 
-Because all mutations below are strictly synonymous in the canonical reading frame while introducing a termination codon inside the alternative reading frame, base editing or prime editing provides a direct orthogonal test of dual-coding function without altering the host protein sequence. Following v2.1 recalibration, switches are reported exclusively for surviving prioritized human loci within the $N=91$ cohort (\gene{PRRC2A}, \gene{PRRC2B}, \gene{POLG}, \gene{HTR3D}, and \gene{C1orf167}); prior v2 exploratory leads eliminated under MAR flank masking are excluded.
+Because all mutations below are strictly synonymous in the canonical reading frame while introducing a termination codon inside the alternative reading frame, base editing or prime editing provides a direct orthogonal test of dual-coding function without altering the host protein sequence. Switches are reported for prioritized human loci within the $N=91$ cohort (\gene{PRRC2A}, \gene{PRRC2B}, \gene{POLG}, \gene{HTR3D}, and \gene{C1orf167}).
 
 \begin{scriptsize}
 \setlength{\tabcolsep}{2.8pt}

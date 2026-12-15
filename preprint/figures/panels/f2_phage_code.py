@@ -29,14 +29,14 @@ def draw(fig):
     for yi, (lbl, v2v, v1v, col) in enumerate(rows):
         if v1v is not None:
             ax.scatter([v1v], [yi], facecolors="none", edgecolors=PAL["cis"], s=24, linewidths=1.0, zorder=5,
-                       label="v1 false positive" if yi == 0 else None)
-            ax.text(v1v + 9, yi, f"v2.1: 0.0b (v1: {v1v:.1f}b)", va="center", fontsize=5.1, color=PAL["ink"])
+                       label="Unconditioned null FP" if yi == 0 else None)
+            ax.text(v1v + 9, yi, f"RESCODE: 0.0b (uncond.: {v1v:.1f}b)", va="center", fontsize=5.0, color=PAL["ink"])
         else:
             ax.text(v2v + 4, yi, f"{v2v:.1f}b", va="center", fontsize=5.4, fontweight="bold", color=PAL["ink"])
 
     ax.set_yticks(y)
     ax.set_yticklabels([r[0] for r in rows], fontsize=5.4, color=PAL["ink"])
-    ax.set_xlim(0, 410)
+    ax.set_xlim(0, 445)
     ax.set_xlabel(r"$\Gamma_{\mathrm{code}}$ MDL bit savings across 4,279 phages", fontsize=6.6, color=PAL["ink"])
     ax.tick_params(axis="x", labelsize=6.0, colors=PAL["ink"])
     ax.axvline(15, ls="--", color=PAL["rule"], lw=0.65)

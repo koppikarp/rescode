@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use RESCODE in your research, please cite this software and the accompanying preprint."
-title: "A Unified Statistical Framework Audits Genome Annotations for Hidden Decoding Rules"
+title: "A Two-Layer Generative Auditing Suite Exposes Hidden Decoding Rules Across Domains"
 authors:
   - family-names: "Koppikar"
     given-names: "Pratik"

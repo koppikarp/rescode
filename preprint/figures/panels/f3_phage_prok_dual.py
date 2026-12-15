@@ -11,7 +11,7 @@ def draw(fig):
     g2_map = {r["name"]: float(r["v21_lambda_star"]) for r in g2b}
 
     items = [
-        ("C5-MTase Ctrls (0/26)", g2_map.get("C5MT_Controls", 0.0), PAL["gamma0"], "v2.1 rejected"),
+        ("C5-MTase Ctrls (0/26)", g2_map.get("C5MT_Controls", 0.0), PAL["gamma0"], "rejected"),
     ]
 
     ph_map = {}
@@ -43,8 +43,8 @@ def draw(fig):
     for key, disp in (
         ("ZRAR", "ZRAR (MAR neg.-4D)"),
         ("SCPB", "SCPB (MAR neg.-4D)"),
-        ("VG28", "VG28 (v1: 73.4b)"),
-        ("COBT", "COBT (v1: 67.7b)"),
+        ("VG28", "VG28 (high-GC neg.)"),
+        ("COBT", "COBT (high-GC neg.)"),
     ):
         items.append((disp, g2_map.get(key, 0.0), PAL["gamma0"], "MAR rejected"))
 

@@ -44,7 +44,7 @@ def draw(fig):
     }
 
     methods = [
-        ("v21", r"RESCODE v2.1 ($\geq 12$b)", PAL["rescode"]),
+        ("v21", r"RESCODE ($\geq 12$b)", PAL["rescode"]),
         ("z4d", r"$Z_{\mathrm{4D}}$ ($z\geq 2.33$)", PAL["ochre"]),
         ("olg", r"OLGenie.pl ($z\geq 2.33$)", PAL["cis"]),
     ]

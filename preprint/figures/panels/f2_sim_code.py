@@ -30,7 +30,7 @@ def draw(fig):
     v2_vals = [m[1] for m in metrics]
     cod_vals = [m[2] for m in metrics]
 
-    ax.bar(x - w / 2, v2_vals, width=w, color=PAL["rescode"], label="RESCODE v2.1")
+    ax.bar(x - w / 2, v2_vals, width=w, color=PAL["rescode"], label="RESCODE")
     ax.bar(x + w / 2, cod_vals, width=w, color=PAL["gamma0"], label="Codetta (Pfam)")
 
     for xi, (vv, cv) in enumerate(zip(v2_vals, cod_vals)):
