@@ -1,15 +1,4 @@
-\documentclass[10pt,letterpaper]{article}
-
-\usepackage[letterpaper,left=0.65in,right=0.65in,top=0.72in,bottom=0.72in,headheight=19pt]{geometry}
-\usepackage{amsmath}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{longtable}
-\usepackage{array}
-\usepackage{xcolor}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{lastpage}
+\documentclass[10pt]{article}
 
 \newif\ifunicodeengine
 \ifdefined\XeTeXrevision\unicodeenginetrue\fi
@@ -17,64 +6,36 @@
 
 \ifunicodeengine
   \usepackage{fontspec}
-  \IfFontExistsTF{Helvetica}{
-    \setmainfont{Helvetica}[
-      Scale=0.92,
-      BoldFont={Helvetica Bold},
-      ItalicFont={Helvetica Oblique},
-      BoldItalicFont={Helvetica Bold Oblique}
-    ]
-    \setsansfont{Helvetica}[Scale=0.92]
+  \IfFontExistsTF{Latin Modern Roman}{
+    \setmainfont{Latin Modern Roman}
   }{
-    \IfFontExistsTF{TeX Gyre Heros}{
-      \setmainfont{TeX Gyre Heros}[Scale=0.91]
-      \setsansfont{TeX Gyre Heros}[Scale=0.91]
-    }{
-      \setmainfont{Liberation Sans}[Scale=0.91]
-      \setsansfont{Liberation Sans}[Scale=0.91]
-    }
+    \setmainfont{Times New Roman}
+    \DeclareMathSizes{12}{10}{7}{5}
+    \DeclareMathSizes{14.4}{10}{7}{5}
+    \DeclareMathSizes{17.28}{10}{7}{5}
   }
-  \IfFontExistsTF{Menlo}{
-    \setmonofont{Menlo}[Scale=0.80]
+  \IfFontExistsTF{Latin Modern Mono}{
+    \setmonofont{Latin Modern Mono}[Scale=0.90]
   }{
-    \IfFontExistsTF{DejaVu Sans Mono}{
-      \setmonofont{DejaVu Sans Mono}[Scale=0.76]
-    }{
-      \setmonofont{TeX Gyre Cursor}[Scale=0.82]
-    }
+    \setmonofont{Menlo}[Scale=0.82]
   }
 \else
   \ifdefined\pdfminorversion\pdfminorversion=7\fi
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
-  \usepackage[scaled=0.91]{helvet}
-  \renewcommand{\familydefault}{\sfdefault}
-  \usepackage[scaled=0.82]{inconsolata}
+  \usepackage{lmodern}
 \fi
 
-\usepackage[hidelinks]{hyperref}
+\usepackage[margin=0.75in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 \urlstyle{same}
-
-\linespread{1.08}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{4pt}
-\setlength{\emergencystretch}{3em}
-\definecolor{RuleGray}{HTML}{BDBDBD}
-\color{black}
-
-\titleformat{\section}
-  {\fontsize{11.5}{14}\selectfont\bfseries\color{black}}
-  {}{0pt}{}
-  [\vspace{-3pt}\textcolor{RuleGray}{\rule{\textwidth}{0.5pt}}]
-\titlespacing*{\section}{0pt}{12pt}{6pt}
-
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
-\fancyhead[L]{\footnotesize\color{black}Koppikar (2026) \textbar\ Supplementary Information (RESCODE)}
-\fancyhead[R]{\footnotesize\color{black}Supplementary Information}
-\fancyfoot[C]{\footnotesize\color{black}S\thepage\ / S\pageref{LastPage}}
+\emergencystretch=1.5em
 
 \newcommand{\gene}[1]{\textit{#1}}
 \newcommand{\spname}[1]{\textit{#1}}
@@ -84,16 +45,17 @@
 \newcommand{\GammaCis}{\Gamma_{\mathrm{cis}}}
 \newcommand{\LambdaStar}{\Lambda^{*}}
 
-\begin{document}
+\title{\textbf{Supplementary Information: A Two-Layer Generative Auditing Suite Exposes Hidden Decoding Rules Across Domains}}
+\author{
+  Pratik Koppikar\\
+  \small University of Cambridge, Cambridge, United Kingdom\\
+  \small Correspondence: \href{mailto:psk34@cam.ac.uk}{psk34@cam.ac.uk}; ORCID: \href{https://orcid.org/0000-0001-5089-5584}{0000-0001-5089-5584}\\
+  \small Code Availability: \url{https://github.com/koppikarp/rescode}
+}
+\date{}
 
-\noindent{\fontsize{13.5}{17}\selectfont\bfseries\color{black}\raggedright
-Supplementary Information\\[3pt]
-A Two-Layer Generative Auditing Suite Exposes Hidden Decoding Rules Across Domains\par}
-\vspace{4pt}
-\noindent{\small Pratik Koppikar\textsuperscript{1,*} \;\textbar\; \textsuperscript{1}University of Cambridge, Cambridge, United Kingdom \;\textbar\; \href{mailto:psk34@cam.ac.uk}{psk34@cam.ac.uk} \;\textbar\; ORCID: \href{https://orcid.org/0000-0001-5089-5584}{0000-0001-5089-5584}\\
-Code Availability: \url{https://github.com/koppikarp/rescode}\par}
-\vspace{3pt}
-\noindent{\color{RuleGray}\rule{\textwidth}{0.7pt}}
+\begin{document}
+\maketitle
 
 \section*{Contents}
 \begin{itemize}
@@ -273,7 +235,7 @@ Simulated $+1$ Selection ($-0$ mirror, $n=80$)      & 2.00 (med) / 2.40 (mean) &
 \section*{Supplementary Table S2: Head-to-Head Gate 2B Benchmark (RESCODE vs.\ Published \texttt{OLGenie.pl} and Z\_4D)}
 \label{tab:s2}
 
-Published baselines were executed directly from unmodified upstream software using exact codon-bootstrap settings (\texttt{chasewnelson/OLGenie} commit \texttt{16d074a}, \texttt{OLGenie.pl} with \texttt{--bootstrap\_reps=2000} evaluated frame-aware over exact target coordinates) alongside a 4D synonymous conservation baseline ($Z_{4\mathrm{D}}$). The 7 canonical prokaryotic hard negatives are \texttt{COBT}, \texttt{ARGJ}, \texttt{ATPG}, \texttt{BFR}, \texttt{NIFK}, \texttt{REX}, and \texttt{C5MT\_Controls}. Under parallel worker evaluation across the full panel, RESCODE achieved a mean per-gene runtime of $1,778.19\,$ms versus $47,204.68\,$ms for \texttt{OLGenie.pl} ($26.5\times$ speedup; $Z_{4\mathrm{D}}$ averaged $44.05\,$ms). Note that \texttt{TMTC1} scores \texttt{OLGenie.pl} $Z=3.05$ ($\ge 2.33$) and $Z_{4\mathrm{D}}=1.80$ ($<2.33$), while \gene{SVEP1} ($+2$ [3--182], $GC_3=0.849$) is properly grouped with Exon-1 CpG negatives.
+Published baselines were executed directly from unmodified upstream software using exact codon-bootstrap settings (upstream repository \texttt{chasewnelson/\allowbreak OLGenie}, commit \texttt{16d074a}, \texttt{OLGenie.pl} with \texttt{-{}-bootstrap\_\allowbreak reps=\allowbreak 2000} evaluated frame-aware over exact target coordinates) alongside a 4D synonymous conservation baseline ($Z_{4\mathrm{D}}$). The 7 canonical prokaryotic hard negatives are \texttt{COBT}, \texttt{ARGJ}, \texttt{ATPG}, \texttt{BFR}, \texttt{NIFK}, \texttt{REX}, and \texttt{C5MT\_\allowbreak Controls}. Under parallel worker evaluation across the full panel, RESCODE achieved a mean per-gene runtime of $1,778.19\,$ms versus $47,204.68\,$ms for \texttt{OLGenie.pl} ($26.5\times$ speedup; $Z_{4\mathrm{D}}$ averaged $44.05\,$ms). Note that \texttt{TMTC1} scores \texttt{OLGenie.pl} $Z=3.05$ ($\ge 2.33$) and $Z_{4\mathrm{D}}=1.80$ ($<2.33$), while \gene{SVEP1} ($+2$ [3--182], $GC_3=0.849$) is properly grouped with Exon-1 CpG negatives.
 
 \begin{scriptsize}
 \setlength{\tabcolsep}{3pt}
@@ -391,7 +353,7 @@ Phage \texttt{SVU28974..SPVDNA} & 4 Spiroplasma phages & Stop$\to$Sense & \textt
 
 Under stop-alphabet flank-compatibility masking, previously inflated negative-$\Delta_{4\mathrm{D}}$ loci (\texttt{ZRAR} $-5.70\,$b, \texttt{HYFB} $-5.07\,$b, \texttt{SCPB} $-5.04\,$b) are eliminated cleanly, and Theorem~2 shadow ranking restores \spname{Arch-1} C5-MTase $+1$ as top blind hit ($36.61\,$b). Across the remaining prokaryotic ($N=27$) and INPHARED phage ($N=11$) Star-MSA candidates clearing $\LambdaStar \ge 10\,$bits, representative sense and antisense hits are tabulated below; note transparently that \texttt{PEPD} ($\Delta_{4\mathrm{D}}=-0.072$) and \texttt{YNEN} ($\Delta_{4\mathrm{D}}=-0.078$), along with several antisense loci, still retain negative fourfold-degenerate synonymous constraint and require experimental validation.
 
-\begin{small}
+\begin{scriptsize}\setlength{\tabcolsep}{3.5pt}
 \begin{longtable}{@{}llrrrrrr@{}}
 \toprule
 Domain / Family & Representative ID & $N_{\mathrm{genomes}}$ & Frame [iv] (aa) & $\LambdaStar$ (bits) & $\ell_{\mathrm{MRF}}$ & $\ell_{\mathrm{CTMC,eff}}$ & $\Delta_{4\mathrm{D}}$ \\
@@ -431,10 +393,10 @@ Domain / Family & Representative ID & $N_{\mathrm{genomes}}$ & Frame [iv] (aa) &
 \midrule
 \multicolumn{8}{@{}l}{\textbf{\spname{Arch-1} C5-MTase Blind Audit vs.\ Non-MTase Controls}} \\
 \texttt{C5MT\_Arch1} (blind \#1) & Synthetic Star-MSA & -- & $+1$ [30--183] (153) & \textbf{36.61} & 15.65 & 26.34 & 0.203 \\
-\texttt{C5MT\_Controls} (7 families) & Unrelated Star-MSAs & -- & None & 0.00 & 0.00 & 0.00 & 0.000 \\
+\texttt{C5MT\_\allowbreak Controls} (7 families) & Unrelated Star-MSAs & -- & None & 0.00 & 0.00 & 0.00 & 0.000 \\
 \bottomrule
 \end{longtable}
-\end{small}
+\end{scriptsize}
 
 \newpage
 \section*{Supplementary Table S5: Real-Data 1:1 Matched Exon-Reversed Empirical Decoy Calibration (20,919 Decoys)}
@@ -517,7 +479,7 @@ Class / Gene & Transcript & Frame [iv] (aa) & $\LambdaStar$ & $\ell_{\mathrm{MRF
 \noindent{\footnotesize $^\dagger$\gene{COL11A2} (\texttt{ENST00000383087.6}) maps exclusively to MHC alternate haplotype contig \texttt{chr6\_GL000251v2\_alt} and is excluded from primary-chromosome gnomAD v4.1 querying.}
 
 \newpage
-\section*{Supplementary Table S7: Complete Theorem 4 gnomAD v4.1 Exact 3-Stratum CMH Cohort Audit}
+\section*{Supplementary Table S7: Theorem 4 gnomAD v4.1 Exact 3-Stratum CMH Cohort Audit}
 \label{tab:s7}
 
 All 6 control/preprint loci and all 22 primary-chromosome exploratory candidates were queried in gnomAD v4.1 ($0$ reference mismatches across all sites). Benjamini-Hochberg $q$-values and Bonferroni $P$-values are computed across the 22 exploratory novel loci. While known purifying controls (\gene{PRRC2A}, \gene{PRRC2B}, \gene{POLG}) exhibit strong selective depletion of alt-nonsense polymorphism (pooled across $n=6$ controls: $\hat{\psi}_{\mathrm{MLE}} = 0.286$, $95\%$ CI $0.139$--$0.549$, $P = 1.71 \times 10^{-5}$), the exploratory 22-gene novel cohort is collectively indistinguishable from neutral variation ($\hat{\psi}_{\mathrm{MLE}} = 0.757$, $95\%$ CI $0.462$--$1.201$, $P = 0.1336$, $0/22$ BH-significant).

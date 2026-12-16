@@ -1,22 +1,4 @@
-\documentclass[10pt,letterpaper]{article}
-
-% ============================================================================
-% Preprint Layout (Overleaf pdfLaTeX / XeLaTeX / LuaLaTeX & Tectonic)
-% Cross-engine Helvetica/Heros + Menlo/Inconsolata typography
-% ============================================================================
-\usepackage[letterpaper,left=0.82in,right=0.82in,top=0.74in,bottom=0.74in,headheight=19pt]{geometry}
-\usepackage{amsmath}
-\usepackage{graphicx}
-\graphicspath{{./}{figures/rendered/}{preprint/figures/rendered/}}
-\usepackage{booktabs}
-\usepackage{array}
-\usepackage{tabularx}
-\usepackage{xcolor}
-\usepackage{caption}
-\usepackage{titlesec}
-\usepackage{fancyhdr}
-\usepackage{lastpage}
-\usepackage{enumitem}
+\documentclass[10pt]{article}
 
 \newif\ifunicodeengine
 \ifdefined\XeTeXrevision\unicodeenginetrue\fi
@@ -24,90 +6,40 @@
 
 \ifunicodeengine
   \usepackage{fontspec}
-  \IfFontExistsTF{Helvetica}{
-    \setmainfont{Helvetica}[
-      Scale=0.96,
-      BoldFont={Helvetica Bold},
-      ItalicFont={Helvetica Oblique},
-      BoldItalicFont={Helvetica Bold Oblique}
-    ]
-    \setsansfont{Helvetica}[Scale=0.96]
+  \IfFontExistsTF{Latin Modern Roman}{
+    \setmainfont{Latin Modern Roman}
   }{
-    \IfFontExistsTF{TeX Gyre Heros}{
-      \setmainfont{TeX Gyre Heros}[Scale=0.94]
-      \setsansfont{TeX Gyre Heros}[Scale=0.94]
-    }{
-      \setmainfont{Liberation Sans}[Scale=0.94]
-      \setsansfont{Liberation Sans}[Scale=0.94]
-    }
+    \setmainfont{Times New Roman}
+    \DeclareMathSizes{12}{10}{7}{5}
+    \DeclareMathSizes{14.4}{10}{7}{5}
+    \DeclareMathSizes{17.28}{10}{7}{5}
   }
-  \IfFontExistsTF{Menlo}{
-    \setmonofont{Menlo}[Scale=0.82]
+  \IfFontExistsTF{Latin Modern Mono}{
+    \setmonofont{Latin Modern Mono}[Scale=0.90]
   }{
-    \IfFontExistsTF{DejaVu Sans Mono}{
-      \setmonofont{DejaVu Sans Mono}[Scale=0.78]
-    }{
-      \setmonofont{TeX Gyre Cursor}[Scale=0.84]
-    }
+    \setmonofont{Menlo}[Scale=0.82]
   }
 \else
   \ifdefined\pdfminorversion\pdfminorversion=7\fi
   \usepackage[T1]{fontenc}
   \usepackage[utf8]{inputenc}
-  \usepackage[scaled=0.94]{helvet}
-  \renewcommand{\familydefault}{\sfdefault}
-  \usepackage[scaled=0.84]{inconsolata}
+  \usepackage{lmodern}
 \fi
 
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{./}{figures/rendered/}{preprint/figures/rendered/}}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage[labelfont=bf,font=small]{caption}
+\usepackage{enumitem}
 \usepackage{microtype}
-\usepackage[hidelinks]{hyperref}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
 \urlstyle{same}
-
-\linespread{1.11}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{4.4pt}
-\setlength{\emergencystretch}{3em}
-\renewcommand{\topfraction}{0.88}
-\renewcommand{\bottomfraction}{0.80}
-\renewcommand{\textfraction}{0.08}
-\renewcommand{\floatpagefraction}{0.80}
-
-\definecolor{RuleGray}{HTML}{BDBDBD}
-\color{black}
-
-\titleformat{\section}
-  {\fontsize{12.2}{15}\selectfont\bfseries\color{black}}
-  {\thesection.}{0.5em}{}
-  [\vspace{-3pt}\textcolor{RuleGray}{\rule{\textwidth}{0.5pt}}]
-\titlespacing*{\section}{0pt}{14pt}{6pt}
-
-\titleformat{\subsection}
-  {\fontsize{10.8}{13.5}\selectfont\bfseries\color{black}}
-  {\thesubsection}{0.55em}{}
-\titlespacing*{\subsection}{0pt}{10pt}{3.5pt}
-
-\captionsetup{
-  font={small,sf,color=black},
-  labelfont={bf,color=black},
-  labelsep=period,
-  skip=6pt,
-  justification=raggedright,
-  singlelinecheck=false
-}
-
-\pagestyle{fancy}
-\fancyhf{}
-\renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{RuleGray}\leaders\hrule height \headrulewidth\hfill}}
-\fancyhead[L]{\footnotesize\color{black}Koppikar (2026) \textbar\ Auditing Genome Annotations for Hidden Decoding Rules (RESCODE)}
-\fancyhead[R]{\footnotesize\color{black}Preprint}
-\fancyfoot[C]{\footnotesize\color{black}\thepage\ / \pageref{LastPage}}
-
-\fancypagestyle{firstpage}{
-  \fancyhf{}
-  \renewcommand{\headrulewidth}{0pt}
-  \fancyfoot[C]{\footnotesize\color{black}\thepage\ / \pageref{LastPage}}
-}
+\emergencystretch=1.5em
 
 \newtheorem{theorem}{Theorem}
 \newcommand{\spname}[1]{\textit{#1}}
@@ -118,38 +50,23 @@
 \newcommand{\GammaCis}{\Gamma_{\mathrm{cis}}}
 \newcommand{\LambdaStar}{\Lambda^{*}}
 
+\title{\textbf{A Two-Layer Generative Auditing Suite Exposes Hidden Decoding Rules Across Domains}}
+\author{
+  Pratik Koppikar\\
+  \small University of Cambridge, Cambridge, United Kingdom\\
+  \small Correspondence: \href{mailto:psk34@cam.ac.uk}{psk34@cam.ac.uk}; ORCID: \href{https://orcid.org/0000-0001-5089-5584}{0000-0001-5089-5584}\\
+  \small Code Availability: \url{https://github.com/koppikarp/rescode}
+}
+\date{}
+
 \begin{document}
-\thispagestyle{firstpage}
+\maketitle
 
-% ============================================================================
-% TITLE BLOCK
-% ============================================================================
-\noindent{\fontsize{15.0}{18.5}\selectfont\bfseries\color{black}\raggedright
-A Two-Layer Generative Auditing Suite Exposes Hidden Decoding Rules Across Domains\par}
-\vspace{5pt}
-
-\noindent{\normalsize\color{black}
-Pratik Koppikar\textsuperscript{1,*}\\[2pt]
-{\small\color{black}
-\textsuperscript{1}University of Cambridge, Cambridge, United Kingdom \;\textbar\; \textsuperscript{*}Correspondence: \href{mailto:psk34@cam.ac.uk}{psk34@cam.ac.uk} \;\textbar\; ORCID: \href{https://orcid.org/0000-0001-5089-5584}{0000-0001-5089-5584}\\
-Code Availability: \url{https://github.com/koppikarp/rescode}\par
-}}
-\vspace{2pt}
-\noindent{\color{RuleGray}\rule{\textwidth}{0.7pt}}
-\vspace{4pt}
-
-% ============================================================================
-% ABSTRACT (<= 250 words)
-% ============================================================================
-\noindent{\fontsize{11.0}{13.8}\selectfont\bfseries\color{black} Abstract}
-\vspace{2pt}
-
+\begin{abstract}
 Standard genome annotation assumes a fixed codon translation table and strictly single-frame coding exons. When evolution breaks either rule, by reassigning codons, recoding stop signals, translating ribosomal frameshifts, or overprinting alternative reading frames, automated gene callers corrupt models and drop real proteins.
 
-Here we present RESCODE, a two-layer generative auditing suite and compiled C++17/Python toolkit designed for high-specificity, fast screening of non-canonical decoding rules. Layer~1 models conditional amino-acid substitutions, disjoint termination boundaries, and homopolymer-masked frameshifts on six-frame alignments. On a balanced, non-pseudoreplicated benchmark spanning 8 genetic-code-shift clades and 35 negatives, Layer~1 matches \texttt{Codetta} on standard shifts ($1.000$ vs.\ $0.894$ ROC-AUC on \texttt{Codetta}'s 7-clade domain) while extending coverage to sense-to-stop shifts and frameshifts ($1.000$ vs.\ $0.839$ ROC-AUC across all 8 clades; $0.993$ vs.\ $0.830$ when adding the shared extreme-GC \texttt{AGG:R->K} confounder \texttt{GCA\_026989495.1}) and keeping all 35 balanced negatives at $0.0\,$bits. Layer~2 serves as a high-specificity, frame-resolving adjudication filter and cross-frame shadow subtractor downstream of fast synonymous conservation ($Z_{4\mathrm{D}}$): it replaces Monte Carlo permutations with an exact dinucleotide-coupled transfer-matrix stop-codon null ($2,421\times$ to $5,917\times$ faster than $10^5$ backward-pass Boltzmann chain samples), suppresses mirror shadows via forward-backward conditioning, and scores a leaf-rerooted 61-state phylogenetic Markov model with stop-alphabet flank-compatibility masking and 3-codon block-variance scaling. Against published \texttt{OLGenie.pl} on conserved overlapping genes, Layer~2 runs $26.5\times$ faster ($1,778.2\,$ms vs.\ $47,204.7\,$ms per alignment; $Z_{4\mathrm{D}}$ averages $44.1\,$ms), reaches $0.897$ ROC-AUC ($0.505$ for \texttt{OLGenie.pl}; $0.922$ for $Z_{4\mathrm{D}}$), maintains $0\%$ false positives across all non-readthrough hard-negative classes and 100 real exon-reversed decoys at $\ge 12\,$bits, and yields a $32.4\%$ ($95\%$ CI $22.6\%$--$45.1\%$) empirical sense FDR against a $1{:}1$ matched $20,919$-decoy human panel. Across 708 prokaryotes, 4,279 phages, and 20,919 human transcripts, RESCODE surfaces sense-to-stop reassignments, candidate \texttt{+1:TGA} and \texttt{TAG->E} shifts, \spname{Arch-1} C5-MTase and phage overprints, and 23 exploratory human overlaps whose neutral gnomAD v4.1 variation ($22$ primary-chromosome loci) separates them from purifying controls.
-
-\vspace{2pt}
-\noindent{\color{RuleGray}\rule{\textwidth}{0.5pt}}
+Here we present RESCODE (Residual Evolutionary Selection under Competing Decoding Grammars), a two-layer generative auditing suite and compiled C++17/Python toolkit designed for high-specificity, fast screening of non-canonical decoding rules. Layer~1 models conditional amino-acid substitutions, disjoint termination boundaries, and homopolymer-masked frameshifts on six-frame alignments. On a balanced, non-pseudoreplicated benchmark spanning 8 genetic-code-shift clades and 35 negatives, Layer~1 matches \texttt{Codetta} on standard shifts ($1.000$ vs.\ $0.894$ ROC-AUC on \texttt{Codetta}'s 7-clade domain) while extending coverage to sense-to-stop shifts and frameshifts ($1.000$ vs.\ $0.839$ ROC-AUC across all 8 clades; $0.993$ vs.\ $0.830$ when adding the shared extreme-GC \texttt{AGG:R->K} confounder \texttt{GCA\_026989495.1}) and keeping all 35 balanced negatives at $0.0\,$bits. Layer~2 serves as a high-specificity, frame-resolving adjudication filter and cross-frame shadow subtractor downstream of fast synonymous conservation ($Z_{4\mathrm{D}}$): it replaces Monte Carlo permutations with an exact dinucleotide-coupled transfer-matrix stop-codon null ($2,421\times$ to $5,917\times$ faster than $10^5$ backward-pass Boltzmann chain samples), suppresses mirror shadows via forward-backward conditioning, and scores a leaf-rerooted 61-state phylogenetic Markov model with stop-alphabet flank-compatibility masking and 3-codon block-variance scaling. Against published \texttt{OLGenie.pl} on conserved overlapping genes, Layer~2 runs $26.5\times$ faster ($1,778.2\,$ms vs.\ $47,204.7\,$ms per alignment; $Z_{4\mathrm{D}}$ averages $44.1\,$ms), reaches $0.897$ ROC-AUC ($0.505$ for \texttt{OLGenie.pl}; $0.922$ for $Z_{4\mathrm{D}}$), maintains $0\%$ false positives across all non-readthrough hard-negative classes and 100 real exon-reversed decoys at $\ge 12\,$bits, and yields a $32.4\%$ ($95\%$ CI $22.6\%$--$45.1\%$) empirical sense FDR against a $1{:}1$ matched $20,919$-decoy human panel. Across 708 prokaryotes, 4,279 phages, and 20,919 human transcripts, RESCODE surfaces sense-to-stop reassignments, candidate \texttt{+1:TGA} and \texttt{TAG->E} shifts, \spname{Arch-1} C5-MTase and phage overprints, and 23 exploratory human overlaps whose neutral gnomAD v4.1 variation ($22$ primary-chromosome loci) separates them from purifying controls.
+\end{abstract}
 
 % ============================================================================
 % SECTION 1
@@ -160,7 +77,7 @@ Modern genome annotation pipelines such as Prodigal \cite{hyatt2010}, PGAP \cite
 
 Historically, computational methods have addressed each anomaly in isolation. \texttt{Codetta} infers sense-to-sense and stop-to-sense reassignments using HMMER profile alignments against Pfam \cite{shulgina2021,eddy2011}, yet excludes sense-to-stop truncations and programmed frameshifts by design. Conversely, overlapping-gene detectors such as PhyloCSF \cite{lin2011}, OLGenie \cite{nelson2020}, FRESCO \cite{sealfon2015}, and Synplot2 \cite{firth2014} operate only after frames are aligned and remain vulnerable to two persistent confounders: compositionally biased or structured cis-RNA elements that suppress Frame-0 synonymous evolution without encoding an alternative protein, and cross-frame mirror shadows where selection in one reading frame depletes stop codons in its reverse complement. Furthermore, Monte Carlo permutation nulls cannot resolve tail probabilities deeper than $10^{-5}$ without steep runtime cost.
 
-Here we develop RESCODE, a modular two-layer auditing suite built strictly around verified algorithmic strengths: whole-genome translation-table and frameshift auditing on six-frame protein alignments (extending coverage to sense-to-stop shifts, programmed frameshifts, and unannotated database gaps), paired downstream with high-specificity dual-coding adjudication and cross-frame shadow subtraction against cis-RNA structures and GC-rich CpG islands. Because the two layers analyze disjoint data modalities without sharing one joint probability model, RESCODE separates their generative log-likelihoods cleanly and calibrates them directly against unmodified published tools (\texttt{Codetta} and \texttt{OLGenie.pl}), $Z_{4\mathrm{D}}$, and a full $1{:}1$ matched exon-reversed empirical decoy panel.
+Here we develop RESCODE (Residual Evolutionary Selection under Competing Decoding Grammars), a modular two-layer auditing suite built strictly around verified algorithmic strengths: whole-genome translation-table and frameshift auditing on six-frame protein alignments (extending coverage to sense-to-stop shifts, programmed frameshifts, and unannotated database gaps), paired downstream with high-specificity dual-coding adjudication and cross-frame shadow subtraction against cis-RNA structures and GC-rich CpG islands. Because the two layers analyze disjoint data modalities without sharing one joint probability model, RESCODE separates their generative log-likelihoods cleanly and calibrates them directly against unmodified published tools (\texttt{Codetta} and \texttt{OLGenie.pl}), $Z_{4\mathrm{D}}$, and a full $1{:}1$ matched exon-reversed empirical decoy panel.
 
 % ============================================================================
 % SECTION 2
@@ -220,7 +137,7 @@ Purging stop codons in one alternative frame biases nucleotide composition along
 \end{equation}
 where $\mathbf{F}$ and $\mathbf{B}$ denote constrained forward and backward vectors along the Theorem~1 lattice. In intuitive terms, Equation~\eqref{eq:shadow} locks in the selective constraints required by the active frame $f$ and asks how many stop codons should remain in mirror frame $f'$ purely as an arithmetic byproduct. If observed mirror stops match this conditioned expectation, secondary hits are rejected automatically as passive shadows.
 
-\subsection{Leaf-Rerooted 61-State CTMC, Flank-Compatibility Masking, and Block-Variance Scaling (Theorem~3)}
+\subsection{Leaf-Rerooted CTMC, Flank-Compatibility Masking, and Block-Variance Scaling (Theorem~3)}
 
 Static stop depletion alone cannot distinguish an overlapping gene from a structured RNA element that locks nucleotides across all three codon positions. Under Theorem~3, RESCODE models multi-species evolution over tree $\mathcal{T}$ rerooted at observed reference sequence $x_{\mathrm{ref}}$ \cite{felsenstein1981}. Rerooting evaluates conditional evolutionary likelihoods $P(X_{-\mathrm{ref}} \mid x_{\mathrm{ref}}, \mathcal{T}, \Theta)$ without re-multiplying a stationary root distribution, avoiding double-counting static stop depletion already scored by Equation~\eqref{eq:tm}.
 
@@ -251,7 +168,7 @@ Equation~\eqref{eq:cmh} directly quantifies the common odds ratio $\psi$ of losi
 % ============================================================================
 \section{Head-to-Head Calibration Against Published Baselines}
 
-To establish unbiased performance without synthetic inflation or mislabeled internal ablations, we benchmarked RESCODE directly against unmodified upstream software: \texttt{Codetta} (HMMER~3.4 \texttt{hmmscan} against \texttt{Pfam-A\_enone.hmm}) in Layer~1 \cite{shulgina2021,eddy2011}, and \texttt{OLGenie.pl} ($2,000$ codon bootstraps evaluated strictly in the true or top frame) plus 4D synonymous constraint ($Z_{4\mathrm{D}}$) in Layer~2 \cite{nelson2020}. Complete per-locus results are reported in Supplementary Tables~S1--S3.
+To establish unbiased performance without synthetic inflation or mislabeled internal ablations, we benchmarked RESCODE directly against unmodified upstream software: \texttt{Codetta} (HMMER~3.4 \texttt{hmmscan} against \texttt{Pfam-A\_\allowbreak enone.hmm}) in Layer~1 \cite{shulgina2021,eddy2011}, and \texttt{OLGenie.pl} ($2,000$ codon bootstraps evaluated strictly in the true or top frame) plus 4D synonymous constraint ($Z_{4\mathrm{D}}$) in Layer~2 \cite{nelson2020}. Complete per-locus results are reported in Supplementary Tables~S1--S3.
 
 On synthetic alignments simulated under empirical LG protein evolution paired with conserved Watson-Crick RNA stems, RESCODE achieves $1.000$ ROC-AUC against $\GammaCis$ ($0.0\%$ false positives at $8$, $10$, and $15\,$bits across both $+1$ and $+2$ frames) compared with $0.833$ for $\Delta_{4\mathrm{D}}$, while reaching $85\%$--$100\%$ detection sensitivity above $75\,$aa (Figure~\ref{fig1}D).
 
@@ -260,7 +177,7 @@ On curated Gate~2B real alignments, RESCODE demonstrates high speed and broad ha
 \begin{table}[h!]
 \centering
 \caption{\textbf{Gate~2B Head-to-Head Calibration Against Unmodified \texttt{OLGenie.pl} and $Z_{4\mathrm{D}}$.} Summary metrics across $51$ curated targets and $100$ random exon-reversed decoys (full breakdown in Supplementary Table~S2).}
-\small
+\footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 Benchmark Metric & RESCODE & \texttt{OLGenie.pl} & $Z_{4\mathrm{D}}$ \\
@@ -306,8 +223,8 @@ Across 4,279 INPHARED phages \cite{cook2021}, Layer~1 identifies exactly $5$ hit
 \begin{table}[h!]
 \centering
 \caption{\textbf{Highlighted Layer~1 ($\GammaCode$) Gate~2A Benchmarks and Unbiased Genome Audits.} All scores are exact $\Lambda_{\mathrm{code}}$ bits alongside unmodified \texttt{Codetta} continuous log-odds where evaluated (full inventory in Supplementary Table~S3).}
-\begin{footnotesize}
-\setlength{\tabcolsep}{4pt}
+\begin{scriptsize}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llllrr@{}}
 \toprule
 Organism / Clade & Accession & Class & Signal / Status & RESCODE & \texttt{Codetta} Max \\
@@ -330,7 +247,7 @@ All 35 Negatives (incl.\ \texttt{CP015418.1}) & -- & Canonical & High-GC \& draf
 \bottomrule
 \end{tabular}
 \setlength{\tabcolsep}{6pt}
-\end{footnotesize}
+\end{scriptsize}
 \label{tab:2}
 \end{table}
 
@@ -363,8 +280,8 @@ To assess genome-wide human false discovery rates on real exon structures withou
 \begin{table}[ht!]
 \centering
 \caption{\textbf{Human 100-Vertebrate Sense Audit ($N=108$ Unique Genes) and gnomAD v4.1 Cohort Summary.} Exact partition of all surviving unique genes alongside 3-stratum CMH testing ($\mathrm{AC}\ge 1$; full locus tables in Supplementary Tables~S6--S7).}
-\begin{footnotesize}
-\setlength{\tabcolsep}{1.8pt}
+\begin{scriptsize}
+\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lrlrr@{}}
 \toprule
 Audit Category & Genes & Representative Loci & Pooled $\hat{\psi}_{\mathrm{MLE}}$ & Exact $P$ \\
@@ -381,7 +298,7 @@ Residual High-GC / CpG Loci & 4 & \gene{BICRA}, \gene{PINX1}, \gene{ERICH6}, \ge
 \bottomrule
 \end{tabular}
 \setlength{\tabcolsep}{6pt}
-\end{footnotesize}
+\end{scriptsize}
 \vspace{2pt}
 \newline{\footnotesize $^\dagger$\gene{COL11A2} (\texttt{ENST00000383087.6}) maps exclusively to \texttt{chr6\_GL000251v2\_alt} and is excluded from primary-chromosome gnomAD v4.1 querying.}
 \label{tab:3}
@@ -412,9 +329,6 @@ RESCODE (compiled C++17 transfer-matrix extension, core Python modules, 9/9 unit
 
 \subsection*{Use of AI-assisted tools}
 Gemini 4 Neon was used during software engineering, code optimization, manuscript drafting, and verification of statistical derivations; all mathematical proofs, unmodified baseline executions, genomic audits, and final text were inspected and verified by the author.
-
-\vspace{6pt}
-\noindent{\color{RuleGray}\rule{\textwidth}{0.5pt}}
 
 % ============================================================================
 % REFERENCES
