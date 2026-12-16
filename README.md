@@ -1,4 +1,4 @@
-# RESCODE: Residual Evolutionary Selection under Competing Decoding Grammars
+# RESCODE: Residual Evolutionary Selection under Competing Decodings
 
 **RESCODE** is a two-layer generative auditing suite and compiled C++17 / Python toolkit for discovering non-canonical genetic codes, programmed ribosomal frameshifts, overlapping ("overprinted") protein-coding genes, and second-order autoregulatory recoding circuits directly from comparative genomic sequences and human population variation.
 

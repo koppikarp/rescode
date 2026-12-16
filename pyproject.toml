@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "rescode"
 version = "0.1.0"
-description = "RESCODE: Residual Evolutionary Selection under Competing Decoding Grammars"
+description = "RESCODE: Residual Evolutionary Selection under Competing Decodings"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [

@@ -1,6 +1,6 @@
 """
 Command-Line Interface for RESCODE (Residual Evolutionary Selection under Competing
-Decoding Grammars).
+Decodings).
 
 Subcommands:
   - benchmark:   Run synthetic transfer-matrix vs Monte Carlo and Gamma_cis calibration
@@ -195,7 +195,7 @@ def _cmd_reannotate(args: argparse.Namespace) -> int:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="rescode",
-        description="RESCODE: Residual Evolutionary Selection under Competing Decoding Grammars",
+        description="RESCODE: Residual Evolutionary Selection under Competing Decodings",
     )
     p.add_argument("--version", action="version", version=f"rescode {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)

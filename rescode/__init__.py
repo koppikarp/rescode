@@ -1,5 +1,5 @@
 """
-RESCODE: Residual Evolutionary Selection under Competing Decoding Grammars.
+RESCODE: Residual Evolutionary Selection under Competing Decodings.
 
 A unified Minimum Description Length (MDL) framework for discovering non-canonical
 genetic codes, overprinted multi-frame genes, and second-order translational

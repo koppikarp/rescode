@@ -6,7 +6,7 @@ Runs:
   1. Stratified ~240-genome GTDB R232 prokaryotic panel (positive controls, Tardisphaera,
      top background C-term outliers, and 200 cross-phylum GC-stratified genomes)
      aligned in one batched DIAMOND blastx --fast -F 15 call (cached for Step 5).
-  2. Closed-loop Pass-2 audit under the accepted Tardisphaera 4-stop grammar
+  2. Closed-loop Pass-2 audit under the accepted Tardisphaera 4-stop decoding
      (aRF1 R123 locked CGA across saturated d_4D) + genome reannotation + LC-MS targets.
   3. Full 5,063 INPHARED bacteriophage corpus aligned in one batched DIAMOND blastx
      call (cached for Step 5) to blindly surface recoded phages.
