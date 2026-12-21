@@ -98,9 +98,12 @@ def compute_roc_pr_auc(y_true: Sequence[int], y_score: Sequence[float]) -> Dict[
     roc_auc = float((np.sum(ranks[yt == 1]) - n_pos * (n_pos + 1) / 2.0) / (n_pos * n_neg))
 
     order = np.argsort(-ys, kind="mergesort")
+    ys_sorted = ys[order]
     yt_sorted = yt[order]
-    tp = np.cumsum(yt_sorted == 1)
-    fp = np.cumsum(yt_sorted == 0)
+    distinct_idx = np.where(np.diff(ys_sorted) != 0)[0]
+    thresh_idx = np.r_[distinct_idx, ys_sorted.size - 1]
+    tp = np.cumsum(yt_sorted == 1)[thresh_idx]
+    fp = np.cumsum(yt_sorted == 0)[thresh_idx]
     prec = tp / np.maximum(1, tp + fp)
     rec = tp / n_pos
     rec_prev = np.concatenate([[0.0], rec[:-1]])

@@ -21,6 +21,28 @@ from rescode.genetics import BASES, STANDARD_TABLE_STR, revcomp
 STOPS = {"TAA", "TAG", "TGA"}
 
 
+def _expand_and_brentq(fn, lo: float = -12.0, hi: float = 12.0, max_abs: float = 700.0) -> float:
+    """Expand symmetric search bracket until sign change, then solve via Brent's method."""
+    f_lo = fn(lo)
+    f_hi = fn(hi)
+    if f_lo == 0.0:
+        return lo
+    if f_hi == 0.0:
+        return hi
+    while f_lo * f_hi > 0.0 and (abs(lo) < max_abs or abs(hi) < max_abs):
+        lo = max(-max_abs, lo * 2.0)
+        hi = min(max_abs, hi * 2.0)
+        f_lo = fn(lo)
+        f_hi = fn(hi)
+        if f_lo == 0.0:
+            return lo
+        if f_hi == 0.0:
+            return hi
+    if f_lo * f_hi > 0.0:
+        return lo if abs(f_lo) < abs(f_hi) else hi
+    return float(optimize.brentq(fn, lo, hi))
+
+
 def exact_cmh_3stratum(strata: Sequence[Tuple[int, int, int, int]]) -> Dict[str, float]:
     """
     Exact convolved Fisher noncentral hypergeometric Cochran-Mantel-Haenszel test
@@ -34,11 +56,10 @@ def exact_cmh_3stratum(strata: Sequence[Tuple[int, int, int, int]]) -> Dict[str,
     var = 0.0
     or_num = 0.0
     or_den = 0.0
-    pmf = {0: 1.0}
     obs_sum = 0
     lo_sum = 0
     hi_sum = 0
-    valid = []
+    stratum_data: List[Tuple[np.ndarray, np.ndarray, int]] = []
 
     for a, b, c, d in strata:
         n = a + b + c + d
@@ -48,7 +69,6 @@ def exact_cmh_3stratum(strata: Sequence[Tuple[int, int, int, int]]) -> Dict[str,
         c2 = b + d
         if r1 == 0 or r2 == 0 or c1 == 0 or c2 == 0:
             continue
-        valid.append((a, b, c, d, n, r1, c1))
         exp_a = r1 * c1 / n
         num += a - exp_a
         var += (r1 * r2 * c1 * c2) / (n * n * (n - 1))
@@ -60,15 +80,11 @@ def exact_cmh_3stratum(strata: Sequence[Tuple[int, int, int, int]]) -> Dict[str,
         hi = min(r1, c1)
         lo_sum += lo
         hi_sum += hi
-        new_pmf = collections.defaultdict(float)
-        xs = np.arange(lo, hi + 1)
-        probs = stats.hypergeom.pmf(xs, n, c1, r1)
-        for s_prev, p_prev in pmf.items():
-            for x, px in zip(xs, probs):
-                new_pmf[s_prev + int(x)] += p_prev * float(px)
-        pmf = new_pmf
+        xs = np.arange(lo, hi + 1, dtype=np.int64)
+        logpmf0 = stats.hypergeom.logpmf(xs, n, c1, r1)
+        stratum_data.append((xs, logpmf0, r1))
 
-    if var <= 0.0 or not valid:
+    if var <= 0.0 or not stratum_data:
         return {
             "z": 0.0,
             "common_or": float("nan"),
@@ -80,70 +96,92 @@ def exact_cmh_3stratum(strata: Sequence[Tuple[int, int, int, int]]) -> Dict[str,
             "mdl_pop_bits": 0.0,
         }
 
-    def convolve_noncentral(odds: float):
-        cur = {0: 1.0}
-        log_odds = math.log(odds)
-        for _a, _b, _c, _d, n, r1, c1 in valid:
-            lo = max(0, r1 + c1 - n)
-            hi = min(r1, c1)
-            xs = np.arange(lo, hi + 1)
-            log_w = stats.hypergeom.logpmf(xs, n, c1, r1) + xs * log_odds
-            log_w -= np.max(log_w)
+    pmf_arr = np.array([1.0], dtype=np.float64)
+    for _xs, logpmf0, _r1 in stratum_data:
+        pmf_arr = np.convolve(pmf_arr, np.exp(logpmf0))
+
+    obs_idx = obs_sum - lo_sum
+
+    def convolve_noncentral_log(log_odds: float) -> np.ndarray:
+        cur = np.array([1.0], dtype=np.float64)
+        for xs, logpmf0, _r1 in stratum_data:
+            log_w = logpmf0 + xs * log_odds
+            log_w = log_w - float(np.max(log_w))
             w = np.exp(log_w)
-            w /= np.sum(w)
-            nxt = collections.defaultdict(float)
-            for s_prev, p_prev in cur.items():
-                for x, px in zip(xs, w):
-                    nxt[s_prev + int(x)] += p_prev * float(px)
-            cur = nxt
+            w /= float(np.sum(w))
+            cur = np.convolve(cur, w)
         return cur
 
     def mean_nc(log_odds: float) -> float:
-        d_pmf = convolve_noncentral(math.exp(log_odds))
-        return sum(s * p for s, p in d_pmf.items())
+        tot = 0.0
+        for xs, logpmf0, _r1 in stratum_data:
+            log_w = logpmf0 + xs * log_odds
+            log_w = log_w - float(np.max(log_w))
+            w = np.exp(log_w)
+            w /= float(np.sum(w))
+            tot += float(np.dot(xs, w))
+        return tot
 
     def tail_le(log_odds: float) -> float:
-        d_pmf = convolve_noncentral(math.exp(log_odds))
-        return sum(p for s, p in d_pmf.items() if s <= obs_sum)
+        return float(np.sum(convolve_noncentral_log(log_odds)[: obs_idx + 1]))
 
     def tail_ge(log_odds: float) -> float:
-        d_pmf = convolve_noncentral(math.exp(log_odds))
-        return sum(p for s, p in d_pmf.items() if s >= obs_sum)
+        return float(np.sum(convolve_noncentral_log(log_odds)[obs_idx:]))
 
+    def _safe_exp(val: float) -> float:
+        if val >= 709.0:
+            return float("inf")
+        if val <= -745.0:
+            return 0.0
+        return math.exp(val)
+
+    log_mle: Optional[float] = None
     if obs_sum == lo_sum:
         exact_mle = 0.0
     elif obs_sum == hi_sum:
         exact_mle = float("inf")
     else:
-        exact_mle = math.exp(optimize.brentq(lambda l: mean_nc(l) - obs_sum, -12.0, 12.0))
+        log_mle = _expand_and_brentq(lambda l: mean_nc(l) - obs_sum)
+        exact_mle = _safe_exp(log_mle)
 
     exact_ci_hi = (
-        math.exp(optimize.brentq(lambda l: tail_le(l) - 0.025, -12.0, 12.0))
+        _safe_exp(_expand_and_brentq(lambda l: tail_le(l) - 0.025))
         if obs_sum < hi_sum
         else float("inf")
     )
     exact_ci_lo = (
-        math.exp(optimize.brentq(lambda l: tail_ge(l) - 0.025, -12.0, 12.0))
+        _safe_exp(_expand_and_brentq(lambda l: tail_ge(l) - 0.025))
         if obs_sum > lo_sum
         else 0.0
     )
 
     z_raw = num / math.sqrt(var)
-    p_exact_less = float(sum(p for s, p in pmf.items() if s <= obs_sum))
-    p_obs = pmf.get(obs_sum, 0.0)
-    p_exact_two = float(min(1.0, sum(p for s, p in pmf.items() if p <= p_obs + 1e-12)))
-    cor = or_num / or_den if or_den > 0 else 0.0
+    p_exact_less = float(np.sum(pmf_arr[: obs_idx + 1]))
+    p_obs = float(pmf_arr[obs_idx])
+    p_exact_two = float(min(1.0, float(np.sum(pmf_arr[pmf_arr <= p_obs * (1.0 + 1e-12)]))))
 
-    # Conditional MDL bit savings of H1: omega_f < 1 vs H0: omega_f = 1
-    if exact_mle == 0.0:
-        p_h1 = convolve_noncentral(1e-5).get(obs_sum, 1.0)
-    elif math.isfinite(exact_mle) and exact_mle < 1.0:
-        p_h1 = convolve_noncentral(exact_mle).get(obs_sum, p_obs)
+    if or_den > 0.0:
+        cor = or_num / or_den
+    elif or_num > 0.0:
+        cor = float("inf")
     else:
-        p_h1 = p_obs
+        cor = float("nan")
 
-    if exact_mle < 1.0 and p_obs > 0 and p_h1 > p_obs:
-        mdl_bits = max(0.0, math.log2(p_h1 / p_obs) - 0.5 * math.log2(max(sum(r1 for _, _, _, _, _, r1, _ in valid), 2)))
+    # Conditional MDL bit savings of H1: omega_f < 1 vs H0: omega_f = 1 in exact log-space:
+    # log(P_theta(S=obs) / P_0(S=obs)) = theta * obs - sum_m log(Z_m(theta)),
+    # with exact limit -sum_m logpmf0_m(lo_m) as theta -> -inf when obs_sum == lo_sum.
+    r1_tot = sum(r1 for _xs, _lp, r1 in stratum_data)
+    if obs_sum == lo_sum:
+        llr_nat = -sum(float(logpmf0[0]) for _xs, logpmf0, _r1 in stratum_data)
+        mdl_bits = max(0.0, llr_nat / math.log(2.0) - 0.5 * math.log2(max(r1_tot, 2)))
+    elif log_mle is not None and log_mle < 0.0:
+        log_z = 0.0
+        for xs, logpmf0, _r1 in stratum_data:
+            lw = logpmf0 + xs * log_mle
+            mx = float(np.max(lw))
+            log_z += mx + math.log(float(np.sum(np.exp(lw - mx))))
+        llr_nat = log_mle * obs_sum - log_z
+        mdl_bits = max(0.0, llr_nat / math.log(2.0) - 0.5 * math.log2(max(r1_tot, 2)))
     else:
         mdl_bits = 0.0
 

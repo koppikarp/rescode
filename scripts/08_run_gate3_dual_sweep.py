@@ -68,7 +68,7 @@ def _extract_alt_orf_features(hg_cds: str, c_start: int, c_end: int, frame_label
         sub_dna = dna[lo_nt + off : min(len(dna), hi_nt + off)]
         pep = STD_CODE.translate(sub_dna, 0)
         # Scan for canonical/near-cognate starts near N-terminus (first 25 codons or 20 codons upstream)
-        scan_lo = max(0, lo_nt + off - 60)
+        scan_lo = max(off, lo_nt + off - 60)
         scan_hi = min(len(dna) - 3, lo_nt + off + 75)
         best_start = None
         for nt_p in range(scan_lo, scan_hi, 3):
@@ -79,7 +79,7 @@ def _extract_alt_orf_features(hg_cds: str, c_start: int, c_end: int, frame_label
                 ctx = dna[max(0, nt_p - 3) : nt_p + 4] if nt_p >= 3 and nt_p + 4 <= len(dna) else ""
                 kz = kozak_class(ctx) if len(ctx) == 7 else "unknown"
                 rel_cod = (nt_p - (lo_nt + off)) // 3
-                cand = (0 if tri == "ATG" else 1, 0 if kz == "strong" else (1 if kz == "moderate" else 2), abs(rel_cod), tri, kz, rel_cod)
+                cand = (0 if tri == "ATG" else 1, 0 if kz == "strong" else (1 if kz == "adequate" else 2), abs(rel_cod), tri, kz, rel_cod)
                 if best_start is None or cand < best_start:
                     best_start = cand
     else:
@@ -102,7 +102,7 @@ def _extract_alt_orf_features(hg_cds: str, c_start: int, c_end: int, frame_label
                 ctx = rc[max(0, nt_p - 3) : nt_p + 4] if nt_p >= 3 and nt_p + 4 <= rc_len else ""
                 kz = kozak_class(ctx) if len(ctx) == 7 else "unknown"
                 rel_cod = (nt_p - rc_lo) // 3
-                cand = (0 if tri == "ATG" else 1, 0 if kz == "strong" else (1 if kz == "moderate" else 2), abs(rel_cod), tri, kz, rel_cod)
+                cand = (0 if tri == "ATG" else 1, 0 if kz == "strong" else (1 if kz == "adequate" else 2), abs(rel_cod), tri, kz, rel_cod)
                 if best_start is None or cand < best_start:
                     best_start = cand
 
