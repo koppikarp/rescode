@@ -5,7 +5,7 @@
         "published_conserved_vs_34_hard_neg": {
           "rescode_v21": {
             "roc_auc": 0.8971,
-            "pr_auc": 0.5635,
+            "pr_auc": 0.5444,
             "n_pos": 6,
             "n_neg": 34
           },
@@ -25,7 +25,7 @@
         "all_conserved_vs_34_hard_neg": {
           "rescode_v21": {
             "roc_auc": 0.9118,
-            "pr_auc": 0.6454,
+            "pr_auc": 0.6315,
             "n_pos": 9,
             "n_neg": 34
           },
@@ -45,7 +45,7 @@
         "all_positives_vs_34_hard_neg": {
           "rescode_v21": {
             "roc_auc": 0.6387,
-            "pr_auc": 0.5191,
+            "pr_auc": 0.5102,
             "n_pos": 14,
             "n_neg": 34
           },
@@ -3535,7 +3535,7 @@
       },
       "diamond_triplet_lg_ablation": {
         "roc_auc": 0.9375,
-        "pr_auc": 1.0,
+        "pr_auc": 0.8983,
         "n_pos": 8,
         "n_neg": 35
       }
@@ -3575,7 +3575,7 @@
       },
       "diamond_triplet_lg_ablation": {
         "roc_auc": 0.9323,
-        "pr_auc": 0.9705,
+        "pr_auc": 0.8821,
         "n_pos": 8,
         "n_neg": 36
       }

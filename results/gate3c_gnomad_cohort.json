@@ -16,11 +16,11 @@
         "poss_ctrl": 325,
         "z": 0.4411182410218815,
         "common_or": 1.3060330787883176,
-        "exact_mle_or": 1.323045131429876,
+        "exact_mle_or": 1.3230451314298757,
         "exact_ci_lo": 0.27605034935016576,
         "exact_ci_hi": 5.203089344597806,
-        "p_exact_one_sided_less": 0.7867531195553337,
-        "p_exact_two_sided": 0.7386892547127638,
+        "p_exact_one_sided_less": 0.7867531195553548,
+        "p_exact_two_sided": 0.7386892547127808,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -30,11 +30,11 @@
         "poss_ctrl": 325,
         "z": 0.09761149833302503,
         "common_or": 1.0838588339418078,
-        "exact_mle_or": 1.0818151879260802,
+        "exact_mle_or": 1.08181518792608,
         "exact_ci_lo": 0.10801173129309373,
         "exact_ci_hi": 5.576531673267868,
-        "p_exact_one_sided_less": 0.7159728764028392,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.7159728764027821,
+        "p_exact_two_sided": 0.9999999999999271,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -75,11 +75,11 @@
         "z": -2.193420267922199,
         "common_or": 0.3628621747428935,
         "exact_mle_or": 0.3428231695616327,
-        "exact_ci_lo": 0.10667036051473296,
+        "exact_ci_lo": 0.1066703605147329,
         "exact_ci_hi": 0.9660146287909117,
-        "p_exact_one_sided_less": 0.020746794344031434,
-        "p_exact_two_sided": 0.03176699042298441,
-        "mdl_pop_bits": 1.2947545624842816
+        "p_exact_one_sided_less": 0.020746794344032163,
+        "p_exact_two_sided": 0.031766990422985725,
+        "mdl_pop_bits": 1.2947545624842358
       },
       "ac2": {
         "obs_test": 3,
@@ -89,11 +89,11 @@
         "z": -2.329765036581903,
         "common_or": 0.22166951085777284,
         "exact_mle_or": 0.22868064689652456,
-        "exact_ci_lo": 0.039301805613252715,
+        "exact_ci_lo": 0.03930180561325273,
         "exact_ci_hi": 0.866642273332319,
-        "p_exact_one_sided_less": 0.012412007053575268,
-        "p_exact_two_sided": 0.019119283473388277,
-        "mdl_pop_bits": 2.238999186725166
+        "p_exact_one_sided_less": 0.012412007053573124,
+        "p_exact_two_sided": 0.019119283473384187,
+        "mdl_pop_bits": 2.238999186725413
       },
       "strata_ac1": [
         [
@@ -132,11 +132,11 @@
         "poss_ctrl": 207,
         "z": -1.3397711859094357,
         "common_or": 0.24328859060402683,
-        "exact_mle_or": 0.26140180896253223,
+        "exact_mle_or": 0.26140180896253234,
         "exact_ci_lo": 0.00577200326903756,
         "exact_ci_hi": 1.9734638171954753,
-        "p_exact_one_sided_less": 0.1619508640884011,
-        "p_exact_two_sided": 0.28665727210259057,
+        "p_exact_one_sided_less": 0.16195086408840098,
+        "p_exact_two_sided": 0.2866572721025909,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -149,9 +149,9 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 3.2321445748535527,
-        "p_exact_one_sided_less": 0.2578402534925154,
-        "p_exact_two_sided": 0.6118701157590942,
-        "mdl_pop_bits": 0.10520900691024249
+        "p_exact_one_sided_less": 0.25784025349251516,
+        "p_exact_two_sided": 0.611870115759094,
+        "mdl_pop_bits": 0.10523072393790756
       },
       "strata_ac1": [
         [
@@ -190,11 +190,11 @@
         "poss_ctrl": 84,
         "z": 1.608459612882077,
         "common_or": 6.363636363636364,
-        "exact_mle_or": 6.071272610819367,
+        "exact_mle_or": 6.071272610819364,
         "exact_ci_lo": 0.2905687426157754,
         "exact_ci_hi": 385.8103654621495,
-        "p_exact_one_sided_less": 0.9844767694311769,
-        "p_exact_two_sided": 0.16793313069908816,
+        "p_exact_one_sided_less": 0.9844767694311788,
+        "p_exact_two_sided": 0.1679331306990885,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -207,8 +207,8 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 13.204871401032161,
-        "p_exact_one_sided_less": 0.5785931393834131,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.5785931393834122,
+        "p_exact_two_sided": 0.9999999999999997,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -248,12 +248,12 @@
         "poss_ctrl": 301,
         "z": -2.821331700963657,
         "common_or": 0.030193236714975844,
-        "exact_mle_or": 0.05588480298353574,
+        "exact_mle_or": 0.05588480298353579,
         "exact_ci_lo": 0.001017468414653079,
         "exact_ci_hi": 0.5278420137450845,
-        "p_exact_one_sided_less": 0.0019277438388229657,
-        "p_exact_two_sided": 0.002854168486517439,
-        "mdl_pop_bits": 5.58291810670658
+        "p_exact_one_sided_less": 0.001927743838822806,
+        "p_exact_two_sided": 0.0028541684865171983,
+        "mdl_pop_bits": 5.582918106706701
       },
       "ac2": {
         "obs_test": 0,
@@ -264,10 +264,10 @@
         "common_or": 0.0,
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
-        "exact_ci_hi": 0.7014126132968812,
-        "p_exact_one_sided_less": 0.008338973112308072,
-        "p_exact_two_sided": 0.012215283242197417,
-        "mdl_pop_bits": 4.613320716420461
+        "exact_ci_hi": 0.7014126132968813,
+        "p_exact_one_sided_less": 0.00833897311230783,
+        "p_exact_two_sided": 0.012215283242197032,
+        "mdl_pop_bits": 4.613433297753241
       },
       "strata_ac1": [
         [
@@ -307,11 +307,11 @@
         "z": -2.7805059979339664,
         "common_or": 0.02040031341263623,
         "exact_mle_or": 0.05263612759636282,
-        "exact_ci_lo": 0.0008884093492023965,
+        "exact_ci_lo": 0.0008884093492023958,
         "exact_ci_hi": 0.5314797554898539,
-        "p_exact_one_sided_less": 0.0020166373568388427,
-        "p_exact_two_sided": 0.003071801855759363,
-        "mdl_pop_bits": 5.537257344281162
+        "p_exact_one_sided_less": 0.002016637356838892,
+        "p_exact_two_sided": 0.0030718018557594393,
+        "mdl_pop_bits": 5.537257344281127
       },
       "ac2": {
         "obs_test": 1,
@@ -320,12 +320,12 @@
         "poss_ctrl": 318,
         "z": -2.0211081096233126,
         "common_or": 0.0542862919530934,
-        "exact_mle_or": 0.09542297951127188,
+        "exact_mle_or": 0.09542297951127184,
         "exact_ci_lo": 0.0015334933571989398,
         "exact_ci_hi": 1.1331187664100575,
-        "p_exact_one_sided_less": 0.03535410687029496,
-        "p_exact_two_sided": 0.05281939531449638,
-        "mdl_pop_bits": 1.4694075028473033
+        "p_exact_one_sided_less": 0.03535410687030082,
+        "p_exact_two_sided": 0.052819395314503644,
+        "mdl_pop_bits": 1.469407502847063
       },
       "strata_ac1": [
         [
@@ -364,11 +364,11 @@
         "poss_ctrl": 106,
         "z": 0.23347762896252225,
         "common_or": 1.2225017150697461,
-        "exact_mle_or": 1.193189585876513,
+        "exact_mle_or": 1.1931895858765134,
         "exact_ci_lo": 0.17310372394721207,
         "exact_ci_hi": 6.393624796610616,
-        "p_exact_one_sided_less": 0.7414961085375679,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.7414961085375672,
+        "p_exact_two_sided": 0.9999999999999993,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -378,11 +378,11 @@
         "poss_ctrl": 106,
         "z": -0.3544998930693084,
         "common_or": 0.6594181604466647,
-        "exact_mle_or": 0.6759641957475027,
+        "exact_mle_or": 0.6759641957475024,
         "exact_ci_lo": 0.013719756412130241,
         "exact_ci_hi": 6.118145620942122,
-        "p_exact_one_sided_less": 0.5914588268779937,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.5914588268779927,
+        "p_exact_two_sided": 0.9999999999999988,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -429,7 +429,7 @@
         "exact_mle_or": 2.2077082282785896,
         "exact_ci_lo": 0.1480300599190539,
         "exact_ci_hi": 33.096774004969994,
-        "p_exact_one_sided_less": 0.9066133028397176,
+        "p_exact_one_sided_less": 0.9066133028397177,
         "p_exact_two_sided": 0.58809796073947,
         "mdl_pop_bits": 0.0
       },
@@ -441,10 +441,10 @@
         "z": 0.24633105331406832,
         "common_or": 1.3499999999999999,
         "exact_mle_or": 1.3351045313245788,
-        "exact_ci_lo": 0.024257024333930982,
+        "exact_ci_lo": 0.024257024333930993,
         "exact_ci_hi": 17.882860475989826,
-        "p_exact_one_sided_less": 0.8199887114981452,
-        "p_exact_two_sided": 0.9999999999999997,
+        "p_exact_one_sided_less": 0.8199887114981462,
+        "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -488,11 +488,11 @@
         "poss_ctrl": 231,
         "z": -0.9361740274048007,
         "common_or": 0.3602937903405297,
-        "exact_mle_or": 0.3735429442225721,
+        "exact_mle_or": 0.37354294422257206,
         "exact_ci_lo": 0.00792377582637123,
         "exact_ci_hi": 3.1029795906899915,
-        "p_exact_one_sided_less": 0.31721575934962265,
-        "p_exact_two_sided": 0.6792988349606124,
+        "p_exact_one_sided_less": 0.3172157593496232,
+        "p_exact_two_sided": 0.6792988349606134,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -502,10 +502,10 @@
         "poss_ctrl": 231,
         "z": -0.16485849159120425,
         "common_or": 0.8297061563214497,
-        "exact_mle_or": 0.8344771564146107,
+        "exact_mle_or": 0.834477156414611,
         "exact_ci_lo": 0.01735619891130578,
         "exact_ci_hi": 7.172059548518017,
-        "p_exact_one_sided_less": 0.6737356230101723,
+        "p_exact_one_sided_less": 0.6737356230101728,
         "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
@@ -554,7 +554,7 @@
         "exact_ci_lo": 0.03840759087006783,
         "exact_ci_hi": 55.2178064338075,
         "p_exact_one_sided_less": 0.9276534710269654,
-        "p_exact_two_sided": 0.44213425129087797,
+        "p_exact_two_sided": 0.4421342512908778,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -567,8 +567,8 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 24.40008305863773,
-        "p_exact_one_sided_less": 0.7188410786001147,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.7188410786001143,
+        "p_exact_two_sided": 0.9999999999999996,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -612,11 +612,11 @@
         "poss_ctrl": 349,
         "z": -1.0726669362298435,
         "common_or": 0.3973421926910299,
-        "exact_mle_or": 0.42437883594235754,
+        "exact_mle_or": 0.42437883594235765,
         "exact_ci_lo": 0.04140990274265644,
         "exact_ci_hi": 2.301552998186959,
-        "p_exact_one_sided_less": 0.23784651853757813,
-        "p_exact_two_sided": 0.4873758867058618,
+        "p_exact_one_sided_less": 0.23784651853760297,
+        "p_exact_two_sided": 0.4873758867059123,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -626,11 +626,11 @@
         "poss_ctrl": 349,
         "z": -0.7474619574673005,
         "common_or": 0.4425531914893617,
-        "exact_mle_or": 0.4559437329097909,
+        "exact_mle_or": 0.45594373290979096,
         "exact_ci_lo": 0.009942434204047229,
         "exact_ci_hi": 3.558799332460559,
-        "p_exact_one_sided_less": 0.39977662773322964,
-        "p_exact_two_sided": 0.6870022834025945,
+        "p_exact_one_sided_less": 0.39977662773333017,
+        "p_exact_two_sided": 0.687002283402775,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -677,8 +677,8 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 10.334011080965203,
-        "p_exact_one_sided_less": 0.5113603883936898,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.5113603883936886,
+        "p_exact_two_sided": 0.9999999999999981,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -691,8 +691,8 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 17.831596009804894,
-        "p_exact_one_sided_less": 0.6416039832526007,
-        "p_exact_two_sided": 0.9999999999999999,
+        "p_exact_one_sided_less": 0.6416039832525985,
+        "p_exact_two_sided": 0.9999999999999963,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -736,11 +736,11 @@
         "poss_ctrl": 237,
         "z": -0.7495116840835482,
         "common_or": 0.4030541416011106,
-        "exact_mle_or": 0.42814356677013865,
+        "exact_mle_or": 0.42814356677013876,
         "exact_ci_lo": 0.007971303769570615,
         "exact_ci_hi": 5.009245375606495,
-        "p_exact_one_sided_less": 0.41443498174237997,
-        "p_exact_two_sided": 0.6382373391906909,
+        "p_exact_one_sided_less": 0.41443498174237986,
+        "p_exact_two_sided": 0.6382373391906901,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -750,11 +750,11 @@
         "poss_ctrl": 237,
         "z": 0.04821741063178328,
         "common_or": 1.0603079555175365,
-        "exact_mle_or": 1.0570685556705894,
+        "exact_mle_or": 1.0570685556705897,
         "exact_ci_lo": 0.019991830297141872,
         "exact_ci_hi": 11.930710612600455,
-        "p_exact_one_sided_less": 0.7574586506687796,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.7574586506687786,
+        "p_exact_two_sided": 0.9999999999999989,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -801,9 +801,9 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 5.113445543688565,
-        "p_exact_one_sided_less": 0.34925204437982726,
-        "p_exact_two_sided": 0.5674296574511293,
-        "mdl_pop_bits": 0.3566776181942388
+        "p_exact_one_sided_less": 0.34925204437982765,
+        "p_exact_two_sided": 0.5674296574511297,
+        "mdl_pop_bits": 0.3566954868325458
       },
       "ac2": {
         "obs_test": 0,
@@ -815,7 +815,7 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 13.924320956886394,
-        "p_exact_one_sided_less": 0.6500428040472486,
+        "p_exact_one_sided_less": 0.6500428040472513,
         "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
@@ -860,10 +860,10 @@
         "poss_ctrl": 272,
         "z": -0.3946317261338029,
         "common_or": 0.6513157894736841,
-        "exact_mle_or": 0.653248039354292,
+        "exact_mle_or": 0.6532480393542919,
         "exact_ci_lo": 0.013953725551776418,
         "exact_ci_hi": 5.377079665250353,
-        "p_exact_one_sided_less": 0.5701521557428587,
+        "p_exact_one_sided_less": 0.5701521557428609,
         "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
@@ -874,11 +874,11 @@
         "poss_ctrl": 272,
         "z": 0.6139983859475214,
         "common_or": 1.9821428571428572,
-        "exact_mle_or": 1.9684257036289057,
-        "exact_ci_lo": 0.039144969696366196,
+        "exact_mle_or": 1.9684257036289061,
+        "exact_ci_lo": 0.039144969696366216,
         "exact_ci_hi": 18.933196825922643,
-        "p_exact_one_sided_less": 0.8997846565158965,
-        "p_exact_two_sided": 0.4542289788346203,
+        "p_exact_one_sided_less": 0.8997846565158963,
+        "p_exact_two_sided": 0.4542289788346207,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -925,8 +925,8 @@
         "exact_mle_or": 4.840070747292034,
         "exact_ci_lo": 0.0696230681617363,
         "exact_ci_hi": 114.48221854500817,
-        "p_exact_one_sided_less": 0.9745605920444034,
-        "p_exact_two_sided": 0.2864824236817761,
+        "p_exact_one_sided_less": 0.974560592044405,
+        "p_exact_two_sided": 0.2864824236817773,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -939,8 +939,8 @@
         "exact_mle_or": 9.502631214563683,
         "exact_ci_lo": 0.10715822005853541,
         "exact_ci_hi": 842.6791705822803,
-        "p_exact_one_sided_less": 0.9911347517730495,
-        "p_exact_two_sided": 0.199468085106383,
+        "p_exact_one_sided_less": 0.9911347517730507,
+        "p_exact_two_sided": 0.1994680851063826,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -987,9 +987,9 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 6.7894467491651636,
-        "p_exact_one_sided_less": 0.3973029388178687,
-        "p_exact_two_sided": 0.558552290202368,
-        "mdl_pop_bits": 0.17070855257029138
+        "p_exact_one_sided_less": 0.3973029388178684,
+        "p_exact_two_sided": 0.5585522902023676,
+        "mdl_pop_bits": 0.17072458247907418
       },
       "ac2": {
         "obs_test": 0,
@@ -1001,7 +1001,7 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 14.484963324537235,
-        "p_exact_one_sided_less": 0.6169102141435743,
+        "p_exact_one_sided_less": 0.616910214143579,
         "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
@@ -1049,9 +1049,9 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 5.484855951479828,
-        "p_exact_one_sided_less": 0.3737611556619027,
-        "p_exact_two_sided": 0.5751087272844857,
-        "mdl_pop_bits": 0.12731380389188374
+        "p_exact_one_sided_less": 0.3737611556619017,
+        "p_exact_two_sided": 0.5751087272844841,
+        "mdl_pop_bits": 0.12733020440555687
       },
       "ac2": {
         "obs_test": 0,
@@ -1063,7 +1063,7 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 9.897935446187226,
-        "p_exact_one_sided_less": 0.5630156317846289,
+        "p_exact_one_sided_less": 0.5630156317846312,
         "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
@@ -1111,9 +1111,9 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 4.8800545714171015,
-        "p_exact_one_sided_less": 0.31374531724631116,
-        "p_exact_two_sided": 0.5525940760568863,
-        "mdl_pop_bits": 0.37983234499595864
+        "p_exact_one_sided_less": 0.3137453172463112,
+        "p_exact_two_sided": 0.5525940760568866,
+        "mdl_pop_bits": 0.37985291800820487
       },
       "ac2": {
         "obs_test": 0,
@@ -1125,8 +1125,8 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 14.086648513291395,
-        "p_exact_one_sided_less": 0.6010072430964237,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.6010072430964228,
+        "p_exact_two_sided": 0.9999999999999982,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -1170,11 +1170,11 @@
         "poss_ctrl": 129,
         "z": 0.9189307551025724,
         "common_or": 2.5116279069767438,
-        "exact_mle_or": 2.3803486885211274,
+        "exact_mle_or": 2.3803486885211256,
         "exact_ci_lo": 0.17616269574527427,
         "exact_ci_hi": 23.83341867474946,
-        "p_exact_one_sided_less": 0.9240034475328593,
-        "p_exact_two_sided": 0.5784307095619313,
+        "p_exact_one_sided_less": 0.9240034475328625,
+        "p_exact_two_sided": 0.5784307095619333,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -1187,8 +1187,8 @@
         "exact_mle_or": 5.383995505187381,
         "exact_ci_lo": 0.37691738505773664,
         "exact_ci_hi": 57.17702230832544,
-        "p_exact_one_sided_less": 0.9868768335736662,
-        "p_exact_two_sided": 0.12225349311322163,
+        "p_exact_one_sided_less": 0.9868768335736647,
+        "p_exact_two_sided": 0.12225349311322162,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -1232,11 +1232,11 @@
         "poss_ctrl": 92,
         "z": 0.7787305524640776,
         "common_or": 1.7288842544316998,
-        "exact_mle_or": 1.6799135187974308,
-        "exact_ci_lo": 0.32679708092524734,
+        "exact_mle_or": 1.679913518797431,
+        "exact_ci_lo": 0.3267970809252474,
         "exact_ci_hi": 7.397190465779319,
-        "p_exact_one_sided_less": 0.8726502266169521,
-        "p_exact_two_sided": 0.4742412518224274,
+        "p_exact_one_sided_less": 0.8726502266169535,
+        "p_exact_two_sided": 0.4742412518224281,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -1246,11 +1246,11 @@
         "poss_ctrl": 92,
         "z": 1.1689808282476692,
         "common_or": 2.3995098039215685,
-        "exact_mle_or": 2.334380265222264,
+        "exact_mle_or": 2.3343802652222636,
         "exact_ci_lo": 0.348756956464386,
         "exact_ci_hi": 11.861712200960724,
-        "p_exact_one_sided_less": 0.938551617240347,
-        "p_exact_two_sided": 0.36552224261844446,
+        "p_exact_one_sided_less": 0.9385516172403453,
+        "p_exact_two_sided": 0.36552224261844396,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -1297,8 +1297,8 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 18.577165908435486,
-        "p_exact_one_sided_less": 0.6853623958887118,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.685362395888711,
+        "p_exact_two_sided": 0.9999999999999988,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -1311,7 +1311,7 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 25.212680519846774,
-        "p_exact_one_sided_less": 0.7413103465735046,
+        "p_exact_one_sided_less": 0.7413103465735053,
         "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
@@ -1356,11 +1356,11 @@
         "poss_ctrl": 124,
         "z": -0.16843279580140855,
         "common_or": 0.8603582184181326,
-        "exact_mle_or": 0.8684838578593415,
+        "exact_mle_or": 0.8684838578593412,
         "exact_ci_lo": 0.08166390334818867,
         "exact_ci_hi": 5.087007177499771,
-        "p_exact_one_sided_less": 0.6148045727595719,
-        "p_exact_two_sided": 0.9999999999999998,
+        "p_exact_one_sided_less": 0.6148045727595731,
+        "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -1370,11 +1370,11 @@
         "poss_ctrl": 124,
         "z": -0.24269620253205143,
         "common_or": 0.7595973782771537,
-        "exact_mle_or": 0.7672924928669904,
-        "exact_ci_lo": 0.01612203247716975,
+        "exact_mle_or": 0.7672924928669903,
+        "exact_ci_lo": 0.016122032477169732,
         "exact_ci_hi": 6.512375555615033,
-        "p_exact_one_sided_less": 0.6399754022858379,
-        "p_exact_two_sided": 1.0,
+        "p_exact_one_sided_less": 0.6399754022858367,
+        "p_exact_two_sided": 0.9999999999999983,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -1418,11 +1418,11 @@
         "poss_ctrl": 148,
         "z": 0.7443802761797293,
         "common_or": 2.4,
-        "exact_mle_or": 2.367872649845556,
+        "exact_mle_or": 2.3678726498455562,
         "exact_ci_lo": 0.04160122563641693,
         "exact_ci_hi": 33.01551658077226,
-        "p_exact_one_sided_less": 0.9221447054585354,
-        "p_exact_two_sided": 0.4276343207498747,
+        "p_exact_one_sided_less": 0.9221447054585361,
+        "p_exact_two_sided": 0.4276343207498743,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -1435,8 +1435,8 @@
         "exact_mle_or": 8.27252755653871,
         "exact_ci_lo": 0.12571177972860514,
         "exact_ci_hi": 152.7557112500067,
-        "p_exact_one_sided_less": 0.9904617492836308,
-        "p_exact_two_sided": 0.1763528611220336,
+        "p_exact_one_sided_less": 0.9904617492836281,
+        "p_exact_two_sided": 0.17635286112203305,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -1480,11 +1480,11 @@
         "poss_ctrl": 424,
         "z": -0.8679796414221547,
         "common_or": 0.37422037422037424,
-        "exact_mle_or": 0.4081860297481029,
+        "exact_mle_or": 0.40818602974810275,
         "exact_ci_lo": 0.00909363394227901,
         "exact_ci_hi": 3.053664627798805,
-        "p_exact_one_sided_less": 0.3418419146577057,
-        "p_exact_two_sided": 0.6929910418149505,
+        "p_exact_one_sided_less": 0.3418419146577351,
+        "p_exact_two_sided": 0.692991041815019,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -1497,8 +1497,8 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 3.983690884356843,
-        "p_exact_one_sided_less": 0.33353168938488276,
-        "p_exact_two_sided": 0.6058766492097724,
+        "p_exact_one_sided_less": 0.33353168938499345,
+        "p_exact_two_sided": 0.6058766492099485,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -1546,8 +1546,8 @@
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 13.5842529452939,
         "p_exact_one_sided_less": 0.5042016806722689,
-        "p_exact_two_sided": 1.0,
-        "mdl_pop_bits": 0.487915145269204
+        "p_exact_two_sided": 0.9999999999999998,
+        "mdl_pop_bits": 0.4879271676994251
       },
       "ac2": {
         "obs_test": 0,
@@ -1559,8 +1559,8 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 45.60661462675845,
-        "p_exact_one_sided_less": 0.7815126050420167,
-        "p_exact_two_sided": 0.9999999999999999,
+        "p_exact_one_sided_less": 0.7815126050420166,
+        "p_exact_two_sided": 0.9999999999999996,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -1607,9 +1607,9 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 3.2841823203125045,
-        "p_exact_one_sided_less": 0.24003072118312177,
-        "p_exact_two_sided": 0.34011567842765383,
-        "mdl_pop_bits": 0.4737224572066645
+        "p_exact_one_sided_less": 0.24003072118312224,
+        "p_exact_two_sided": 0.3401156784276543,
+        "mdl_pop_bits": 0.4737465280736193
       },
       "ac2": {
         "obs_test": 0,
@@ -1621,7 +1621,7 @@
         "exact_mle_or": 0.0,
         "exact_ci_lo": 0.0,
         "exact_ci_hi": 17.24923434951525,
-        "p_exact_one_sided_less": 0.6479979509946213,
+        "p_exact_one_sided_less": 0.6479979509946222,
         "p_exact_two_sided": 1.0,
         "mdl_pop_bits": 0.0
       },
@@ -1666,11 +1666,11 @@
         "poss_ctrl": 94,
         "z": 1.8321313806966502,
         "common_or": 3.6857142857142855,
-        "exact_mle_or": 4.688209428788977,
-        "exact_ci_lo": 0.5192390965580265,
+        "exact_mle_or": 4.688209428788978,
+        "exact_ci_lo": 0.5192390965580264,
         "exact_ci_hi": 43.246419226557244,
-        "p_exact_one_sided_less": 0.9864326572428684,
-        "p_exact_two_sided": 0.09921576758424708,
+        "p_exact_one_sided_less": 0.986432657242869,
+        "p_exact_two_sided": 0.09921576758424715,
         "mdl_pop_bits": 0.0
       },
       "ac2": {
@@ -1680,11 +1680,11 @@
         "poss_ctrl": 94,
         "z": 0.4263451476606399,
         "common_or": 1.6240343347639488,
-        "exact_mle_or": 1.6311893328857199,
-        "exact_ci_lo": 0.030503687730300433,
+        "exact_mle_or": 1.6311893328857197,
+        "exact_ci_lo": 0.03050368773030042,
         "exact_ci_hi": 18.897840901572287,
-        "p_exact_one_sided_less": 0.8647547613908357,
-        "p_exact_two_sided": 0.5282009033403755,
+        "p_exact_one_sided_less": 0.864754761390836,
+        "p_exact_two_sided": 0.5282009033403754,
         "mdl_pop_bits": 0.0
       },
       "strata_ac1": [
@@ -1744,9 +1744,9 @@
       "exact_mle_or": 0.2858129464398963,
       "exact_ci_lo": 0.1394260770313471,
       "exact_ci_hi": 0.5485108272700946,
-      "p_exact_one_sided_less": 1.7068273413283577e-05,
-      "p_exact_two_sided": 2.5160875878668652e-05,
-      "mdl_pop_bits": 9.952482258538144
+      "p_exact_one_sided_less": 1.7068273413318404e-05,
+      "p_exact_two_sided": 2.5160875878721293e-05,
+      "mdl_pop_bits": 9.952482258535177
     },
     "novel_cohort_ac1": {
       "obs_stop": 26,
@@ -1775,11 +1775,11 @@
       ],
       "z": -1.2123030922925986,
       "common_or": 0.7549406396731805,
-      "exact_mle_or": 0.7572534109823102,
+      "exact_mle_or": 0.7572534109823105,
       "exact_ci_lo": 0.46216059059357767,
       "exact_ci_hi": 1.2011180097987784,
-      "p_exact_one_sided_less": 0.13360642743276788,
-      "p_exact_two_sided": 0.23879724339376693,
+      "p_exact_one_sided_less": 0.1336064274326915,
+      "p_exact_two_sided": 0.2387972433936047,
       "mdl_pop_bits": 0.0
     },
     "novel_cohort_ac2": {
@@ -1810,10 +1810,10 @@
       "z": -0.1860474844325911,
       "common_or": 0.9484571714825795,
       "exact_mle_or": 0.9491737655348744,
-      "exact_ci_lo": 0.5096953944212828,
-      "exact_ci_hi": 1.6584910318963488,
-      "p_exact_one_sided_less": 0.4927967856347178,
-      "p_exact_two_sided": 0.999999999999999,
+      "exact_ci_lo": 0.5096953944212829,
+      "exact_ci_hi": 1.6584910318963486,
+      "p_exact_one_sided_less": 0.4927967856340764,
+      "p_exact_two_sided": 0.9999999999986167,
       "mdl_pop_bits": 0.0
     }
   },

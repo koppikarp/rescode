@@ -33,7 +33,9 @@ rescode/
 │   ├── alignments.py                        # UCSC 100-way reader & Swiss-Prot Star-MSA builder
 │   ├── simulator.py                         # 61-state LG-CTMC, WC-stem cis-RNA & homopolymer simulator
 │   └── cli.py                               # `rescode` CLI
-├── tests/test_rescode_core.py               # 9-test mathematical parity & null-calibration unit suite
+├── tests/
+│   ├── test_rescode_core.py                   # 9-test mathematical parity & null-calibration unit suite
+│   └── test_pop_and_eval_regressions.py       # 3-test CMH, PR-AUC tie, and N-terminal start regression suite
 ├── scripts/
 │   ├── 06b_run_gate2_real_baselines.py      # Head-to-head vs unmodified Codetta (HMMER 3.4) & OLGenie.pl
 │   ├── 07_run_gate3_code_sweep.py           # 708 prokaryotes + 4,279 INPHARED phages Layer 1 sweep
@@ -54,11 +56,12 @@ rescode/
 
 ## Installation, Build & Verification
 
-Requires Python $\ge 3.10$, `numpy`, and `scipy` (and `clang++` to recompile the optional C++17 accelerator). Build the C++17 shared library and run the 9-test unit suite (`tests/test_rescode_core.py`):
+Requires Python $\ge 3.10$, `numpy`, and `scipy` (and `clang++` to recompile the optional C++17 accelerator). Build the C++17 shared library and run the 12-test unit and regression suite:
 
 ```bash
 clang++ -O3 -std=c++17 -shared -fPIC rescode/_fast/rescode_fast.cpp -o rescode/_fast/_rescode_fast.so
 PYTHONPATH=. uv run --offline --with numpy --with scipy python3 tests/test_rescode_core.py -v
+PYTHONPATH=. uv run --offline --with numpy --with scipy python3 tests/test_pop_and_eval_regressions.py -v
 ```
 
 Reproduce the benchmarks, synthetic calibration, figures, and PDFs:

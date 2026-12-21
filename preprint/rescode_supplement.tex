@@ -326,7 +326,7 @@ Aeromonas phage & \texttt{MG676224} & Stop$\to$Sense & \texttt{TAG->A} (28/104, 
 \midrule
 \multicolumn{8}{@{}l}{\textbf{Part B: Balanced 35 Negatives (5 Hard Negatives + 20 Canonical GTDB + 10 Canonical Phages)}} \\
 All 35 Negatives & e.g.\ \texttt{CP015418.1, MH745368} & Canonical & 0/35 RESCODE $\ge 12\,$b; 0/35 \texttt{Codetta} binary & \textbf{0.00 max} & 0.00 max & 12.21 max & 0/35 False \\
-\multicolumn{8}{@{}l}{\textbf{ROC / PR Summary:} 8 Clades (vs.\ 35 Neg): RESCODE \textbf{1.0000 / 1.0000} vs.\ \texttt{Codetta} 0.8393 / 0.8131 (Triplet Ablation: 0.9375 / 1.0000).} \\
+\multicolumn{8}{@{}l}{\textbf{ROC / PR Summary:} 8 Clades (vs.\ 35 Neg): RESCODE \textbf{1.0000 / 1.0000} vs.\ \texttt{Codetta} 0.8393 / 0.8131 (Triplet Ablation: 0.9375 / 0.8983).} \\
 \multicolumn{8}{@{}l}{7-Clade \texttt{Codetta} Domain (excl.\ \texttt{CGA->*}): RESCODE \textbf{1.0000} vs.\ \texttt{Codetta} 0.8939 (Sens 100\% vs.\ 85.7\%, Spec 100\% vs.\ 100\%).} \\
 \multicolumn{8}{@{}l}{8 Clades + \texttt{GCA\_026989495.1} High-GC Confounder (vs.\ 36 Neg): RESCODE \textbf{0.9931 / 0.9705} vs.\ \texttt{Codetta} 0.8299 / 0.7723.} \\
 \midrule
@@ -440,10 +440,10 @@ Class / Gene & Transcript & Frame [iv] (aa) & $\LambdaStar$ & $\ell_{\mathrm{MRF
 \midrule
 \endhead
 \multicolumn{10}{@{}l}{\textbf{Peer-Reviewed and Prior-Preprint Reference Loci ($N=6$)}} \\
-\gene{HEXD} (ctrl) & \texttt{ENST00000337014.10} & $+2$ [361--508] (147) & 142.69 & 1.39 & 3.72 & 0.306 & \texttt{CTG} (weak) & 3 & \texttt{chr17:82440997-82441266+} \\
+\gene{HEXD} (ctrl) & \texttt{ENST00000337014.10} & $+2$ [361--508] (147) & 142.69 & 1.39 & 3.72 & 0.306 & \texttt{CTG} (adeq.) & 3 & \texttt{chr17:82440997-82441266+} \\
 \gene{PRRC2A} (preprint) & \texttt{ENST00000376033.3} & $+2$ [72--214] (142) & 64.03 & 10.86 & 3.27 & 0.218 & \texttt{ATG} (strong) & 5 & \texttt{chr6:31623732-31623909+} \\
 \gene{PRRC2B} (preprint) & \texttt{ENST00000357304.8} & $+2$ [68--226] (158) & 57.44 & 11.82 & 2.13 & 0.269 & \texttt{ATG} (strong) & 5 & \texttt{chr9:131432617-131432794+} \\
-\gene{POLG} (ctrl) & \texttt{ENST00000442287.6} & $+2$ [0--241] (241) & 45.35 & 12.51 & 2.90 & 0.120 & none & 2 & \texttt{chr15:89333096-89333754-} \\
+\gene{POLG} (ctrl) & \texttt{ENST00000442287.6} & $+2$ [0--241] (241) & 45.35 & 12.51 & 2.90 & 0.120 & \texttt{CTG} (strong) & 2 & \texttt{chr15:89333096-89333754-} \\
 \gene{XBP1} (ctrl) & \texttt{ENST00000611155.4} & $+1$ [158--252] (94) & 37.87 & 9.75 & 2.32 & 0.292 & \texttt{ATG} (adeq.) & 3 & \texttt{chr22:28796150-28796192-} \\
 \gene{CAMKK2} (lit.\ ctrl) & \texttt{ENST00000324774.9} & $+1$ [518--555] (37) & 29.27 & 2.11 & 2.86 & 0.361 & \texttt{CTG} (adeq.) & 2 & \texttt{chr12:121244573-121244615-} \\
 \midrule
@@ -456,21 +456,21 @@ Class / Gene & Transcript & Frame [iv] (aa) & $\LambdaStar$ & $\ell_{\mathrm{MRF
 \gene{CARMIL2} & \texttt{ENST00000545661.5} & $+1$ [872--1031] (159) & 29.97 & 2.45 & 2.01 & 0.082 & \texttt{ATG} (adeq.) & 4 & \texttt{chr16:67652199-67652339+} \\
 \gene{CFAP46} & \texttt{ENST00000368586.10} & $+1$ [2521--2591] (70) & 29.62 & 1.59 & 2.26 & 0.250 & \texttt{ATG} (adeq.) & 3 & \texttt{chr10:132810950-132811031-} \\
 \gene{HIPK1} & \texttt{ENST00000426820.7} & $+1$ [1054--1157] (103) & 28.30 & 2.11 & 1.97 & $-0.039$ & \texttt{GTG} (weak) & 1 & \texttt{chr1:113973024-113973512+} \\
-\gene{PLEKHM2} & \texttt{ENST00000375799.8} & $+1$ [417--516] (99) & 27.10 & 2.01 & 2.07 & 0.215 & \texttt{GTG} (weak) & 1 & \texttt{chr1:15727014-15727832+} \\
-\gene{WAC} & \texttt{ENST00000347934.8} & $+1$ [5--163] (158) & 25.70 & 4.00 & 2.19 & 0.141 & none & 5 & \texttt{chr10:28533580-28533620+} \\
-\gene{HAS2} & \texttt{ENST00000303924.5} & $+1$ [12--52] (40) & 25.62 & 2.74 & 1.94 & 0.056 & none & 1 & \texttt{chr8:121628714-121629340-} \\
+\gene{PLEKHM2} & \texttt{ENST00000375799.8} & $+1$ [417--516] (99) & 27.10 & 2.01 & 2.07 & 0.215 & \texttt{CTG} (adeq.) & 1 & \texttt{chr1:15727014-15727832+} \\
+\gene{WAC} & \texttt{ENST00000347934.8} & $+1$ [5--163] (158) & 25.70 & 4.00 & 2.19 & 0.141 & \texttt{ATG} (strong) & 5 & \texttt{chr10:28533580-28533620+} \\
+\gene{HAS2} & \texttt{ENST00000303924.5} & $+1$ [12--52] (40) & 25.62 & 2.74 & 1.94 & 0.056 & \texttt{GTG} (adeq.) & 1 & \texttt{chr8:121628714-121629340-} \\
 \gene{HYOU1} & \texttt{ENST00000617285.5} & $+1$ [609--695] (86) & 24.21 & 2.32 & 1.94 & 0.148 & \texttt{ATG} (strong) & 2 & \texttt{chr11:119049018-119049203-} \\
 \gene{ATP11B} & \texttt{ENST00000323116.10} & $+1$ [1089--1139] (50) & 23.43 & 3.65 & 1.99 & 0.088 & \texttt{ATG} (weak) & 2 & \texttt{chr3:182898607-182898772+} \\
 \gene{FKBP14} & \texttt{ENST00000222803.9} & $+2$ [69--116] (47) & 23.32 & 3.07 & 1.89 & $-0.111$ & none & 1 & \texttt{chr7:30022665-30022816-} \\
 \gene{SCART1} & \texttt{ENST00000640237.1} & $+1$ [708--762] (54) & 22.22 & 0.69 & 1.84 & 0.292 & \texttt{GTG} (strong) & 2 & \texttt{chr10:133464606-133464911+} \\
-\gene{UEVLD} & \texttt{ENST00000396197.8} & $+1$ [249--298] (49) & 21.37 & 6.58 & 2.01 & $-0.017$ & \texttt{ATG} (weak) & 2 & \texttt{chr11:18546880-18547050-} \\
-\gene{PBK} & \texttt{ENST00000301905.9} & $+2$ [14--65] (51) & 21.27 & 2.85 & 2.88 & $-0.003$ & none & 3 & \texttt{chr8:27833056-27833113-} \\
+\gene{UEVLD} & \texttt{ENST00000396197.8} & $+1$ [249--298] (49) & 21.37 & 6.58 & 2.01 & $-0.017$ & \texttt{ATG} (adeq.) & 2 & \texttt{chr11:18546880-18547050-} \\
+\gene{PBK} & \texttt{ENST00000301905.9} & $+2$ [14--65] (51) & 21.27 & 2.85 & 2.88 & $-0.003$ & \texttt{ATG} (adeq.) & 3 & \texttt{chr8:27833056-27833113-} \\
 \gene{MS4A14} & \texttt{ENST00000300187.11} & $+2$ [606--679] (73) & 21.01 & 6.71 & 1.97 & 0.084 & none & 1 & \texttt{chr11:60415437-60417008+} \\
 \gene{REEP1} & \texttt{ENST00000165698.9} & $+1$ [134--201] (67) & 20.81 & 3.17 & 2.16 & 0.063 & \texttt{ATG} (adeq.) & 3 & \texttt{chr2:86251957-86252070-} \\
 \gene{ASXL1} & \texttt{ENST00000375687.9} & $+1$ [508--701] (193) & 19.93 & 5.61 & 2.08 & 0.172 & \texttt{CTG} (adeq.) & 2 & \texttt{chr20:32433284-32433917+} \\
 \gene{FOXA3} & \texttt{ENST00000302177.3} & $+1$ [311--346] (35) & 18.61 & 0.40 & 2.53 & 0.153 & \texttt{GTG} (strong) & 1 & \texttt{chr19:45872075-45873058+} \\
 \gene{FRMPD3} & \texttt{ENST00000276185.8} & $+1$ [524--582] (58) & 18.12 & 3.38 & 1.90 & 0.062 & \texttt{ATG} (adeq.) & 1 & \texttt{chrX:107597321-107598142+} \\
-\gene{PTHLH} & \texttt{ENST00000201015.8} & $+1$ [16--62] (46) & 17.41 & 2.64 & 2.56 & 0.012 & none & 2 & \texttt{chr12:27969394-27969494-} \\
+\gene{PTHLH} & \texttt{ENST00000201015.8} & $+1$ [16--62] (46) & 17.41 & 2.64 & 2.56 & 0.012 & \texttt{CTG} (adeq.) & 2 & \texttt{chr12:27969394-27969494-} \\
 \bottomrule
 \end{longtable}
 \setlength{\tabcolsep}{6pt}
