@@ -21,6 +21,7 @@ import numpy as np
 from scipy import linalg
 
 from rescode.ctmc_dual import (
+    _collapse_cis_flanks,
     build_nj_tree_edges,
     build_reversible_frame_matrices,
     eval_ctmc_conditional_cols,
@@ -164,15 +165,22 @@ class TestRescodeV2Math(unittest.TestCase):
 
         for fr in ALT_FRAMES:
             h_use = np.array([0], dtype=np.int32) if fr == "-0" else unique_h
-            # Check nestedness: Q_dual(eta_f=0, beta_f=0) == Q_cis
+            # Check nestedness: Q_dual(eta_f=0, beta_f=0) == Q_cis across collapsed cis_h vs full unique_h with normalize_rate=True
+            col_h = np.arange(len(h_use), dtype=np.int32)
+            cis_h, cis_col = _collapse_cis_flanks(h_use, col_h, fr)
+            w_cis = np.bincount(cis_col, minlength=len(cis_h)).astype(np.float64)
+            w_full = np.bincount(col_h, minlength=len(h_use)).astype(np.float64)
             s_cis, pi_cis = build_reversible_frame_matrices(
-                pi_loc, h_use, fr, kappa=2.7, gamma_cpg=2.0, eta_0=1.1, eta_f=0.0, beta_f=0.0
+                pi_loc, cis_h, fr, kappa=2.7, gamma_cpg=2.0, eta_0=1.1, eta_f=0.0, beta_f=0.0,
+                normalize_rate=True, col_weights=w_cis,
             )
             s_d0, pi_d0 = build_reversible_frame_matrices(
-                pi_loc, h_use, fr, kappa=2.7, gamma_cpg=2.0, eta_0=1.1, eta_f=0.0, beta_f=0.0
+                pi_loc, h_use, fr, kappa=2.7, gamma_cpg=2.0, eta_0=1.1, eta_f=0.0, beta_f=0.0,
+                normalize_rate=True, col_weights=w_full,
             )
-            np.testing.assert_allclose(s_cis, s_d0, atol=1e-14)
-            np.testing.assert_allclose(pi_cis, pi_d0, atol=1e-14)
+            for idx_col in range(len(h_use)):
+                np.testing.assert_allclose(s_cis[cis_col[idx_col]], s_d0[idx_col], atol=1e-13)
+                np.testing.assert_allclose(pi_cis[cis_col[idx_col]], pi_d0[idx_col], atol=1e-13)
 
             # Check non-zero dual parameter detailed balance and C++ eigendecomp vs scipy.linalg.expm
             s_dual, pi_dual = build_reversible_frame_matrices(
