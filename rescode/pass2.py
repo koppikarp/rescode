@@ -305,6 +305,8 @@ def design_bystander_free_switches(
                                 if full_ctx[p_idx] == "C":
                                     rel = p_idx - ctx_off
                                     rc0_s = (rel // 3) * 3
+                                    if rc0_s + 3 > len(cds):
+                                        continue
                                     rc0 = cds[rc0_s : rc0_s + 3]
                                     ac0_l = list(rc0)
                                     ac0_l[rel - rc0_s] = "T"
@@ -335,6 +337,8 @@ def design_bystander_free_switches(
                                 if full_ctx[p_idx] == "G":
                                     rel = p_idx - ctx_off
                                     rc0_s = (rel // 3) * 3
+                                    if rc0_s + 3 > len(cds):
+                                        continue
                                     rc0 = cds[rc0_s : rc0_s + 3]
                                     ac0_l = list(rc0)
                                     ac0_l[rel - rc0_s] = "A"
@@ -349,7 +353,8 @@ def design_bystander_free_switches(
                                     best_pam = f"w{w}:rc({pam})"
 
             c0_1b = (i // 3) + 1
-            cf_1b = ((i - nt_start) // 3) + 1
+            ov_off_start = nt_start + ((off - nt_start) % 3)
+            cf_1b = ((cf_s - ov_off_start) // 3) + 1
             switches.append(
                 {
                     "cds_nt_1based": int(i + 1),

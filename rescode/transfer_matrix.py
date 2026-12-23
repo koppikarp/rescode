@@ -1291,7 +1291,7 @@ def kadane_mdl_segments(
 ) -> List[Tuple[int, int, float]]:
     """Exact O(L) constrained-length MDL-Kadane optimal segment extraction."""
     n_cod = len(scores)
-    if n_cod < min_len:
+    if n_cod <= 0 or min_len <= 0 or max_segs <= 0 or n_cod < min_len:
         return []
     scores_c = np.ascontiguousarray(scores, dtype=np.float64)
     lib = _load_cpp_lib() if use_cpp else None

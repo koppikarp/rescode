@@ -612,7 +612,11 @@ def scan_alignment_all_frames(
                 continue
 
             if min_lambda_star > 0.0:
-                ref_obs_seg = int(np.sum(ref_stop[c_s:c_e]))
+                ref_obs_seg = (
+                    int(np.sum(ref_stop[c_s:c_e]))
+                    if frame_label == "-0"
+                    else int(np.sum(ref_stop[c_s : max(c_s, c_e - 1)]))
+                )
                 if ref_obs_seg > max(1, int(0.02 * (c_e - c_s))):
                     continue
 
@@ -663,8 +667,23 @@ def scan_alignment_all_frames(
                             flk_m[ms:me] = False
                         flk_p = compute_flanking_codon_probs(ref_full[flk_m], code=code, pseudocount=0.25)
                         dw = compute_dinuc_potentials(ref_full, mask=flk_m, shrink_n=60.0)
+                        sh_exons = None
+                        if exon_bounds:
+                            loc_ex = []
+                            for bs_nt, be_nt, crd in exon_bounds:
+                                lo = max(0, bs_nt - 3 * ms)
+                                hi = min(3 * m_len, be_nt - 3 * ms)
+                                if hi > lo:
+                                    loc_ex.append((lo, hi, crd))
+                            if loc_ex:
+                                sh_exons = loc_ex
+                        sh_chain = build_local_gc3_synonymous_chain(
+                            sub_ref, flk_p, exon_bounds=sh_exons if m_len >= 5 else None,
+                            window=45, shrink_n=25.0, code=code,
+                        )
                         sh_exp = exact_conditioned_shadow(
-                            sub_ref, flk_p, str(sr["frame"]), "-0", target_k=obs_prim, code=code, use_cpp=use_cpp, dinuc_w=dw
+                            sub_ref, flk_p, str(sr["frame"]), "-0", target_k=obs_prim,
+                            code=code, use_cpp=use_cpp, dinuc_w=dw, syn_chain=sh_chain,
                         )
                 obs_m0 = float(r.get("ref_obs_stops", 0))
                 if sh_exp >= 0.0 and obs_m0 >= 0.70 * sh_exp:

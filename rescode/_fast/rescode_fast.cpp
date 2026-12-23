@@ -1277,56 +1277,62 @@ void profile_alignment_5frame(
     double* out_w_stop_rate,
     double* out_w_stop_cov
 ) {
-    std::fill(out_w_obs_4d, out_w_obs_4d + 5 * n_cod, 0.0);
-    std::fill(out_w_tot_4d, out_w_tot_4d + 5 * n_cod, 0.0);
-    std::fill(out_w_obs_all4d, out_w_obs_all4d + n_cod, 0.0);
-    std::fill(out_w_tot_all4d, out_w_tot_all4d + n_cod, 0.0);
-    std::fill(out_w_stop_rate, out_w_stop_rate + 5 * n_cod, 0.0);
-    std::fill(out_w_stop_cov, out_w_stop_cov + 5 * n_cod, 0.0);
+    if (n_sp <= 0 || n_cod <= 0) return;
+    const size_t n_cod_sz = static_cast<size_t>(n_cod);
+    std::fill(out_w_obs_4d, out_w_obs_4d + static_cast<size_t>(5) * n_cod_sz, 0.0);
+    std::fill(out_w_tot_4d, out_w_tot_4d + static_cast<size_t>(5) * n_cod_sz, 0.0);
+    std::fill(out_w_obs_all4d, out_w_obs_all4d + n_cod_sz, 0.0);
+    std::fill(out_w_tot_all4d, out_w_tot_all4d + n_cod_sz, 0.0);
+    std::fill(out_w_stop_rate, out_w_stop_rate + static_cast<size_t>(5) * n_cod_sz, 0.0);
+    std::fill(out_w_stop_cov, out_w_stop_cov + static_cast<size_t>(5) * n_cod_sz, 0.0);
 
     const int32_t* ref = seq_codons_flat;
-    for (int s = 1; s < n_sp; ++s) {
+    for (int32_t s = 1; s < n_sp; ++s) {
         double w = sp_weights[s];
         if (w <= 0.0) continue;
-        const int32_t* row = seq_codons_flat + s * n_cod;
-        for (int t = 0; t < n_cod; ++t) {
-            int cr = ref[t];
-            int cs = row[t];
-            if (cr >= 0 && cs >= 0) {
+        const int32_t* row = seq_codons_flat + static_cast<size_t>(s) * n_cod_sz;
+        for (int32_t t = 0; t < n_cod; ++t) {
+            const size_t t_sz = static_cast<size_t>(t);
+            int cr = ref[t_sz];
+            int cs = row[t_sz];
+            if (cr >= 0 && cr < 64 && cs >= 0 && cs < 64) {
                 if (is_4d[cr] && ((cr >> 2) == (cs >> 2))) {
                     int match = ((cr & 3) == (cs & 3)) ? 1 : 0;
-                    out_w_tot_all4d[t] += w;
-                    if (match) out_w_obs_all4d[t] += w;
+                    out_w_tot_all4d[t_sz] += w;
+                    if (match) out_w_obs_all4d[t_sz] += w;
                     if (t + 1 < n_cod) {
-                        int cr_n = ref[t + 1];
-                        int cs_n = row[t + 1];
-                        if (cr_n >= 0 && cs_n >= 0) {
+                        int cr_n = ref[t_sz + 1];
+                        int cs_n = row[t_sz + 1];
+                        if (cr_n >= 0 && cr_n < 64 && cs_n >= 0 && cs_n < 64) {
                             for (int f = 0; f < 5; ++f) {
                                 int idx_r = (f << 12) | (cr << 6) | cr_n;
                                 int idx_s = (f << 12) | (cs << 6) | cs_n;
                                 if (nsr_4d_all[idx_r] && nsr_4d_all[idx_s]) {
-                                    out_w_tot_4d[f * n_cod + t] += w;
-                                    if (match) out_w_obs_4d[f * n_cod + t] += w;
+                                    const size_t ft = static_cast<size_t>(f) * n_cod_sz + t_sz;
+                                    out_w_tot_4d[ft] += w;
+                                    if (match) out_w_obs_4d[ft] += w;
                                 }
                             }
                         }
                     }
                 }
             }
-            if (cs >= 0) {
-                if (t + 1 < n_cod && row[t + 1] >= 0) {
-                    int csn = row[t + 1];
+            if (cs >= 0 && cs < 64) {
+                if (t + 1 < n_cod && row[t_sz + 1] >= 0 && row[t_sz + 1] < 64) {
+                    int csn = row[t_sz + 1];
                     for (int f = 0; f < 5; ++f) {
-                        out_w_stop_cov[f * n_cod + t] += w;
+                        const size_t ft = static_cast<size_t>(f) * n_cod_sz + t_sz;
+                        out_w_stop_cov[ft] += w;
                         if (pair_stop_all[(f << 12) | (cs << 6) | csn]) {
-                            out_w_stop_rate[f * n_cod + t] += w;
+                            out_w_stop_rate[ft] += w;
                         }
                     }
                 } else {
                     // Terminal codon for Frame -0 (f=2)
-                    out_w_stop_cov[2 * n_cod + t] += w;
+                    const size_t ft2 = static_cast<size_t>(2) * n_cod_sz + t_sz;
+                    out_w_stop_cov[ft2] += w;
                     if (single_m0[cs]) {
-                        out_w_stop_rate[2 * n_cod + t] += w;
+                        out_w_stop_rate[ft2] += w;
                     }
                 }
             }
@@ -1348,7 +1354,7 @@ int32_t kadane_mdl_segments(
     int32_t* out_ends,
     double* out_scores
 ) {
-    if (n_cod < min_len || max_segs <= 0) return 0;
+    if (n_cod <= 0 || min_len <= 0 || max_segs <= 0 || n_cod < min_len) return 0;
     std::vector<double> avail(scores, scores + n_cod);
     std::vector<uint8_t> masked(n_cod, 0);
     int32_t found = 0;

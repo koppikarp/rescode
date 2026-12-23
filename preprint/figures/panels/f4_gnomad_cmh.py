@@ -30,7 +30,7 @@ def draw(fig):
          f"{by_g['FRMPD3']['ac1']['obs_test']}/{by_g['FRMPD3']['ac1']['poss_test']}"),
         ("C1orf167 (+1, expl.)", by_g["C1orf167"]["ac1"], PAL["ochre"],
          f"{by_g['C1orf167']['ac1']['obs_test']}/{by_g['C1orf167']['ac1']['poss_test']}"),
-        ("ASXL1 (+1, expl.)", by_g["ASXL1"]["ac1"], PAL["ochre"],
+        ("ASXL1 (+1, pub. ctrl)", by_g["ASXL1"]["ac1"], PAL["rescode"],
          f"{by_g['ASXL1']['ac1']['obs_test']}/{by_g['ASXL1']['ac1']['poss_test']}"),
         ("HTR3D (+2, expl.)", by_g["HTR3D"]["ac1"], PAL["ochre"],
          f"{by_g['HTR3D']['ac1']['obs_test']}/{by_g['HTR3D']['ac1']['poss_test']}"),

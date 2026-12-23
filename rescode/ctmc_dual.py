@@ -534,6 +534,7 @@ def _extract_interval_flanks_and_leaves(
             # For columns near conserved ref boundaries, treat ref as -1 if flanked stop or missing
             #Wait: also ensure reference leaf state is invalid if neighbors missing so it skips safely
         leaf_states[0, ~valid_col] = -1
+    valid_col &= (leaf_states[0] >= 0)
 
     # Compute unique_h strictly over valid_col so invalid/gap columns never inject phantom h=0
     if np.any(valid_col):

@@ -29,8 +29,10 @@ def draw(fig):
 
     sp120 = rows[-1]["mc"]["100000"]["speedup_vs_tm"]
     p100 = rows[-2]["tm_p0"]
+    exp100 = int(f"{p100:.1e}".split("e")[1])
+    mant100 = p100 / (10.0 ** exp100)
     ax.annotate(
-        f"{sp120:,.0f}" + r"$\times$" + " faster vs $10^5$\n(exact " + r"$p_0 = 2.3\times 10^{-4}$)",
+        f"{sp120:,.0f}" + r"$\times$" + " faster vs $10^5$\n(exact " + rf"$p_0 = {mant100:.1f}\times 10^{{{exp100}}}$)",
         xy=(120, tm_ms[-1]), xytext=(48, 0.24),
         fontsize=5.6, fontweight="bold", color=PAL["ink"],
         bbox=dict(facecolor=PAL["bg_box"], edgecolor="none", alpha=0.92, pad=0.8),

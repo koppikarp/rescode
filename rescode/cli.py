@@ -128,8 +128,16 @@ def _cmd_dual_scan(args: argparse.Namespace) -> int:
         n_scanned += 1
         tx = rec["tx_id"]
         info = xref.get(tx) or xref.get(tx.split(".")[0]) or {"gene": tx}
+        eb = [
+            (int(x[0]), int(x[1]), str(x[2]) if len(x) > 2 else "")
+            for x in rec.get("exon_bounds", [])
+        ] or None
         res = scan_alignment_all_frames(
-            rec["seq_codons"], min_len=args.min_len, min_lambda_star=args.min_bits
+            rec["seq_codons"],
+            min_len=args.min_len,
+            min_lambda_star=args.min_bits,
+            species_names=rec.get("species"),
+            exon_bounds=eb,
         )
         for r in res:
             r["tx_id"] = tx

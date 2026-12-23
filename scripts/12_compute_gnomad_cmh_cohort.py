@@ -95,7 +95,7 @@ def _load_gene_variants(gene: str) -> Dict[Tuple[str, int, str, str], int]:
             ac = 0
             for src in ("exome", "genome"):
                 sub = v.get(src)
-                if sub and sub.get("ac"):
+                if sub and sub.get("ac") and not sub.get("filters"):
                     ac += int(sub["ac"])
             if ac > 0:
                 key = (ch.replace("chr", ""), int(pos_s), ref, alt)

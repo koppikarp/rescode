@@ -26,6 +26,7 @@ def draw(fig):
         ("SPAN1_BPT7", "T7 Rz/Rz1 (peer-rev.)"),
         ("PSBD_BPSYS", "Cyanophage psbD"),
         ("SPAN1_BPT3", "T3 Rz/Rz1 (peer-rev.)"),
+        ("MTS1_SALIN", "Phage M.SinI (MTS1)"),
     ):
         if key in ph_map:
             h = ph_map[key]
@@ -33,10 +34,8 @@ def draw(fig):
 
     pk_map = {h["family"]: h for h in g3d["prok_hits_ge10b"]}
     for key, disp in (
-        ("ODB2", "Prok ODB2 (+1)"),
-        ("MOEA", "Prok MOEA (+1)"),
         ("PEPD", "Prok PEPD (+1)*"),
-        ("NIT1", "Prok NIT1 (+1)"),
+        ("YJGR", "Prok YJGR (+1)*"),
     ):
         if key in pk_map:
             h = pk_map[key]

@@ -392,7 +392,7 @@ def score_genome_code_residuals(
         if pident >= 38.0 and dn:
             if send >= slen - 2:
                 off = (slen - send) * 3
-                if off + 4 <= len(dn):
+                if off + 3 <= len(dn):
                     ec = dn[off : off + 3]
                     if set(ec) <= VALID_BASES:
                         cterm_exact_next[ec] += 1

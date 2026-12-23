@@ -58,8 +58,26 @@ def _is_valid_json(p: Path) -> bool:
         return False
 
 
+def _load_manifest(manifest_path: Path) -> Dict[str, List[int]]:
+    if not manifest_path.exists():
+        return {}
+    try:
+        return json.loads(manifest_path.read_text())
+    except Exception:
+        return {}
+
+
+def _span_covered(cached_span: List[int] | None, ch: str, gs: int, ge: int) -> bool:
+    if not cached_span or len(cached_span) != 3:
+        return False
+    c_ch, c_gs, c_ge = str(cached_span[0]), int(cached_span[1]), int(cached_span[2])
+    return c_ch == str(ch) and c_gs <= int(gs) and c_ge >= int(ge)
+
+
 def main():
     GNOMAD_CACHE.mkdir(parents=True, exist_ok=True)
+    manifest_path = GNOMAD_CACHE / "span_manifest.json"
+    manifest = _load_manifest(manifest_path)
     triage = json.loads((RESULTS_DIR / "gate3c_human_triage.json").read_text())
     classes = triage["classes"]
 
@@ -86,9 +104,15 @@ def main():
                 print(f"[SKIP ALT CONTIG] {gene} chr{ch}:{gs}-{ge} (not indexed in gnomAD v4.1)")
                 continue
             out_p = GNOMAD_CACHE / f"{gene}_reg{idx}.json"
+            key = out_p.name
             if _is_valid_json(out_p):
-                print(f"[CACHED] {gene} chr{ch}:{gs}-{ge} -> {out_p.name}")
-                continue
+                if key not in manifest or _span_covered(manifest.get(key), ch, gs, ge):
+                    if key not in manifest:
+                        # Record baseline span from existing pre-manifest cache
+                        manifest[key] = [str(ch), int(gs), int(ge)]
+                    print(f"[CACHED] {gene} chr{ch}:{gs}-{ge} -> {out_p.name}")
+                    continue
+                print(f"[EXPAND] {gene} chr{ch}:{gs}-{ge} exceeds cached {manifest.get(key)}; re-fetching")
             jobs.append((gene, ch, gs, ge, out_p))
 
     print(f"\nTotal gnomAD region queries to fetch via official wrapper: {len(jobs)}")
@@ -104,7 +128,10 @@ def main():
         ], check=True)
         if not _is_valid_json(out_p):
             raise RuntimeError(f"gnomAD returned invalid/empty region payload for {gene} chr{ch}:{gs}-{ge}")
+        manifest[out_p.name] = [str(ch), int(gs), int(ge)]
+        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True))
 
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True))
     print("\nAll gnomAD v4.1 cohort regions cached successfully.")
 
 
