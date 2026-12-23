@@ -923,7 +923,7 @@ void ctmc_rerooted_cond_loglik_unif(
     std::vector<SparseRowMat> p_unif_csr;
     std::vector<double> alpha_all(static_cast<size_t>(n_unique_h), 0.0);
     bool any_short_branch = false;
-    if (sym_all != nullptr && min_eff_t < 0.05) {
+    if (sym_all != nullptr && min_eff_t < 1e290) {
         // First check max diagonal rate per flank cheaply in O(M * N)
         std::vector<double> max_diag_h(static_cast<size_t>(n_unique_h), 0.0);
         for (int m = 0; m < n_unique_h; ++m) {

@@ -652,10 +652,9 @@ def scan_alignment_all_frames(
                 if ov < 0.50 * m_len:
                     continue
                 sub_ref = ref_full[ms:me]
-                cl_sub = sub_ref[sub_ref >= 0]
                 sh_exp = -1.0
-                if len(cl_sub) >= 10:
-                    obs_prim = _count_stops_in_codons(cl_sub, str(sr["frame"]), code)
+                if int(np.sum(sub_ref >= 0)) >= 10:
+                    obs_prim = _count_stops_in_codons(sub_ref, str(sr["frame"]), code)
                     if obs_prim <= 5:
                         flk_m = np.ones(n_cod, dtype=bool)
                         flk_m[max(0, ms - 5) : min(n_cod, me + 5)] = False
@@ -665,7 +664,7 @@ def scan_alignment_all_frames(
                         flk_p = compute_flanking_codon_probs(ref_full[flk_m], code=code, pseudocount=0.25)
                         dw = compute_dinuc_potentials(ref_full, mask=flk_m, shrink_n=60.0)
                         sh_exp = exact_conditioned_shadow(
-                            cl_sub, flk_p, str(sr["frame"]), "-0", target_k=obs_prim, code=code, use_cpp=use_cpp, dinuc_w=dw
+                            sub_ref, flk_p, str(sr["frame"]), "-0", target_k=obs_prim, code=code, use_cpp=use_cpp, dinuc_w=dw
                         )
                 obs_m0 = float(r.get("ref_obs_stops", 0))
                 if sh_exp >= 0.0 and obs_m0 >= 0.70 * sh_exp:

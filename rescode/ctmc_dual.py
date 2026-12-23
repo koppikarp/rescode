@@ -580,21 +580,22 @@ def _extract_interval_flanks_and_leaves(
     return leaf_states, unique_h, col_h_idx, valid_col
 
 
-_SYM_MATS_CACHE: Dict[Tuple[int, int, Tuple[int, ...]], np.ndarray] = {}
+_SYM_MATS_CACHE: Dict[int, Tuple[np.ndarray, np.ndarray]] = {}
 
 
 def _cache_sym_mats(evals: np.ndarray, sym_mats: np.ndarray) -> None:
     if len(_SYM_MATS_CACHE) >= 64:
         _SYM_MATS_CACHE.clear()
-    _SYM_MATS_CACHE[(id(evals), int(evals.ctypes.data), evals.shape)] = np.ascontiguousarray(
-        sym_mats, dtype=np.float64
+    _SYM_MATS_CACHE[id(evals)] = (
+        evals,
+        np.ascontiguousarray(sym_mats, dtype=np.float64),
     )
 
 
 def _lookup_or_reconstruct_sym(evals: np.ndarray, evecs: np.ndarray) -> np.ndarray:
-    cached = _SYM_MATS_CACHE.get((id(evals), int(evals.ctypes.data), evals.shape))
-    if cached is not None:
-        return cached
+    cached = _SYM_MATS_CACHE.get(id(evals))
+    if cached is not None and cached[0] is evals:
+        return cached[1]
     sym_rec = (evecs * evals[:, None, :]) @ np.swapaxes(evecs, -1, -2)
     sym_rec = 0.5 * (sym_rec + np.swapaxes(sym_rec, -1, -2))
     return np.ascontiguousarray(sym_rec, dtype=np.float64)
