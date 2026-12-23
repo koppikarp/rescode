@@ -443,17 +443,17 @@ def evaluate_dual_interval(
         for fr in ALT_FRAMES:
             if fr == frame_label:
                 continue
-            obs_fr = _count_stops_in_codons(clean_ref, fr, code) if len(clean_ref) > 0 else 99
+            obs_fr = _count_stops_in_codons(ref_sub, fr, code) if n_valid_ref > 0 else 99
             obs_stops_by_fr_ref[fr] = int(obs_fr)
             st_res = exact_static_stop_llr(
-                clean_ref, ref_flank_probs, fr, obs_stops=obs_fr, code=code, use_cpp=use_cpp,
+                ref_sub, ref_flank_probs, fr, obs_stops=obs_fr, code=code, use_cpp=use_cpp,
                 dinuc_w=dinuc_w, syn_chain=syn_chain_ref,
-            ) if len(clean_ref) >= 10 else {"llr_mrf_bits": 0.0, "beta_hat": 0.0, "expected_stops": 0.0}
+            ) if n_valid_ref >= 10 else {"llr_mrf_bits": 0.0, "beta_hat": 0.0, "expected_stops": 0.0}
             static_llr_by_fr[fr] = float(st_res["llr_mrf_bits"])
             exp_stops_by_fr_ref[fr] = float(st_res["expected_stops"])
-            if obs_prim_ref <= 5 and len(clean_ref) >= 10:
+            if obs_prim_ref <= 5 and n_valid_ref >= 10:
                 sh = exact_conditioned_shadow(
-                    clean_ref, ref_flank_probs, frame_label, fr, target_k=obs_prim_ref,
+                    ref_sub, ref_flank_probs, frame_label, fr, target_k=obs_prim_ref,
                     code=code, use_cpp=use_cpp, dinuc_w=dinuc_w, syn_chain=syn_chain_ref,
                 )
                 shadow_exp_by_fr[fr] = float(sh if sh >= 0.0 else st_res["expected_stops"])
