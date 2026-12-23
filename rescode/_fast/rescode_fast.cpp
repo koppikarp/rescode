@@ -15,6 +15,11 @@ namespace {
 // Exact Householder tridiagonalization + implicit QL symmetric eigensolver (Numerical Recipes / LAPACK tqli)
 // Computes eigenvalues d[0..n-1] and eigenvectors z[row*n + col] for real symmetric a[row*n + col].
 void sym_tred2_tqli(int n, std::vector<double>& a, std::vector<double>& d, std::vector<double>& e) {
+    if (n <= 0) {
+        d.clear();
+        e.clear();
+        return;
+    }
     d.assign(n, 0.0);
     e.assign(n, 0.0);
 
@@ -133,8 +138,18 @@ void sym_tred2_tqli(int n, std::vector<double>& a, std::vector<double>& d, std::
 }
 
 inline double dinuc_weight(const double* dinuc_w, int cc, int cn) {
-    if (!dinuc_w) return 1.0;
+    if (!dinuc_w || cc < 0 || cc >= 64 || cn < 0 || cn >= 64) return 1.0;
     return dinuc_w[((cc & 3) << 2) | (cn >> 4)];
+}
+
+inline int safe_pair_stop(const uint8_t* pair_stop, int cc, int cn) {
+    if (cc < 0 || cc >= 64 || cn < 0 || cn >= 64) return 0;
+    return static_cast<int>(pair_stop[(cc << 6) | cn]);
+}
+
+inline int safe_single_stop(const uint8_t* single_m0, int c) {
+    if (c < 0 || c >= 64) return 0;
+    return static_cast<int>(single_m0[c]);
 }
 
 } // namespace
@@ -143,8 +158,11 @@ extern "C" {
 
 // Exact dinucleotide-coupled log2 P_0(S_f = 0 | a_0, q_hat, dinuc_w) = log2(Z_zero) - log2(Z_unmasked)
 // and per-codon bits b_t = log2(Z_unmasked_t) - log2(Z_zero_t), summing to -log2 P_0(S_f = 0).
-double tm_zero_stop_log2p_di(
+// Supports arbitrary max_states >= 1 (e.g., 7-codon amino acids in Candida / Scenedesmus codes)
+// and safely ignores gap sentinel codons (< 0).
+double tm_zero_stop_log2p_di_ms(
     int32_t n_cod,
+    int32_t max_states,
     const int32_t* n_states,
     const int32_t* syn_codons,
     const double* syn_probs,
@@ -154,13 +172,14 @@ double tm_zero_stop_log2p_di(
     int32_t is_m0,
     double* out_step_bits
 ) {
-    if (n_cod <= 0) return 0.0;
-    double a_z[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    double a_u[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    double nxt_z[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    double nxt_u[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    if (n_cod <= 0 || max_states <= 0) return 0.0;
+    const size_t S = static_cast<size_t>(max_states);
+    std::vector<double> a_z(S, 0.0);
+    std::vector<double> a_u(S, 0.0);
+    std::vector<double> nxt_z(S, 0.0);
+    std::vector<double> nxt_u(S, 0.0);
 
-    int ns0 = n_states[0];
+    int ns0 = std::clamp(n_states[0], 0, max_states);
     double zz0 = 0.0;
     double zu0 = 0.0;
     for (int j = 0; j < ns0; ++j) {
@@ -168,7 +187,7 @@ double tm_zero_stop_log2p_di(
         a_u[j] = p;
         zu0 += p;
         double pz = p;
-        if (n_cod == 1 && is_m0 && single_m0[syn_codons[j]]) pz = 0.0;
+        if (n_cod == 1 && is_m0 && safe_single_stop(single_m0, syn_codons[j])) pz = 0.0;
         a_z[j] = pz;
         zz0 += pz;
     }
@@ -187,11 +206,11 @@ double tm_zero_stop_log2p_di(
     }
 
     for (int t = 0; t < n_cod - 1; ++t) {
-        int nst = n_states[t];
-        int nsn = n_states[t + 1];
-        const int32_t* c_cur = syn_codons + t * 6;
-        const int32_t* c_nxt = syn_codons + (t + 1) * 6;
-        const double* p_nxt = syn_probs + (t + 1) * 6;
+        int nst = std::clamp(n_states[t], 0, max_states);
+        int nsn = std::clamp(n_states[t + 1], 0, max_states);
+        const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+        const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+        const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
 
         double zz = 0.0;
         double zu = 0.0;
@@ -200,12 +219,12 @@ double tm_zero_stop_log2p_di(
             double pn = p_nxt[jn];
             double acc_z = 0.0;
             double acc_u = 0.0;
-            bool blocked_term = (is_m0 && (t + 1 == n_cod - 1) && single_m0[cn]);
+            bool blocked_term = (is_m0 && (t + 1 == n_cod - 1) && safe_single_stop(single_m0, cn));
             for (int jc = 0; jc < nst; ++jc) {
                 int cc = c_cur[jc];
                 double dw = dinuc_weight(dinuc_w, cc, cn);
                 acc_u += a_u[jc] * dw;
-                if (!blocked_term && pair_stop[(cc << 6) | cn] == 0) {
+                if (!blocked_term && safe_pair_stop(pair_stop, cc, cn) == 0) {
                     acc_z += a_z[jc] * dw;
                 }
             }
@@ -234,6 +253,22 @@ double tm_zero_stop_log2p_di(
     return log2p;
 }
 
+double tm_zero_stop_log2p_di(
+    int32_t n_cod,
+    const int32_t* n_states,
+    const int32_t* syn_codons,
+    const double* syn_probs,
+    const double* dinuc_w,
+    const uint8_t* pair_stop,
+    const uint8_t* single_m0,
+    int32_t is_m0,
+    double* out_step_bits
+) {
+    return tm_zero_stop_log2p_di_ms(
+        n_cod, 6, n_states, syn_codons, syn_probs, dinuc_w, pair_stop, single_m0, is_m0, out_step_bits
+    );
+}
+
 double tm_zero_stop_log2p(
     int32_t n_cod,
     const int32_t* n_states,
@@ -244,15 +279,16 @@ double tm_zero_stop_log2p(
     int32_t is_m0,
     double* out_step_bits
 ) {
-    return tm_zero_stop_log2p_di(
-        n_cod, n_states, syn_codons, syn_probs, nullptr, pair_stop, single_m0, is_m0, out_step_bits
+    return tm_zero_stop_log2p_di_ms(
+        n_cod, 6, n_states, syn_codons, syn_probs, nullptr, pair_stop, single_m0, is_m0, out_step_bits
     );
 }
 
 // Compute normalized log2(P_0(S_f = k | a_0, q_hat, dinuc_w)) = log2(Z_k) - log2(Z_unmasked)
-void tm_stop_tail_log2_pmf_di(
+void tm_stop_tail_log2_pmf_di_ms(
     int32_t n_cod,
     int32_t max_k,
+    int32_t max_states,
     const int32_t* n_states,
     const int32_t* syn_codons,
     const double* syn_probs,
@@ -262,16 +298,17 @@ void tm_stop_tail_log2_pmf_di(
     int32_t is_m0,
     double* out_log2_pmf
 ) {
-    if (n_cod <= 0 || max_k < 0) return;
-    int K = max_k + 1;
-    std::vector<double> cur(K * 6, 0.0);
-    std::vector<double> nxt(K * 6, 0.0);
-    double u_cur[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
-    double u_nxt[6] = {0.0, 0.0, 0.0, 0.0, 0.0, 0.0};
+    if (n_cod <= 0 || max_k < 0 || max_states <= 0) return;
+    const size_t K = static_cast<size_t>(max_k) + 1;
+    const size_t S = static_cast<size_t>(max_states);
+    std::vector<double> cur(K * S, 0.0);
+    std::vector<double> nxt(K * S, 0.0);
+    std::vector<double> u_cur(S, 0.0);
+    std::vector<double> u_nxt(S, 0.0);
 
-    int ns0 = n_states[0];
+    int ns0 = std::clamp(n_states[0], 0, max_states);
     for (int j = 0; j < ns0; ++j) {
-        cur[0 * 6 + j] = syn_probs[j];
+        cur[j] = syn_probs[j];
         u_cur[j] = syn_probs[j];
     }
 
@@ -280,12 +317,12 @@ void tm_stop_tail_log2_pmf_di(
 
     for (int t = 0; t < n_cod - 1; ++t) {
         std::fill(nxt.begin(), nxt.end(), 0.0);
-        std::fill(u_nxt, u_nxt + 6, 0.0);
-        int nst = n_states[t];
-        int nsn = n_states[t + 1];
-        const int32_t* c_cur = syn_codons + t * 6;
-        const int32_t* c_nxt = syn_codons + (t + 1) * 6;
-        const double* p_nxt = syn_probs + (t + 1) * 6;
+        std::fill(u_nxt.begin(), u_nxt.end(), 0.0);
+        int nst = std::clamp(n_states[t], 0, max_states);
+        int nsn = std::clamp(n_states[t + 1], 0, max_states);
+        const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+        const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+        const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
 
         for (int jc = 0; jc < nst; ++jc) {
             int cc = c_cur[jc];
@@ -293,14 +330,14 @@ void tm_stop_tail_log2_pmf_di(
                 int cn = c_nxt[jn];
                 double pn = p_nxt[jn] * dinuc_weight(dinuc_w, cc, cn);
                 u_nxt[jn] += u_cur[jc] * pn;
-                int st = pair_stop[(cc << 6) | cn];
+                int st = safe_pair_stop(pair_stop, cc, cn);
                 if (st == 0) {
-                    for (int k = 0; k < K; ++k) {
-                        nxt[k * 6 + jn] += cur[k * 6 + jc] * pn;
+                    for (size_t k = 0; k < K; ++k) {
+                        nxt[k * S + jn] += cur[k * S + jc] * pn;
                     }
                 } else {
-                    for (int k = 0; k < K - 1; ++k) {
-                        nxt[(k + 1) * 6 + jn] += cur[k * 6 + jc] * pn;
+                    for (size_t k = 0; k + 1 < K; ++k) {
+                        nxt[(k + 1) * S + jn] += cur[k * S + jc] * pn;
                     }
                 }
             }
@@ -324,39 +361,56 @@ void tm_stop_tail_log2_pmf_di(
             double inv_u = 1.0 / sum_u;
             for (int jn = 0; jn < nsn; ++jn) u_cur[jn] = u_nxt[jn] * inv_u;
         } else {
-            for (int jn = 0; jn < 6; ++jn) u_cur[jn] = 0.0;
+            std::fill(u_cur.begin(), u_cur.end(), 0.0);
         }
     }
 
     if (is_m0) {
         std::fill(nxt.begin(), nxt.end(), 0.0);
-        int nsl = n_states[n_cod - 1];
-        const int32_t* c_last = syn_codons + (n_cod - 1) * 6;
+        int nsl = std::clamp(n_states[n_cod - 1], 0, max_states);
+        const int32_t* c_last = syn_codons + static_cast<size_t>(n_cod - 1) * S;
         for (int jl = 0; jl < nsl; ++jl) {
-            int st = single_m0[c_last[jl]];
+            int st = safe_single_stop(single_m0, c_last[jl]);
             if (st == 0) {
-                for (int k = 0; k < K; ++k) nxt[k * 6 + jl] = cur[k * 6 + jl];
+                for (size_t k = 0; k < K; ++k) nxt[k * S + jl] = cur[k * S + jl];
             } else {
-                for (int k = 0; k < K - 1; ++k) nxt[(k + 1) * 6 + jl] = cur[k * 6 + jl];
+                for (size_t k = 0; k + 1 < K; ++k) nxt[(k + 1) * S + jl] = cur[k * S + jl];
             }
         }
         cur.swap(nxt);
     }
 
     double sum_u_end = 0.0;
-    int nsl = n_states[n_cod - 1];
+    int nsl = std::clamp(n_states[n_cod - 1], 0, max_states);
     for (int j = 0; j < nsl; ++j) sum_u_end += u_cur[j];
     double log2_Z0 = (sum_u_end > 0.0) ? (std::log2(sum_u_end) + acc_log2_u) : 0.0;
 
-    for (int k = 0; k < K; ++k) {
+    for (size_t k = 0; k < K; ++k) {
         double s = 0.0;
-        for (int j = 0; j < nsl; ++j) s += cur[k * 6 + j];
+        for (int j = 0; j < nsl; ++j) s += cur[k * S + j];
         if (s > 0.0) {
             out_log2_pmf[k] = std::log2(s) + acc_log2_scale - log2_Z0;
         } else {
             out_log2_pmf[k] = -1e9;
         }
     }
+}
+
+void tm_stop_tail_log2_pmf_di(
+    int32_t n_cod,
+    int32_t max_k,
+    const int32_t* n_states,
+    const int32_t* syn_codons,
+    const double* syn_probs,
+    const double* dinuc_w,
+    const uint8_t* pair_stop,
+    const uint8_t* single_m0,
+    int32_t is_m0,
+    double* out_log2_pmf
+) {
+    tm_stop_tail_log2_pmf_di_ms(
+        n_cod, max_k, 6, n_states, syn_codons, syn_probs, dinuc_w, pair_stop, single_m0, is_m0, out_log2_pmf
+    );
 }
 
 void tm_stop_tail_log2_pmf(
@@ -370,14 +424,15 @@ void tm_stop_tail_log2_pmf(
     int32_t is_m0,
     double* out_log2_pmf
 ) {
-    tm_stop_tail_log2_pmf_di(
-        n_cod, max_k, n_states, syn_codons, syn_probs, nullptr, pair_stop, single_m0, is_m0, out_log2_pmf
+    tm_stop_tail_log2_pmf_di_ms(
+        n_cod, max_k, 6, n_states, syn_codons, syn_probs, nullptr, pair_stop, single_m0, is_m0, out_log2_pmf
     );
 }
 
 // Exact expected stops E_{Gamma_0^di}[S_f] under dinucleotide coupling via forward-backward on unmasked lattice.
-double tm_expected_stops_di(
+double tm_expected_stops_di_ms(
     int32_t n_cod,
+    int32_t max_states,
     const int32_t* n_states,
     const int32_t* syn_codons,
     const double* syn_probs,
@@ -386,11 +441,12 @@ double tm_expected_stops_di(
     const uint8_t* single_m0,
     int32_t is_m0
 ) {
-    if (n_cod <= 0) return 0.0;
-    std::vector<double> alpha(n_cod * 6, 0.0);
-    std::vector<double> beta(n_cod * 6, 0.0);
+    if (n_cod <= 0 || max_states <= 0) return 0.0;
+    const size_t S = static_cast<size_t>(max_states);
+    std::vector<double> alpha(static_cast<size_t>(n_cod) * S, 0.0);
+    std::vector<double> beta(static_cast<size_t>(n_cod) * S, 0.0);
 
-    int ns0 = n_states[0];
+    int ns0 = std::clamp(n_states[0], 0, max_states);
     double s0 = 0.0;
     for (int j = 0; j < ns0; ++j) {
         alpha[j] = syn_probs[j];
@@ -400,13 +456,13 @@ double tm_expected_stops_di(
     for (int j = 0; j < ns0; ++j) alpha[j] /= s0;
 
     for (int t = 0; t < n_cod - 1; ++t) {
-        int nst = n_states[t];
-        int nsn = n_states[t + 1];
-        const int32_t* c_cur = syn_codons + t * 6;
-        const int32_t* c_nxt = syn_codons + (t + 1) * 6;
-        const double* p_nxt = syn_probs + (t + 1) * 6;
-        const double* ac = alpha.data() + t * 6;
-        double* an = alpha.data() + (t + 1) * 6;
+        int nst = std::clamp(n_states[t], 0, max_states);
+        int nsn = std::clamp(n_states[t + 1], 0, max_states);
+        const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+        const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+        const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
+        const double* ac = alpha.data() + static_cast<size_t>(t) * S;
+        double* an = alpha.data() + static_cast<size_t>(t + 1) * S;
         double sv = 0.0;
         for (int jn = 0; jn < nsn; ++jn) {
             int cn = c_nxt[jn];
@@ -421,17 +477,17 @@ double tm_expected_stops_di(
         for (int jn = 0; jn < nsn; ++jn) an[jn] /= sv;
     }
 
-    int nsl = n_states[n_cod - 1];
-    for (int j = 0; j < nsl; ++j) beta[(n_cod - 1) * 6 + j] = 1.0;
+    int nsl = std::clamp(n_states[n_cod - 1], 0, max_states);
+    for (int j = 0; j < nsl; ++j) beta[static_cast<size_t>(n_cod - 1) * S + j] = 1.0;
 
     for (int t = n_cod - 2; t >= 0; --t) {
-        int nst = n_states[t];
-        int nsn = n_states[t + 1];
-        const int32_t* c_cur = syn_codons + t * 6;
-        const int32_t* c_nxt = syn_codons + (t + 1) * 6;
-        const double* p_nxt = syn_probs + (t + 1) * 6;
-        double* bc = beta.data() + t * 6;
-        const double* bn = beta.data() + (t + 1) * 6;
+        int nst = std::clamp(n_states[t], 0, max_states);
+        int nsn = std::clamp(n_states[t + 1], 0, max_states);
+        const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+        const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+        const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
+        double* bc = beta.data() + static_cast<size_t>(t) * S;
+        const double* bn = beta.data() + static_cast<size_t>(t + 1) * S;
         double sv = 0.0;
         for (int jc = 0; jc < nst; ++jc) {
             int cc = c_cur[jc];
@@ -448,13 +504,13 @@ double tm_expected_stops_di(
 
     double exp_s = 0.0;
     for (int t = 0; t < n_cod - 1; ++t) {
-        int nst = n_states[t];
-        int nsn = n_states[t + 1];
-        const int32_t* c_cur = syn_codons + t * 6;
-        const int32_t* c_nxt = syn_codons + (t + 1) * 6;
-        const double* p_nxt = syn_probs + (t + 1) * 6;
-        const double* ac = alpha.data() + t * 6;
-        const double* bn = beta.data() + (t + 1) * 6;
+        int nst = std::clamp(n_states[t], 0, max_states);
+        int nsn = std::clamp(n_states[t + 1], 0, max_states);
+        const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+        const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+        const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
+        const double* ac = alpha.data() + static_cast<size_t>(t) * S;
+        const double* bn = beta.data() + static_cast<size_t>(t + 1) * S;
         double norm = 0.0;
         double num = 0.0;
         for (int jc = 0; jc < nst; ++jc) {
@@ -463,24 +519,271 @@ double tm_expected_stops_di(
                 int cn = c_nxt[jn];
                 double m = ac[jc] * p_nxt[jn] * dinuc_weight(dinuc_w, cc, cn) * bn[jn];
                 norm += m;
-                if (pair_stop[(cc << 6) | cn]) num += m;
+                if (safe_pair_stop(pair_stop, cc, cn)) num += m;
             }
         }
         if (norm > 0.0) exp_s += num / norm;
     }
 
     if (is_m0) {
-        const int32_t* c_last = syn_codons + (n_cod - 1) * 6;
-        const double* al = alpha.data() + (n_cod - 1) * 6;
+        const int32_t* c_last = syn_codons + static_cast<size_t>(n_cod - 1) * S;
+        const double* al = alpha.data() + static_cast<size_t>(n_cod - 1) * S;
         for (int j = 0; j < nsl; ++j) {
-            if (single_m0[c_last[j]]) exp_s += al[j];
+            if (safe_single_stop(single_m0, c_last[j])) exp_s += al[j];
         }
     }
     return exp_s;
 }
 
+double tm_expected_stops_di(
+    int32_t n_cod,
+    const int32_t* n_states,
+    const int32_t* syn_codons,
+    const double* syn_probs,
+    const double* dinuc_w,
+    const uint8_t* pair_stop,
+    const uint8_t* single_m0,
+    int32_t is_m0
+) {
+    return tm_expected_stops_di_ms(
+        n_cod, 6, n_states, syn_codons, syn_probs, dinuc_w, pair_stop, single_m0, is_m0
+    );
+}
+
+// Exact O(L) dinucleotide-coupled tilted partition function log2(Z_f(beta) / Z_0)
+// where each stop contributes factor exp(-beta). Never underflows for any L or beta >= 0.
+double tm_tilted_log2_z_di_ms(
+    int32_t n_cod,
+    int32_t max_states,
+    const int32_t* n_states,
+    const int32_t* syn_codons,
+    const double* syn_probs,
+    const double* dinuc_w,
+    const uint8_t* pair_stop,
+    const uint8_t* single_m0,
+    int32_t is_m0,
+    double beta
+) {
+    if (n_cod <= 0 || max_states <= 0) return 0.0;
+    const size_t S = static_cast<size_t>(max_states);
+    const double w_stop = std::exp(-beta);
+    auto eval_z = [&](double stop_fac) -> double {
+        std::vector<double> a(S, 0.0);
+        std::vector<double> nxt(S, 0.0);
+        double log2_scale = 0.0;
+        int ns0 = std::clamp(n_states[0], 0, max_states);
+        double mx = 0.0;
+        for (int i = 0; i < ns0; ++i) {
+            int c0 = syn_codons[i];
+            double w = syn_probs[i];
+            if (n_cod == 1 && is_m0 && safe_single_stop(single_m0, c0)) w *= stop_fac;
+            a[i] = w;
+            if (w > mx) mx = w;
+        }
+        if (mx <= 0.0) return -1e9;
+        for (int i = 0; i < ns0; ++i) a[i] /= mx;
+        log2_scale += std::log2(mx);
+
+        for (int t = 0; t < n_cod - 1; ++t) {
+            int nst = std::clamp(n_states[t], 0, max_states);
+            int nsn = std::clamp(n_states[t + 1], 0, max_states);
+            const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+            const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+            const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
+            double m_nxt = 0.0;
+            for (int jn = 0; jn < nsn; ++jn) {
+                int cn = c_nxt[jn];
+                double pj = p_nxt[jn];
+                double s_term = (is_m0 && (t + 1 == n_cod - 1) && safe_single_stop(single_m0, cn)) ? stop_fac : 1.0;
+                double acc = 0.0;
+                for (int jc = 0; jc < nst; ++jc) {
+                    if (a[jc] == 0.0) continue;
+                    int cc = c_cur[jc];
+                    double dw = dinuc_weight(dinuc_w, cc, cn);
+                    double sf = safe_pair_stop(pair_stop, cc, cn) ? stop_fac : 1.0;
+                    acc += a[jc] * dw * sf;
+                }
+                double val = acc * pj * s_term;
+                nxt[jn] = val;
+                if (val > m_nxt) m_nxt = val;
+            }
+            if (m_nxt <= 0.0) return -1e9;
+            double inv_m = 1.0 / m_nxt;
+            for (int jn = 0; jn < nsn; ++jn) a[jn] = nxt[jn] * inv_m;
+            log2_scale += std::log2(m_nxt);
+        }
+        int nsl = std::clamp(n_states[n_cod - 1], 0, max_states);
+        double tot = 0.0;
+        for (int j = 0; j < nsl; ++j) tot += a[j];
+        if (tot <= 0.0) return -1e9;
+        return log2_scale + std::log2(tot);
+    };
+    double lz_beta = eval_z(w_stop);
+    double lz_0 = eval_z(1.0);
+    if (lz_beta <= -5e8 || lz_0 <= -5e8) return -1e9;
+    return lz_beta - lz_0;
+}
+
 // Exact Dinucleotide-Coupled Conditioned Shadowing Theorem via Forward-Backward:
 // Compute E_{Gamma_0^di}[S_{f'} | S_f = target_k] under q_hat and dinuc_w.
+double tm_conditioned_shadow_expectation_di_ms(
+    int32_t n_cod,
+    int32_t target_k,
+    int32_t max_states,
+    const int32_t* n_states,
+    const int32_t* syn_codons,
+    const double* syn_probs,
+    const double* dinuc_w,
+    const uint8_t* pair_stop_f,
+    const uint8_t* single_m0_f,
+    int32_t is_m0_f,
+    const uint8_t* pair_stop_fp,
+    const uint8_t* single_m0_fp,
+    int32_t is_m0_fp
+) {
+    if (n_cod <= 0 || target_k < 0 || max_states <= 0) return -1.0;
+    const size_t K = static_cast<size_t>(target_k) + 1;
+    const size_t S = static_cast<size_t>(max_states);
+    const size_t stride = K * S;
+    std::vector<double> alpha(static_cast<size_t>(n_cod) * stride, 0.0);
+    std::vector<double> beta(static_cast<size_t>(n_cod) * stride, 0.0);
+
+    int ns0 = std::clamp(n_states[0], 0, max_states);
+    for (int j = 0; j < ns0; ++j) {
+        alpha[j] = syn_probs[j];
+    }
+
+    for (int t = 0; t < n_cod - 1; ++t) {
+        int nst = std::clamp(n_states[t], 0, max_states);
+        int nsn = std::clamp(n_states[t + 1], 0, max_states);
+        const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+        const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+        const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
+        const double* a_cur = alpha.data() + static_cast<size_t>(t) * stride;
+        double* a_nxt = alpha.data() + static_cast<size_t>(t + 1) * stride;
+
+        for (int jc = 0; jc < nst; ++jc) {
+            int cc = c_cur[jc];
+            for (int jn = 0; jn < nsn; ++jn) {
+                int cn = c_nxt[jn];
+                double pn = p_nxt[jn] * dinuc_weight(dinuc_w, cc, cn);
+                int st = safe_pair_stop(pair_stop_f, cc, cn);
+                if (st == 0) {
+                    for (size_t k = 0; k < K; ++k) {
+                        a_nxt[k * S + jn] += a_cur[k * S + jc] * pn;
+                    }
+                } else {
+                    for (size_t k = 0; k + 1 < K; ++k) {
+                        a_nxt[(k + 1) * S + jn] += a_cur[k * S + jc] * pn;
+                    }
+                }
+            }
+        }
+        double sumv = 0.0;
+        for (size_t i = 0; i < stride; ++i) sumv += a_nxt[i];
+        if (sumv <= 0.0) return -1.0;
+        double inv = 1.0 / sumv;
+        for (size_t i = 0; i < stride; ++i) a_nxt[i] *= inv;
+    }
+
+    int nsl = std::clamp(n_states[n_cod - 1], 0, max_states);
+    const int32_t* c_last = syn_codons + static_cast<size_t>(n_cod - 1) * S;
+    double* b_last = beta.data() + static_cast<size_t>(n_cod - 1) * stride;
+    for (int jl = 0; jl < nsl; ++jl) {
+        int st_last = is_m0_f ? safe_single_stop(single_m0_f, c_last[jl]) : 0;
+        int k_req = target_k - st_last;
+        if (k_req >= 0 && static_cast<size_t>(k_req) < K) {
+            b_last[static_cast<size_t>(k_req) * S + jl] = 1.0;
+        }
+    }
+
+    for (int t = n_cod - 2; t >= 0; --t) {
+        int nst = std::clamp(n_states[t], 0, max_states);
+        int nsn = std::clamp(n_states[t + 1], 0, max_states);
+        const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+        const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+        const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
+        double* b_cur = beta.data() + static_cast<size_t>(t) * stride;
+        const double* b_nxt = beta.data() + static_cast<size_t>(t + 1) * stride;
+
+        for (int jc = 0; jc < nst; ++jc) {
+            int cc = c_cur[jc];
+            for (int jn = 0; jn < nsn; ++jn) {
+                int cn = c_nxt[jn];
+                double pn = p_nxt[jn] * dinuc_weight(dinuc_w, cc, cn);
+                int st = safe_pair_stop(pair_stop_f, cc, cn);
+                if (st == 0) {
+                    for (size_t k = 0; k < K; ++k) {
+                        b_cur[k * S + jc] += pn * b_nxt[k * S + jn];
+                    }
+                } else {
+                    for (size_t k = 0; k + 1 < K; ++k) {
+                        b_cur[k * S + jc] += pn * b_nxt[(k + 1) * S + jn];
+                    }
+                }
+            }
+        }
+        double sumv = 0.0;
+        for (size_t i = 0; i < stride; ++i) sumv += b_cur[i];
+        if (sumv <= 0.0) return -1.0;
+        double inv = 1.0 / sumv;
+        for (size_t i = 0; i < stride; ++i) b_cur[i] *= inv;
+    }
+
+    double expected_fp = 0.0;
+    for (int t = 0; t < n_cod - 1; ++t) {
+        int nst = std::clamp(n_states[t], 0, max_states);
+        int nsn = std::clamp(n_states[t + 1], 0, max_states);
+        const int32_t* c_cur = syn_codons + static_cast<size_t>(t) * S;
+        const int32_t* c_nxt = syn_codons + static_cast<size_t>(t + 1) * S;
+        const double* p_nxt = syn_probs + static_cast<size_t>(t + 1) * S;
+        const double* a_cur = alpha.data() + static_cast<size_t>(t) * stride;
+        const double* b_nxt = beta.data() + static_cast<size_t>(t + 1) * stride;
+
+        double norm = 0.0;
+        double num = 0.0;
+        for (int jc = 0; jc < nst; ++jc) {
+            int cc = c_cur[jc];
+            for (int jn = 0; jn < nsn; ++jn) {
+                int cn = c_nxt[jn];
+                double pn = p_nxt[jn] * dinuc_weight(dinuc_w, cc, cn);
+                int st_f = safe_pair_stop(pair_stop_f, cc, cn);
+                int st_fp = safe_pair_stop(pair_stop_fp, cc, cn);
+                double edge_mass = 0.0;
+                for (size_t k = 0; k < K; ++k) {
+                    size_t kn = k + static_cast<size_t>(st_f);
+                    if (kn < K) {
+                        edge_mass += a_cur[k * S + jc] * pn * b_nxt[kn * S + jn];
+                    }
+                }
+                norm += edge_mass;
+                if (st_fp) num += edge_mass;
+            }
+        }
+        if (norm <= 0.0) return -1.0;
+        expected_fp += num / norm;
+    }
+
+    if (is_m0_fp) {
+        const double* a_last = alpha.data() + static_cast<size_t>(n_cod - 1) * stride;
+        double norm = 0.0;
+        double num = 0.0;
+        for (int jl = 0; jl < nsl; ++jl) {
+            int cl = c_last[jl];
+            double m = 0.0;
+            for (size_t k = 0; k < K; ++k) {
+                m += a_last[k * S + jl] * b_last[k * S + jl];
+            }
+            norm += m;
+            if (safe_single_stop(single_m0_fp, cl)) num += m;
+        }
+        if (norm <= 0.0) return -1.0;
+        expected_fp += num / norm;
+    }
+
+    return expected_fp;
+}
+
 double tm_conditioned_shadow_expectation_di(
     int32_t n_cod,
     int32_t target_k,
@@ -495,146 +798,10 @@ double tm_conditioned_shadow_expectation_di(
     const uint8_t* single_m0_fp,
     int32_t is_m0_fp
 ) {
-    if (n_cod <= 0 || target_k < 0) return -1.0;
-    int K = target_k + 1;
-    int stride = K * 6;
-    std::vector<double> alpha(n_cod * stride, 0.0);
-    std::vector<double> beta(n_cod * stride, 0.0);
-
-    int ns0 = n_states[0];
-    for (int j = 0; j < ns0; ++j) {
-        alpha[0 * stride + 0 * 6 + j] = syn_probs[j];
-    }
-
-    for (int t = 0; t < n_cod - 1; ++t) {
-        int nst = n_states[t];
-        int nsn = n_states[t + 1];
-        const int32_t* c_cur = syn_codons + t * 6;
-        const int32_t* c_nxt = syn_codons + (t + 1) * 6;
-        const double* p_nxt = syn_probs + (t + 1) * 6;
-        const double* a_cur = alpha.data() + t * stride;
-        double* a_nxt = alpha.data() + (t + 1) * stride;
-
-        for (int jc = 0; jc < nst; ++jc) {
-            int cc = c_cur[jc];
-            for (int jn = 0; jn < nsn; ++jn) {
-                int cn = c_nxt[jn];
-                double pn = p_nxt[jn] * dinuc_weight(dinuc_w, cc, cn);
-                int st = pair_stop_f[(cc << 6) | cn];
-                if (st == 0) {
-                    for (int k = 0; k < K; ++k) {
-                        a_nxt[k * 6 + jn] += a_cur[k * 6 + jc] * pn;
-                    }
-                } else {
-                    for (int k = 0; k < K - 1; ++k) {
-                        a_nxt[(k + 1) * 6 + jn] += a_cur[k * 6 + jc] * pn;
-                    }
-                }
-            }
-        }
-        double sumv = 0.0;
-        for (int i = 0; i < stride; ++i) sumv += a_nxt[i];
-        if (sumv <= 0.0) return -1.0;
-        double inv = 1.0 / sumv;
-        for (int i = 0; i < stride; ++i) a_nxt[i] *= inv;
-    }
-
-    int nsl = n_states[n_cod - 1];
-    const int32_t* c_last = syn_codons + (n_cod - 1) * 6;
-    double* b_last = beta.data() + (n_cod - 1) * stride;
-    for (int jl = 0; jl < nsl; ++jl) {
-        int st_last = is_m0_f ? single_m0_f[c_last[jl]] : 0;
-        int k_req = target_k - st_last;
-        if (k_req >= 0 && k_req < K) {
-            b_last[k_req * 6 + jl] = 1.0;
-        }
-    }
-
-    for (int t = n_cod - 2; t >= 0; --t) {
-        int nst = n_states[t];
-        int nsn = n_states[t + 1];
-        const int32_t* c_cur = syn_codons + t * 6;
-        const int32_t* c_nxt = syn_codons + (t + 1) * 6;
-        const double* p_nxt = syn_probs + (t + 1) * 6;
-        double* b_cur = beta.data() + t * stride;
-        const double* b_nxt = beta.data() + (t + 1) * stride;
-
-        for (int jc = 0; jc < nst; ++jc) {
-            int cc = c_cur[jc];
-            for (int jn = 0; jn < nsn; ++jn) {
-                int cn = c_nxt[jn];
-                double pn = p_nxt[jn] * dinuc_weight(dinuc_w, cc, cn);
-                int st = pair_stop_f[(cc << 6) | cn];
-                if (st == 0) {
-                    for (int k = 0; k < K; ++k) {
-                        b_cur[k * 6 + jc] += pn * b_nxt[k * 6 + jn];
-                    }
-                } else {
-                    for (int k = 0; k < K - 1; ++k) {
-                        b_cur[k * 6 + jc] += pn * b_nxt[(k + 1) * 6 + jn];
-                    }
-                }
-            }
-        }
-        double sumv = 0.0;
-        for (int i = 0; i < stride; ++i) sumv += b_cur[i];
-        if (sumv <= 0.0) return -1.0;
-        double inv = 1.0 / sumv;
-        for (int i = 0; i < stride; ++i) b_cur[i] *= inv;
-    }
-
-    double expected_fp = 0.0;
-    for (int t = 0; t < n_cod - 1; ++t) {
-        int nst = n_states[t];
-        int nsn = n_states[t + 1];
-        const int32_t* c_cur = syn_codons + t * 6;
-        const int32_t* c_nxt = syn_codons + (t + 1) * 6;
-        const double* p_nxt = syn_probs + (t + 1) * 6;
-        const double* a_cur = alpha.data() + t * stride;
-        const double* b_nxt = beta.data() + (t + 1) * stride;
-
-        double norm = 0.0;
-        double num = 0.0;
-        for (int jc = 0; jc < nst; ++jc) {
-            int cc = c_cur[jc];
-            for (int jn = 0; jn < nsn; ++jn) {
-                int cn = c_nxt[jn];
-                double pn = p_nxt[jn] * dinuc_weight(dinuc_w, cc, cn);
-                int st_f = pair_stop_f[(cc << 6) | cn];
-                int st_fp = pair_stop_fp[(cc << 6) | cn];
-                double edge_mass = 0.0;
-                for (int k = 0; k < K; ++k) {
-                    int kn = k + st_f;
-                    if (kn < K) {
-                        edge_mass += a_cur[k * 6 + jc] * pn * b_nxt[kn * 6 + jn];
-                    }
-                }
-                norm += edge_mass;
-                if (st_fp) num += edge_mass;
-            }
-        }
-        if (norm <= 0.0) return -1.0;
-        expected_fp += num / norm;
-    }
-
-    if (is_m0_fp) {
-        const double* a_last = alpha.data() + (n_cod - 1) * stride;
-        double norm = 0.0;
-        double num = 0.0;
-        for (int jl = 0; jl < nsl; ++jl) {
-            int cl = c_last[jl];
-            double m = 0.0;
-            for (int k = 0; k < K; ++k) {
-                m += a_last[k * 6 + jl] * b_last[k * 6 + jl];
-            }
-            norm += m;
-            if (single_m0_fp[cl]) num += m;
-        }
-        if (norm <= 0.0) return -1.0;
-        expected_fp += num / norm;
-    }
-
-    return expected_fp;
+    return tm_conditioned_shadow_expectation_di_ms(
+        n_cod, target_k, 6, n_states, syn_codons, syn_probs, dinuc_w,
+        pair_stop_f, single_m0_f, is_m0_f, pair_stop_fp, single_m0_fp, is_m0_fp
+    );
 }
 
 double tm_conditioned_shadow_expectation(
@@ -650,8 +817,8 @@ double tm_conditioned_shadow_expectation(
     const uint8_t* single_m0_fp,
     int32_t is_m0_fp
 ) {
-    return tm_conditioned_shadow_expectation_di(
-        n_cod, target_k, n_states, syn_codons, syn_probs, nullptr,
+    return tm_conditioned_shadow_expectation_di_ms(
+        n_cod, target_k, 6, n_states, syn_codons, syn_probs, nullptr,
         pair_stop_f, single_m0_f, is_m0_f, pair_stop_fp, single_m0_fp, is_m0_fp
     );
 }
@@ -663,7 +830,9 @@ void ctmc_sym_eigh(
     double* out_evals,
     double* out_evecs
 ) {
-    std::vector<double> a(sym_mat, sym_mat + N * N);
+    if (N <= 0) return;
+    const size_t NN = static_cast<size_t>(N) * static_cast<size_t>(N);
+    std::vector<double> a(sym_mat, sym_mat + NN);
     std::vector<double> d, e;
     sym_tred2_tqli(N, a, d, e);
     for (int i = 0; i < N; ++i) out_evals[i] = std::min(0.0, d[i]);
@@ -678,34 +847,32 @@ void ctmc_batch_eigh(
     double* out_evals,
     double* out_evecs
 ) {
-    int NN = N * N;
+    if (n_mats <= 0 || N <= 0) return;
+    const size_t NN = static_cast<size_t>(N) * static_cast<size_t>(N);
     std::vector<double> a(NN);
     std::vector<double> d, e;
     for (int m = 0; m < n_mats; ++m) {
-        const double* src = sym_mats + m * NN;
+        const double* src = sym_mats + static_cast<size_t>(m) * NN;
         std::copy(src, src + NN, a.begin());
         sym_tred2_tqli(N, a, d, e);
-        double* ev_out = out_evals + m * N;
+        double* ev_out = out_evals + static_cast<size_t>(m) * static_cast<size_t>(N);
         for (int i = 0; i < N; ++i) ev_out[i] = (d[i] > 0.0 && d[i] < 1e-11) ? 0.0 : std::min(0.0, d[i]);
-        std::copy(a.begin(), a.end(), out_evecs + m * NN);
+        std::copy(a.begin(), a.end(), out_evecs + static_cast<size_t>(m) * NN);
     }
 }
 
-// Rerooted conditional Felsenstein pruning over all columns using precomputed eigendecompositions.
-// Nodes MUST be ordered post-order with leaves 0..n_leaves-1 (node 0 = rerooted reference leaf == root)
-// Wait: we use explicit postorder traversal order `post_order[n_nodes - 1]` up to root `ref_node = 0`!
-// Specifically, post_order[0..n_order-1] lists every non-root node in topological child-before-parent order,
-// ending with direct children of root `0`. Node `0` accumulates edge messages from all nodes with parent[u]==0.
-// Supports rate mixture (n_rates >= 1) for heterogeneous cis-RNA stem/loop rates.
-void ctmc_rerooted_cond_loglik(
+// Rerooted conditional Felsenstein pruning over all columns using precomputed eigendecompositions
+// plus subtraction-free uniformization on short branches (when sym_all != nullptr and alpha * t < 0.5).
+void ctmc_rerooted_cond_loglik_unif(
     int32_t N,
     int32_t n_unique_h,
     const double* evals_all,      // [n_unique_h * N]
     const double* evecs_all,      // [n_unique_h * N * N] (eigenvectors as columns: evecs[row * N + col])
     const double* pi_sqrt_all,    // [n_unique_h * N]
     const double* inv_pi_sqrt_all,// [n_unique_h * N]
+    const double* sym_all,        // [n_unique_h * N * N] optional symmetric similarity S_h for short-branch uniformization
     int32_t n_nodes,
-    const int32_t* parent,        // [n_nodes], parent[0] == -1 (rerooted at ref leaf 0)
+    const int32_t* parent,        // [n_nodes], parent[0] == -1 (rerooted at node 0)
     const double* blen,           // [n_nodes], branch length from node u to parent[u]
     const int32_t* post_order,    // [n_nodes - 1] non-root nodes in bottom-up order
     const int32_t* node_to_leaf,  // [n_nodes], leaf index in 0..n_leaves-1 or -1 for internal nodes
@@ -718,36 +885,139 @@ void ctmc_rerooted_cond_loglik(
     const double* rate_weights,   // [n_rates]
     double* out_col_log2_ll       // [n_cols]
 ) {
-    int NN = N * N;
+    if (N <= 0 || n_unique_h <= 0 || n_nodes <= 0 || n_leaves <= 0 || n_cols <= 0 || n_rates <= 0) {
+        return;
+    }
+    const size_t Nu = static_cast<size_t>(N);
+    const size_t NN = Nu * Nu;
     // Transpose evecs_all once for cache-friendly reads: V_T[m, k, b] = evecs_all[m, b, k]
-    std::vector<double> vt_all(n_unique_h * NN);
+    std::vector<double> vt_all(static_cast<size_t>(n_unique_h) * NN);
     for (int m = 0; m < n_unique_h; ++m) {
-        const double* V = evecs_all + m * NN;
-        double* VT = vt_all.data() + m * NN;
+        const double* V = evecs_all + static_cast<size_t>(m) * NN;
+        double* VT = vt_all.data() + static_cast<size_t>(m) * NN;
         for (int row = 0; row < N; ++row) {
             for (int col = 0; col < N; ++col) {
-                VT[col * N + row] = V[row * N + col];
+                VT[static_cast<size_t>(col) * Nu + row] = V[static_cast<size_t>(row) * Nu + col];
             }
         }
     }
 
-    std::vector<double> L_node(n_nodes * N, 0.0);
-    std::vector<double> node_scale_log2(n_nodes, 0.0);
-    std::vector<double> tmp_proj(N, 0.0);
-    std::vector<double> weighted_L(N, 0.0);
-    std::vector<double> mix_log2(n_rates, -1e9);
-    // Precompute exp_table[r * (n_unique_h * n_nodes * N) + h * (n_nodes * N) + u * N + k]
-    std::vector<double> exp_table((size_t)n_rates * n_unique_h * n_nodes * N, 1.0);
+    // Lazily precompute sparse CSR subtraction-free uniformization matrices P_unif = I + Q / alpha
+    // ONLY when sym_all is provided AND at least one active branch has rho * t * ||Q||_inf < 0.05.
+    // Codon CTMC generators have <= 10 nonzeros per row (single-nt neighbors + diagonal), so CSR
+    // matvec is ~6x faster than dense N x N matvec on short branches.
+    double min_eff_t = 1e300;
     for (int r = 0; r < n_rates; ++r) {
+        if (rate_weights[r] <= 0.0) continue;
         double rho = rate_scales[r];
-        size_t r_off = (size_t)r * n_unique_h * n_nodes * N;
+        for (int idx = 0; idx < n_nodes - 1; ++idx) {
+            double te = rho * blen[post_order[idx]];
+            if (te < min_eff_t) min_eff_t = te;
+        }
+    }
+    struct SparseRowMat {
+        std::vector<int32_t> row_ptr;
+        std::vector<int32_t> col_idx;
+        std::vector<double> vals;
+    };
+    std::vector<SparseRowMat> p_unif_csr;
+    std::vector<double> alpha_all(static_cast<size_t>(n_unique_h), 0.0);
+    bool any_short_branch = false;
+    if (sym_all != nullptr && min_eff_t < 0.05) {
+        // First check max diagonal rate per flank cheaply in O(M * N)
+        std::vector<double> max_diag_h(static_cast<size_t>(n_unique_h), 0.0);
+        for (int m = 0; m < n_unique_h; ++m) {
+            const double* S = sym_all + static_cast<size_t>(m) * NN;
+            double md = 0.0;
+            for (int i = 0; i < N; ++i) {
+                double d = -S[static_cast<size_t>(i) * Nu + i];
+                if (d > md) md = d;
+            }
+            max_diag_h[m] = md;
+            if (md > 0.0 && md * min_eff_t < 0.05) any_short_branch = true;
+        }
+        if (any_short_branch) {
+            p_unif_csr.resize(static_cast<size_t>(n_unique_h));
+            std::vector<double> row_sums(Nu, 0.0);
+            for (int m = 0; m < n_unique_h; ++m) {
+                if (max_diag_h[m] <= 0.0 || max_diag_h[m] * min_eff_t >= 0.05) continue;
+                const double* S = sym_all + static_cast<size_t>(m) * NN;
+                const double* psq = pi_sqrt_all + static_cast<size_t>(m) * Nu;
+                const double* ipsq = inv_pi_sqrt_all + static_cast<size_t>(m) * Nu;
+                double max_diag = 0.0;
+                for (int i = 0; i < N; ++i) {
+                    double rs = 0.0;
+                    const double* S_i = S + static_cast<size_t>(i) * Nu;
+                    const double ipsq_i = ipsq[i];
+                    for (int j = 0; j < N; ++j) {
+                        if (i == j) continue;
+                        double s_ij = S_i[j];
+                        if (s_ij > 0.0) {
+                            rs += ipsq_i * s_ij * psq[j];
+                        }
+                    }
+                    row_sums[i] = rs;
+                    if (rs > max_diag) max_diag = rs;
+                }
+                if (max_diag > 0.0) {
+                    double alpha = max_diag * 1.000001;
+                    double inv_a = 1.0 / alpha;
+                    alpha_all[m] = alpha;
+                    SparseRowMat& csr = p_unif_csr[m];
+                    csr.row_ptr.resize(Nu + 1, 0);
+                    csr.col_idx.reserve(Nu * 12);
+                    csr.vals.reserve(Nu * 12);
+                    for (int i = 0; i < N; ++i) {
+                        csr.row_ptr[i] = static_cast<int32_t>(csr.col_idx.size());
+                        const double* S_i = S + static_cast<size_t>(i) * Nu;
+                        const double ipsq_i = ipsq[i];
+                        for (int j = 0; j < N; ++j) {
+                            if (i == j) {
+                                double dval = std::max(0.0, 1.0 - row_sums[i] * inv_a);
+                                if (dval > 0.0) {
+                                    csr.col_idx.push_back(j);
+                                    csr.vals.push_back(dval);
+                                }
+                            } else {
+                                double s_ij = S_i[j];
+                                if (s_ij > 0.0) {
+                                    double pval = (ipsq_i * s_ij * psq[j]) * inv_a;
+                                    if (pval > 0.0) {
+                                        csr.col_idx.push_back(j);
+                                        csr.vals.push_back(pval);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    csr.row_ptr[N] = static_cast<int32_t>(csr.col_idx.size());
+                }
+            }
+        }
+    }
+
+    std::vector<double> L_node(static_cast<size_t>(n_nodes) * Nu, 0.0);
+    std::vector<double> node_scale_log2(static_cast<size_t>(n_nodes), 0.0);
+    std::vector<double> tmp_proj(Nu, 0.0);
+    std::vector<double> weighted_L(Nu, 0.0);
+    std::vector<double> v_cur(Nu, 0.0);
+    std::vector<double> v_nxt(Nu, 0.0);
+    std::vector<double> msg_buf(Nu, 0.0);
+    std::vector<double> mix_log2(static_cast<size_t>(n_rates), -1e9);
+
+    // Precompute exp_table[r * (n_unique_h * n_nodes * N) + h * (n_nodes * N) + u * N + k]
+    std::vector<double> exp_table(static_cast<size_t>(n_rates) * n_unique_h * n_nodes * Nu, 1.0);
+    for (int r = 0; r < n_rates; ++r) {
+        if (rate_weights[r] <= 0.0) continue;
+        double rho = rate_scales[r];
+        size_t r_off = static_cast<size_t>(r) * n_unique_h * n_nodes * Nu;
         for (int h = 0; h < n_unique_h; ++h) {
-            const double* evals = evals_all + h * N;
-            size_t h_off = r_off + (size_t)h * n_nodes * N;
+            const double* evals = evals_all + static_cast<size_t>(h) * Nu;
+            size_t h_off = r_off + static_cast<size_t>(h) * n_nodes * Nu;
             for (int idx = 0; idx < n_nodes - 1; ++idx) {
                 int u = post_order[idx];
                 double t = rho * blen[u];
-                double* et = exp_table.data() + h_off + (size_t)u * N;
+                double* et = exp_table.data() + h_off + static_cast<size_t>(u) * Nu;
                 for (int k = 0; k < N; ++k) {
                     et[k] = std::exp(evals[k] * t);
                 }
@@ -755,27 +1025,44 @@ void ctmc_rerooted_cond_loglik(
         }
     }
 
+    const int ref_leaf = node_to_leaf[0];
+    if (ref_leaf < 0 || ref_leaf >= n_leaves) {
+        for (int col = 0; col < n_cols; ++col) out_col_log2_ll[col] = 0.0;
+        return;
+    }
+
     for (int col = 0; col < n_cols; ++col) {
-        int ref_st = leaf_codons[0 * n_cols + col];
+        int ref_st = leaf_codons[static_cast<size_t>(ref_leaf) * n_cols + col];
         if (ref_st < 0 || ref_st >= N) {
             out_col_log2_ll[col] = 0.0;
             continue;
         }
         int h = col_h_idx[col];
-        const double* V = evecs_all + h * NN;
-        const double* VT = vt_all.data() + h * NN;
-        const double* pi_sq = pi_sqrt_all + h * N;
-        const double* inv_pi_sq = inv_pi_sqrt_all + h * N;
-        const double* V_ref = V + ref_st * N;
-        double inv_pi_ref = inv_pi_sq[ref_st];
+        if (h < 0 || h >= n_unique_h) {
+            out_col_log2_ll[col] = 0.0;
+            continue;
+        }
+        const double* V = evecs_all + static_cast<size_t>(h) * NN;
+        const double* VT = vt_all.data() + static_cast<size_t>(h) * NN;
+        const double* pi_sq = pi_sqrt_all + static_cast<size_t>(h) * Nu;
+        const double* inv_pi_sq = inv_pi_sqrt_all + static_cast<size_t>(h) * Nu;
+        const double* V_ref = V + static_cast<size_t>(ref_st) * Nu;
+        const double inv_pi_ref = inv_pi_sq[ref_st];
+        const double alpha_h = (sym_all != nullptr) ? alpha_all[h] : 0.0;
+        const SparseRowMat* Pu_csr = (alpha_h > 0.0 && !p_unif_csr.empty() && !p_unif_csr[h].row_ptr.empty())
+            ? &p_unif_csr[h] : nullptr;
 
         for (int r = 0; r < n_rates; ++r) {
-            const double* exp_h = exp_table.data() + ((size_t)r * n_unique_h + h) * n_nodes * N;
+            if (rate_weights[r] <= 0.0) {
+                mix_log2[r] = -1e9;
+                continue;
+            }
+            const double rho = rate_scales[r];
+            const double* exp_h = exp_table.data() + (static_cast<size_t>(r) * n_unique_h + h) * n_nodes * Nu;
             std::fill(node_scale_log2.begin(), node_scale_log2.end(), 0.0);
-            // Only internal nodes need L_node initialized to 1.0; leaves use O(N) one-hot shortcut!
             for (int u = 0; u < n_nodes; ++u) {
                 if (node_to_leaf[u] < 0) {
-                    std::fill(L_node.data() + u * N, L_node.data() + (u + 1) * N, 1.0);
+                    std::fill(L_node.data() + static_cast<size_t>(u) * Nu, L_node.data() + static_cast<size_t>(u + 1) * Nu, 1.0);
                 }
             }
 
@@ -784,23 +1071,97 @@ void ctmc_rerooted_cond_loglik(
                 int u = post_order[idx];
                 int p = parent[u];
                 if (p < 0) continue;
-                const double* et_u = exp_h + (size_t)u * N;
                 int lf = node_to_leaf[u];
+                int leaf_st = -1;
                 if (lf >= 0) {
-                    int st = leaf_codons[lf * n_cols + col];
-                    if (st < 0 || st >= N) {
-                        // Missing / gap leaf: P(t) * 1 == 1 identically, contributes zero factor
+                    leaf_st = leaf_codons[static_cast<size_t>(lf) * n_cols + col];
+                    if (leaf_st < 0 || leaf_st >= N) {
                         continue;
                     }
-                    double psq_st = pi_sq[st];
+                }
+
+                const double t_eff = rho * blen[u];
+                const double lam = alpha_h * t_eff;
+                const bool use_unif = (Pu_csr != nullptr && lam < 0.05);
+
+                if (use_unif) {
+                    // Sparse CSR subtraction-free uniformization: msg = exp(-lam) * sum_{k>=0} (lam^k / k!) P_unif^k v_0
+                    const int32_t* rp = Pu_csr->row_ptr.data();
+                    const int32_t* ci = Pu_csr->col_idx.data();
+                    const double* pv = Pu_csr->vals.data();
+                    if (lf >= 0) {
+                        std::fill(v_cur.begin(), v_cur.end(), 0.0);
+                        v_cur[leaf_st] = 1.0;
+                    } else {
+                        const double* Lu = L_node.data() + static_cast<size_t>(u) * Nu;
+                        std::copy(Lu, Lu + N, v_cur.begin());
+                    }
+                    double w_k = std::exp(-lam);
+                    double msg_ref = 0.0;
+                    if (p == 0) {
+                        msg_ref = w_k * v_cur[ref_st];
+                    } else {
+                        for (int a = 0; a < N; ++a) msg_buf[a] = w_k * v_cur[a];
+                    }
+                    // Ensure k >= 6 so all 1-, 2-, and 3-nt codon transitions reach full relative precision
+                    for (int k = 1; k <= 32; ++k) {
+                        w_k *= lam / static_cast<double>(k);
+                        double max_vn = 0.0;
+                        for (int a = 0; a < N; ++a) {
+                            double acc = 0.0;
+                            const int32_t end_a = rp[a + 1];
+                            for (int32_t e = rp[a]; e < end_a; ++e) {
+                                acc += pv[e] * v_cur[ci[e]];
+                            }
+                            v_nxt[a] = acc;
+                            if (acc > max_vn) max_vn = acc;
+                        }
+                        v_cur.swap(v_nxt);
+                        if (p == 0) {
+                            double term = w_k * v_cur[ref_st];
+                            msg_ref += term;
+                            if (k >= 6 && w_k * max_vn <= 1e-16 * std::max(msg_ref, 1e-300)) break;
+                        } else {
+                            double max_m_acc = 0.0;
+                            for (int a = 0; a < N; ++a) {
+                                msg_buf[a] += w_k * v_cur[a];
+                                if (msg_buf[a] > max_m_acc) max_m_acc = msg_buf[a];
+                            }
+                            if (k >= 6 && w_k * max_vn <= 1e-16 * std::max(max_m_acc, 1e-300)) break;
+                        }
+                    }
+
+                    if (p == 0) {
+                        double val = std::max(1e-300, msg_ref);
+                        node_scale_log2[0] += std::log2(val) + node_scale_log2[u];
+                    } else {
+                        double* Lp = L_node.data() + static_cast<size_t>(p) * Nu;
+                        double max_m = 0.0;
+                        for (int a = 0; a < N; ++a) {
+                            Lp[a] *= msg_buf[a];
+                            if (Lp[a] > max_m) max_m = Lp[a];
+                        }
+                        node_scale_log2[p] += node_scale_log2[u];
+                        if (max_m > 0.0 && (max_m < 1e-80 || max_m > 1e80)) {
+                            double inv_m = 1.0 / max_m;
+                            for (int a = 0; a < N; ++a) Lp[a] *= inv_m;
+                            node_scale_log2[p] += std::log2(max_m);
+                        }
+                    }
+                    continue;
+                }
+
+                const double* et_u = exp_h + static_cast<size_t>(u) * Nu;
+                if (lf >= 0) {
+                    double psq_st = pi_sq[leaf_st];
                     for (int k = 0; k < N; ++k) {
-                        tmp_proj[k] = psq_st * VT[k * N + st] * et_u[k];
+                        tmp_proj[k] = psq_st * VT[static_cast<size_t>(k) * Nu + leaf_st] * et_u[k];
                     }
                 } else {
-                    const double* Lu = L_node.data() + u * N;
+                    const double* Lu = L_node.data() + static_cast<size_t>(u) * Nu;
                     for (int b = 0; b < N; ++b) weighted_L[b] = pi_sq[b] * Lu[b];
                     for (int k = 0; k < N; ++k) {
-                        const double* VT_k = VT + k * N;
+                        const double* VT_k = VT + static_cast<size_t>(k) * Nu;
                         double s = 0.0;
                         for (int b = 0; b < N; ++b) s += VT_k[b] * weighted_L[b];
                         tmp_proj[k] = s * et_u[k];
@@ -813,10 +1174,10 @@ void ctmc_rerooted_cond_loglik(
                     double val = std::max(1e-300, acc * inv_pi_ref);
                     node_scale_log2[0] += std::log2(val) + node_scale_log2[u];
                 } else {
-                    double* Lp = L_node.data() + p * N;
+                    double* Lp = L_node.data() + static_cast<size_t>(p) * Nu;
                     double max_m = 0.0;
                     for (int a = 0; a < N; ++a) {
-                        const double* V_a = V + a * N;
+                        const double* V_a = V + static_cast<size_t>(a) * Nu;
                         double acc = 0.0;
                         for (int k = 0; k < N; ++k) acc += V_a[k] * tmp_proj[k];
                         double m = std::max(0.0, acc * inv_pi_sq[a]);
@@ -858,6 +1219,34 @@ void ctmc_rerooted_cond_loglik(
             }
         }
     }
+}
+
+void ctmc_rerooted_cond_loglik(
+    int32_t N,
+    int32_t n_unique_h,
+    const double* evals_all,
+    const double* evecs_all,
+    const double* pi_sqrt_all,
+    const double* inv_pi_sqrt_all,
+    int32_t n_nodes,
+    const int32_t* parent,
+    const double* blen,
+    const int32_t* post_order,
+    const int32_t* node_to_leaf,
+    int32_t n_leaves,
+    int32_t n_cols,
+    const int32_t* leaf_codons,
+    const int32_t* col_h_idx,
+    int32_t n_rates,
+    const double* rate_scales,
+    const double* rate_weights,
+    double* out_col_log2_ll
+) {
+    ctmc_rerooted_cond_loglik_unif(
+        N, n_unique_h, evals_all, evecs_all, pi_sqrt_all, inv_pi_sqrt_all, nullptr,
+        n_nodes, parent, blen, post_order, node_to_leaf, n_leaves, n_cols,
+        leaf_codons, col_h_idx, n_rates, rate_scales, rate_weights, out_col_log2_ll
+    );
 }
 
 

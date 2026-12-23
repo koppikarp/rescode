@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import ctypes
 import math
+import warnings
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -34,6 +35,15 @@ def _load_cpp_lib():
     if not _LIB_PATH.exists():
         return None
     lib = ctypes.CDLL(str(_LIB_PATH))
+    if not hasattr(lib, "ctmc_rerooted_cond_loglik_unif") or not hasattr(lib, "tm_tilted_log2_z_di_ms"):
+        warnings.warn(
+            "Compiled rescode/_fast/_rescode_fast.so is out of date and lacks current symbols; "
+            "recompile with `clang++ -O3 -std=c++17 -shared -fPIC rescode/_fast/rescode_fast.cpp "
+            "-o rescode/_fast/_rescode_fast.so`. Falling back to pure-Python kernels.",
+            RuntimeWarning,
+            stacklevel=2,
+        )
+        return None
 
     lib.tm_zero_stop_log2p.argtypes = [
         ctypes.c_int32,
@@ -177,6 +187,79 @@ def _load_cpp_lib():
     ]
     lib.ctmc_batch_eigh.restype = None
 
+    lib.tm_zero_stop_log2p_di_ms.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.tm_zero_stop_log2p_di_ms.restype = ctypes.c_double
+
+    lib.tm_stop_tail_log2_pmf_di_ms.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.tm_stop_tail_log2_pmf_di_ms.restype = None
+
+    lib.tm_expected_stops_di_ms.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+    ]
+    lib.tm_expected_stops_di_ms.restype = ctypes.c_double
+
+    lib.tm_tilted_log2_z_di_ms.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+        ctypes.c_double,
+    ]
+    lib.tm_tilted_log2_z_di_ms.restype = ctypes.c_double
+
+    lib.tm_conditioned_shadow_expectation_di_ms.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.POINTER(ctypes.c_uint8),
+        ctypes.c_int32,
+    ]
+    lib.tm_conditioned_shadow_expectation_di_ms.restype = ctypes.c_double
+
     lib.ctmc_rerooted_cond_loglik.argtypes = [
         ctypes.c_int32,
         ctypes.c_int32,
@@ -199,6 +282,30 @@ def _load_cpp_lib():
         ctypes.POINTER(ctypes.c_double),
     ]
     lib.ctmc_rerooted_cond_loglik.restype = None
+
+    lib.ctmc_rerooted_cond_loglik_unif.argtypes = [
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.POINTER(ctypes.c_int32),
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+        ctypes.POINTER(ctypes.c_double),
+    ]
+    lib.ctmc_rerooted_cond_loglik_unif.restype = None
 
     _LIB = lib
     return _LIB
@@ -248,9 +355,13 @@ def build_synonymous_chain(
     with probability 1.0 (or their actual codon if stop).
     """
     n_cod = len(codons)
+    max_states = max(
+        6,
+        max((len(idxs) for aa, idxs in code.aa_to_codons.items() if aa != "*"), default=6),
+    )
     n_states = np.ones(n_cod, dtype=np.int32)
-    syn_codons = np.zeros((n_cod, 6), dtype=np.int32)
-    syn_probs = np.zeros((n_cod, 6), dtype=np.float64)
+    syn_codons = np.full((n_cod, max_states), -1, dtype=np.int32)
+    syn_probs = np.zeros((n_cod, max_states), dtype=np.float64)
 
     # Precompute lookup per AA int
     aa_table = {}
@@ -267,9 +378,9 @@ def build_synonymous_chain(
     for t in range(n_cod):
         c = int(codons[t])
         if c < 0 or c >= 64 or code.stop_mask[c]:
-            # Fixed state (fallback to AAA with dummy 0-stop risk if -1, though callers should pass clean codons)
+            # Preserve -1 gap/ambiguous sentinel so gaps break adjacent-codon pairing cleanly
             n_states[t] = 1
-            syn_codons[t, 0] = c if 0 <= c < 64 else 0
+            syn_codons[t, 0] = c if 0 <= c < 64 else -1
             syn_probs[t, 0] = 1.0
         else:
             aa = code.aa_by_idx[c]
@@ -445,6 +556,65 @@ def _dinuc_mat_from_vec(dinuc_w: Optional[np.ndarray]) -> np.ndarray:
     return dw[np.ix_(b3, b1)]
 
 
+def _safe_dinuc_submat(d_mat: np.ndarray, c1: np.ndarray, c2: np.ndarray) -> np.ndarray:
+    """Safely look up d_mat[c1, c2], returning 1.0 wherever c1 < 0 or c2 < 0 (gap sentinel)."""
+    v1 = (c1 >= 0) & (c1 < 64)
+    v2 = (c2 >= 0) & (c2 < 64)
+    if np.all(v1) and np.all(v2):
+        return d_mat[np.ix_(c1, c2)]
+    out = np.ones((len(c1), len(c2)), dtype=np.float64)
+    if np.any(v1) and np.any(v2):
+        out[np.ix_(v1, v2)] = d_mat[np.ix_(c1[v1], c2[v2])]
+    return out
+
+
+def _safe_pair_stop_submat(pair_stop: np.ndarray, c1: np.ndarray, c2: np.ndarray) -> np.ndarray:
+    """Safely look up pair_stop[c1, c2], returning 0 wherever c1 < 0 or c2 < 0 (gap sentinel)."""
+    v1 = (c1 >= 0) & (c1 < 64)
+    v2 = (c2 >= 0) & (c2 < 64)
+    if np.all(v1) and np.all(v2):
+        return pair_stop[np.ix_(c1, c2)]
+    out = np.zeros((len(c1), len(c2)), dtype=pair_stop.dtype)
+    if np.any(v1) and np.any(v2):
+        out[np.ix_(v1, v2)] = pair_stop[np.ix_(c1[v1], c2[v2])]
+    return out
+
+
+def _safe_single_stop_vec(single_m0: np.ndarray, c: np.ndarray) -> np.ndarray:
+    """Safely look up single_m0[c], returning 0 wherever c < 0 (gap sentinel)."""
+    v = (c >= 0) & (c < 64)
+    if np.all(v):
+        return single_m0[c]
+    out = np.zeros(len(c), dtype=single_m0.dtype)
+    if np.any(v):
+        out[v] = single_m0[c[v]]
+    return out
+
+
+def _validate_syn_chain(
+    n_cod: int,
+    n_states: np.ndarray,
+    syn_codons: np.ndarray,
+    syn_probs: np.ndarray,
+) -> Tuple[np.ndarray, np.ndarray, np.ndarray, int]:
+    n_states_c = np.ascontiguousarray(n_states, dtype=np.int32)
+    syn_codons_c = np.ascontiguousarray(syn_codons, dtype=np.int32)
+    syn_probs_c = np.ascontiguousarray(syn_probs, dtype=np.float64)
+    if syn_codons_c.ndim != 2 or syn_probs_c.ndim != 2:
+        raise ValueError("syn_codons and syn_probs must be 2D arrays of shape (n_cod, max_states)")
+    if len(n_states_c) < n_cod or syn_codons_c.shape[0] < n_cod or syn_probs_c.shape[0] < n_cod:
+        raise ValueError(
+            f"syn_chain length mismatch: n_cod={n_cod}, len(n_states)={len(n_states_c)}, "
+            f"syn_codons.shape={syn_codons_c.shape}"
+        )
+    if syn_codons_c.shape[1] != syn_probs_c.shape[1] or syn_codons_c.shape[1] <= 0:
+        raise ValueError(f"Incompatible syn_chain widths: {syn_codons_c.shape} vs {syn_probs_c.shape}")
+    max_states = int(syn_codons_c.shape[1])
+    if n_cod > 0 and int(np.max(n_states_c[:n_cod])) > max_states:
+        raise ValueError(f"n_states exceeds syn_codons width ({max_states})")
+    return n_states_c, syn_codons_c, syn_probs_c, max_states
+
+
 def exact_expected_stops(
     n_states: np.ndarray,
     syn_codons: np.ndarray,
@@ -462,41 +632,45 @@ def exact_expected_stops(
     n_cod = len(n_states)
     if n_cod == 0:
         return 0.0
+    n_states_c, syn_codons_c, syn_probs_c, max_states = _validate_syn_chain(
+        n_cod, n_states, syn_codons, syn_probs
+    )
 
     if dinuc_w is None:
         exp_s = 0.0
         for t in range(n_cod - 1):
-            nst = int(n_states[t])
-            nsn = int(n_states[t + 1])
-            c1 = syn_codons[t, :nst]
-            p1 = syn_probs[t, :nst]
-            c2 = syn_codons[t + 1, :nsn]
-            p2 = syn_probs[t + 1, :nsn]
-            mat = ps[np.ix_(c1, c2)]
+            nst = int(n_states_c[t])
+            nsn = int(n_states_c[t + 1])
+            c1 = syn_codons_c[t, :nst]
+            p1 = syn_probs_c[t, :nst]
+            c2 = syn_codons_c[t + 1, :nsn]
+            p2 = syn_probs_c[t + 1, :nsn]
+            mat = _safe_pair_stop_submat(ps, c1, c2)
             exp_s += float((p1[:, None] * p2[None, :] * mat).sum())
         if is_m0:
-            nsl = int(n_states[n_cod - 1])
-            cl = syn_codons[n_cod - 1, :nsl]
-            pl = syn_probs[n_cod - 1, :nsl]
-            exp_s += float((pl * sm0[cl]).sum())
+            nsl = int(n_states_c[n_cod - 1])
+            cl = syn_codons_c[n_cod - 1, :nsl]
+            pl = syn_probs_c[n_cod - 1, :nsl]
+            exp_s += float((pl * _safe_single_stop_vec(sm0, cl)).sum())
         return exp_s
 
     lib = _load_cpp_lib() if use_cpp else None
     dw_c = np.ascontiguousarray(dinuc_w, dtype=np.float64).reshape(16)
     if lib is not None:
         return float(
-            lib.tm_expected_stops_di(
+            lib.tm_expected_stops_di_ms(
                 ctypes.c_int32(n_cod),
-                np.ascontiguousarray(n_states, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
-                np.ascontiguousarray(syn_codons, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
-                np.ascontiguousarray(syn_probs, dtype=np.float64).ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+                ctypes.c_int32(max_states),
+                n_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                syn_codons_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                syn_probs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
                 dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
                 ps.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
                 sm0.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
                 ctypes.c_int32(1 if is_m0 else 0),
             )
         )
-    return _py_tm_expected_stops_di(n_states, syn_codons, syn_probs, ps, sm0, is_m0, dw_c)
+    return _py_tm_expected_stops_di(n_states_c, syn_codons_c, syn_probs_c, ps, sm0, is_m0, dw_c)
 
 
 def _py_tm_expected_stops_di(
@@ -511,9 +685,10 @@ def _py_tm_expected_stops_di(
     n_cod = len(n_states)
     if n_cod == 0:
         return 0.0
+    max_states = int(syn_codons.shape[1])
     d_mat = _dinuc_mat_from_vec(dinuc_w)
-    alpha = np.zeros((n_cod, 6), dtype=np.float64)
-    beta = np.zeros((n_cod, 6), dtype=np.float64)
+    alpha = np.zeros((n_cod, max_states), dtype=np.float64)
+    beta = np.zeros((n_cod, max_states), dtype=np.float64)
     ns0 = int(n_states[0])
     alpha[0, :ns0] = syn_probs[0, :ns0]
     s0 = float(alpha[0, :ns0].sum())
@@ -524,7 +699,7 @@ def _py_tm_expected_stops_di(
         nst, nsn = int(n_states[t]), int(n_states[t + 1])
         c1, c2 = syn_codons[t, :nst], syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        nxt = (alpha[t, :nst] @ d_mat[np.ix_(c1, c2)]) * p2
+        nxt = (alpha[t, :nst] @ _safe_dinuc_submat(d_mat, c1, c2)) * p2
         sv = float(nxt.sum())
         if sv <= 0.0:
             return 0.0
@@ -535,7 +710,7 @@ def _py_tm_expected_stops_di(
         nst, nsn = int(n_states[t]), int(n_states[t + 1])
         c1, c2 = syn_codons[t, :nst], syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        cur = d_mat[np.ix_(c1, c2)] @ (p2 * beta[t + 1, :nsn])
+        cur = _safe_dinuc_submat(d_mat, c1, c2) @ (p2 * beta[t + 1, :nsn])
         sv = float(cur.sum())
         if sv <= 0.0:
             return 0.0
@@ -545,14 +720,70 @@ def _py_tm_expected_stops_di(
         nst, nsn = int(n_states[t]), int(n_states[t + 1])
         c1, c2 = syn_codons[t, :nst], syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        edge = np.outer(alpha[t, :nst], p2 * beta[t + 1, :nsn]) * d_mat[np.ix_(c1, c2)]
+        edge = np.outer(alpha[t, :nst], p2 * beta[t + 1, :nsn]) * _safe_dinuc_submat(d_mat, c1, c2)
         norm = float(edge.sum())
         if norm > 0.0:
-            exp_s += float((edge * pair_stop[np.ix_(c1, c2)]).sum()) / norm
+            exp_s += float((edge * _safe_pair_stop_submat(pair_stop, c1, c2)).sum()) / norm
     if is_m0:
         cl = syn_codons[n_cod - 1, :nsl]
-        exp_s += float((alpha[n_cod - 1, :nsl] * single_m0[cl]).sum())
+        exp_s += float((alpha[n_cod - 1, :nsl] * _safe_single_stop_vec(single_m0, cl)).sum())
     return exp_s
+
+
+def _py_tm_tilted_log2_z_di(
+    n_states: np.ndarray,
+    syn_codons: np.ndarray,
+    syn_probs: np.ndarray,
+    pair_stop: np.ndarray,
+    single_m0: np.ndarray,
+    is_m0: bool,
+    beta: float,
+    dinuc_w: Optional[np.ndarray] = None,
+) -> float:
+    """Exact O(L) Python fallback for log2(Z_f(beta) / Z_0) matching tm_tilted_log2_z_di_ms."""
+    n_cod = len(n_states)
+    if n_cod == 0:
+        return 0.0
+    d_mat = _dinuc_mat_from_vec(dinuc_w)
+    w_stop = math.exp(-beta)
+
+    def _eval_z(stop_fac: float) -> float:
+        ns0 = int(n_states[0])
+        a = syn_probs[0, :ns0].copy()
+        if n_cod == 1 and is_m0:
+            st0 = _safe_single_stop_vec(single_m0, syn_codons[0, :ns0])
+            a *= np.where(st0 > 0, stop_fac, 1.0)
+        mx = float(a.max()) if ns0 > 0 else 0.0
+        if mx <= 0.0:
+            return -1e9
+        a /= mx
+        log2_scale = math.log2(mx)
+        for t in range(n_cod - 1):
+            nst, nsn = int(n_states[t]), int(n_states[t + 1])
+            c1, c2 = syn_codons[t, :nst], syn_codons[t + 1, :nsn]
+            p2 = syn_probs[t + 1, :nsn]
+            dm = _safe_dinuc_submat(d_mat, c1, c2)
+            st = _safe_pair_stop_submat(pair_stop, c1, c2)
+            sf = np.where(st > 0, stop_fac, 1.0)
+            nxt = (a @ (dm * sf)) * p2
+            if is_m0 and (t + 1 == n_cod - 1):
+                st_l = _safe_single_stop_vec(single_m0, c2)
+                nxt *= np.where(st_l > 0, stop_fac, 1.0)
+            mx = float(nxt.max()) if nsn > 0 else 0.0
+            if mx <= 0.0:
+                return -1e9
+            a = nxt / mx
+            log2_scale += math.log2(mx)
+        tot = float(a.sum())
+        if tot <= 0.0:
+            return -1e9
+        return log2_scale + math.log2(tot)
+
+    lz_b = _eval_z(w_stop)
+    lz_0 = _eval_z(1.0)
+    if lz_b <= -5e8 or lz_0 <= -5e8:
+        return -1e9
+    return lz_b - lz_0
 
 
 def _py_tm_zero_stop_log2p(
@@ -573,7 +804,7 @@ def _py_tm_zero_stop_log2p(
     a_u = syn_probs[0, :ns0].copy()
     a_z = a_u.copy()
     if n_cod == 1 and is_m0:
-        a_z *= (1.0 - single_m0[syn_codons[0, :ns0]])
+        a_z *= (1.0 - _safe_single_stop_vec(single_m0, syn_codons[0, :ns0]))
     zu0 = float(a_u.sum())
     zz0 = float(a_z.sum())
     if zu0 <= 0.0 or zz0 <= 0.0:
@@ -591,12 +822,12 @@ def _py_tm_zero_stop_log2p(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        dm = d_mat[np.ix_(c1, c2)]
+        dm = _safe_dinuc_submat(d_mat, c1, c2)
         nxt_u = (a_u @ dm) * p2
-        allowed = (1.0 - pair_stop[np.ix_(c1, c2)]) * dm
+        allowed = (1.0 - _safe_pair_stop_submat(pair_stop, c1, c2)) * dm
         nxt_z = (a_z @ allowed) * p2
         if is_m0 and (t + 1 == n_cod - 1):
-            nxt_z *= (1.0 - single_m0[c2])
+            nxt_z *= (1.0 - _safe_single_stop_vec(single_m0, c2))
         zu = float(nxt_u.sum())
         zz = float(nxt_z.sum())
         if zu <= 0.0 or zz <= 0.0:
@@ -622,8 +853,13 @@ def _py_tm_stop_tail_log2_pmf(
 ) -> np.ndarray:
     n_cod = len(n_states)
     K = max_k + 1
+    if n_cod == 0:
+        out = np.full(K, -1e9, dtype=np.float64)
+        out[0] = 0.0
+        return out
+    max_states = int(syn_codons.shape[1])
     d_mat = _dinuc_mat_from_vec(dinuc_w)
-    cur = np.zeros((K, 6), dtype=np.float64)
+    cur = np.zeros((K, max_states), dtype=np.float64)
     ns0 = int(n_states[0])
     cur[0, :ns0] = syn_probs[0, :ns0]
     u_cur = syn_probs[0, :ns0].copy()
@@ -631,14 +867,14 @@ def _py_tm_stop_tail_log2_pmf(
     acc_u = 0.0
 
     for t in range(n_cod - 1):
-        nxt = np.zeros((K, 6), dtype=np.float64)
+        nxt = np.zeros((K, max_states), dtype=np.float64)
         nst = int(n_states[t])
         nsn = int(n_states[t + 1])
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        dm = d_mat[np.ix_(c1, c2)] * p2[None, :]
-        st = pair_stop[np.ix_(c1, c2)]
+        dm = _safe_dinuc_submat(d_mat, c1, c2) * p2[None, :]
+        st = _safe_pair_stop_submat(pair_stop, c1, c2)
         no_st = (1.0 - st) * dm
         has_st = st * dm
         nxt[:, :nsn] += cur[:, :nst] @ no_st
@@ -659,10 +895,10 @@ def _py_tm_stop_tail_log2_pmf(
             u_cur = np.zeros(nsn, dtype=np.float64)
 
     if is_m0:
-        nxt = np.zeros((K, 6), dtype=np.float64)
+        nxt = np.zeros((K, max_states), dtype=np.float64)
         nsl = int(n_states[n_cod - 1])
         cl = syn_codons[n_cod - 1, :nsl]
-        st_l = single_m0[cl]
+        st_l = _safe_single_stop_vec(single_m0, cl)
         for jl in range(nsl):
             if st_l[jl] == 0:
                 nxt[:, jl] = cur[:, jl]
@@ -696,10 +932,13 @@ def _py_tm_conditioned_shadow(
     dinuc_w: Optional[np.ndarray] = None,
 ) -> float:
     n_cod = len(n_states)
+    if n_cod == 0 or target_k < 0:
+        return -1.0
     K = target_k + 1
+    max_states = int(syn_codons.shape[1])
     d_mat = _dinuc_mat_from_vec(dinuc_w)
-    alpha = np.zeros((n_cod, K, 6), dtype=np.float64)
-    beta = np.zeros((n_cod, K, 6), dtype=np.float64)
+    alpha = np.zeros((n_cod, K, max_states), dtype=np.float64)
+    beta = np.zeros((n_cod, K, max_states), dtype=np.float64)
 
     ns0 = int(n_states[0])
     alpha[0, 0, :ns0] = syn_probs[0, :ns0]
@@ -709,8 +948,8 @@ def _py_tm_conditioned_shadow(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        dm = d_mat[np.ix_(c1, c2)] * p2[None, :]
-        st = pair_stop_f[np.ix_(c1, c2)]
+        dm = _safe_dinuc_submat(d_mat, c1, c2) * p2[None, :]
+        st = _safe_pair_stop_submat(pair_stop_f, c1, c2)
         alpha[t + 1, :, :nsn] += alpha[t, :, :nst] @ ((1.0 - st) * dm)
         if K > 1:
             alpha[t + 1, 1:, :nsn] += alpha[t, :-1, :nst] @ (st * dm)
@@ -721,9 +960,9 @@ def _py_tm_conditioned_shadow(
 
     nsl = int(n_states[n_cod - 1])
     cl = syn_codons[n_cod - 1, :nsl]
+    st_l_vec = _safe_single_stop_vec(single_m0_f, cl) if is_m0_f else np.zeros(nsl, dtype=np.uint8)
     for jl in range(nsl):
-        st_l = int(single_m0_f[cl[jl]]) if is_m0_f else 0
-        k_req = target_k - st_l
+        k_req = target_k - int(st_l_vec[jl])
         if 0 <= k_req < K:
             beta[n_cod - 1, k_req, jl] = 1.0
 
@@ -733,8 +972,8 @@ def _py_tm_conditioned_shadow(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        dm = d_mat[np.ix_(c1, c2)] * p2[None, :]
-        st = pair_stop_f[np.ix_(c1, c2)]
+        dm = _safe_dinuc_submat(d_mat, c1, c2) * p2[None, :]
+        st = _safe_pair_stop_submat(pair_stop_f, c1, c2)
         no_st = (1.0 - st) * dm
         has_st = st * dm
         beta[t, :, :nst] += beta[t + 1, :, :nsn] @ no_st.T
@@ -752,9 +991,9 @@ def _py_tm_conditioned_shadow(
         c1 = syn_codons[t, :nst]
         c2 = syn_codons[t + 1, :nsn]
         p2 = syn_probs[t + 1, :nsn]
-        dm = d_mat[np.ix_(c1, c2)] * p2[None, :]
-        st_f = pair_stop_f[np.ix_(c1, c2)]
-        st_fp = pair_stop_fp[np.ix_(c1, c2)]
+        dm = _safe_dinuc_submat(d_mat, c1, c2) * p2[None, :]
+        st_f = _safe_pair_stop_submat(pair_stop_f, c1, c2)
+        st_fp = _safe_pair_stop_submat(pair_stop_fp, c1, c2)
         edge_mass = np.zeros((nst, nsn), dtype=np.float64)
         for k in range(K):
             a_k = alpha[t, k, :nst]
@@ -773,7 +1012,7 @@ def _py_tm_conditioned_shadow(
         norm = float(marg.sum())
         if norm <= 0.0:
             return -1.0
-        expected_fp += float((marg * single_m0_fp[cl]).sum()) / norm
+        expected_fp += float((marg * _safe_single_stop_vec(single_m0_fp, cl)).sum()) / norm
 
     return expected_fp
 
@@ -808,26 +1047,27 @@ def exact_stop_null(
     is_m0 = frame_label == "-0"
 
     n_cod = len(codons)
+    n_states_c, syn_codons_c, syn_probs_c, max_states = _validate_syn_chain(
+        n_cod, n_states, syn_codons, syn_probs
+    )
     dw_c = None if dinuc_w is None else np.ascontiguousarray(dinuc_w, dtype=np.float64).reshape(16)
     exp_s = exact_expected_stops(
-        n_states, syn_codons, syn_probs, frame_label, code=code, dinuc_w=dw_c, use_cpp=use_cpp
+        n_states_c, syn_codons_c, syn_probs_c, frame_label, code=code, dinuc_w=dw_c, use_cpp=use_cpp
     )
 
     lib = _load_cpp_lib() if use_cpp else None
     step_bits = np.zeros(n_cod, dtype=np.float64)
 
     if lib is not None:
-        n_states_c = np.ascontiguousarray(n_states, dtype=np.int32)
-        syn_codons_c = np.ascontiguousarray(syn_codons, dtype=np.int32)
-        syn_probs_c = np.ascontiguousarray(syn_probs, dtype=np.float64)
         dw_ptr = (
             dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
             if dw_c is not None
             else ctypes.POINTER(ctypes.c_double)()
         )
         log2_p_zero = float(
-            lib.tm_zero_stop_log2p_di(
+            lib.tm_zero_stop_log2p_di_ms(
                 ctypes.c_int32(n_cod),
+                ctypes.c_int32(max_states),
                 n_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_codons_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_probs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
@@ -842,9 +1082,10 @@ def exact_stop_null(
             log2_p_tail = log2_p_zero
         else:
             pmf_log2 = np.zeros(obs_stops + 1, dtype=np.float64)
-            lib.tm_stop_tail_log2_pmf_di(
+            lib.tm_stop_tail_log2_pmf_di_ms(
                 ctypes.c_int32(n_cod),
                 ctypes.c_int32(obs_stops),
+                ctypes.c_int32(max_states),
                 n_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_codons_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_probs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
@@ -857,13 +1098,13 @@ def exact_stop_null(
             log2_p_tail = _logsumexp_log2(pmf_log2)
     else:
         log2_p_zero, step_bits = _py_tm_zero_stop_log2p(
-            n_states, syn_codons, syn_probs, pair_stop, single_m0, is_m0, dinuc_w=dw_c
+            n_states_c, syn_codons_c, syn_probs_c, pair_stop, single_m0, is_m0, dinuc_w=dw_c
         )
         if obs_stops <= 0:
             log2_p_tail = log2_p_zero
         else:
             pmf_log2 = _py_tm_stop_tail_log2_pmf(
-                n_states, obs_stops, syn_codons, syn_probs, pair_stop, single_m0, is_m0, dinuc_w=dw_c
+                n_states_c, obs_stops, syn_codons_c, syn_probs_c, pair_stop, single_m0, is_m0, dinuc_w=dw_c
             )
             log2_p_tail = _logsumexp_log2(pmf_log2)
 
@@ -912,8 +1153,11 @@ def exact_static_stop_llr(
     is_m0 = frame_label == "-0"
     dw_c = None if dinuc_w is None else np.ascontiguousarray(dinuc_w, dtype=np.float64).reshape(16)
     n_cod = len(codons)
+    n_states_c, syn_codons_c, syn_probs_c, max_states = _validate_syn_chain(
+        n_cod, n_states, syn_codons, syn_probs
+    )
     exp_s = exact_expected_stops(
-        n_states, syn_codons, syn_probs, frame_label, code=code, dinuc_w=dw_c, use_cpp=use_cpp
+        n_states_c, syn_codons_c, syn_probs_c, frame_label, code=code, dinuc_w=dw_c, use_cpp=use_cpp
     )
 
     if obs_stops >= exp_s:
@@ -922,52 +1166,57 @@ def exact_static_stop_llr(
     if obs_stops <= 0:
         res0 = exact_stop_null(
             codons, codon_probs, frame_label, obs_stops=0, code=code, use_cpp=use_cpp,
-            dinuc_w=dw_c, syn_chain=(n_states, syn_codons, syn_probs),
+            dinuc_w=dw_c, syn_chain=(n_states_c, syn_codons_c, syn_probs_c),
         )
         llr = max(0.0, -float(res0["log2_p_zero"])) if res0["log2_p_zero"] > -5e8 else 0.0
         return {"llr_mrf_bits": llr, "beta_hat": 20.0, "expected_stops": float(exp_s)}
 
-    max_k = min(n_cod, max(obs_stops + 25, int(exp_s + 8.0 * math.sqrt(max(exp_s, 1.0))) + 20))
+    # Exact O(L) tilted transfer-matrix solver: never underflows for any L or beta >= 0
     lib = _load_cpp_lib() if use_cpp else None
-    if lib is not None:
-        pmf_log2 = np.zeros(max_k + 1, dtype=np.float64)
-        dw_ptr = (
-            dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
-            if dw_c is not None
-            else ctypes.POINTER(ctypes.c_double)()
-        )
-        lib.tm_stop_tail_log2_pmf_di(
-            ctypes.c_int32(n_cod),
-            ctypes.c_int32(max_k),
-            np.ascontiguousarray(n_states, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
-            np.ascontiguousarray(syn_codons, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
-            np.ascontiguousarray(syn_probs, dtype=np.float64).ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-            dw_ptr,
-            pair_stop.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
-            single_m0.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
-            ctypes.c_int32(1 if is_m0 else 0),
-            pmf_log2.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-        )
-    else:
-        pmf_log2 = _py_tm_stop_tail_log2_pmf(
-            n_states, max_k, syn_codons, syn_probs, pair_stop, single_m0, is_m0, dinuc_w=dw_c
-        )
-
-    valid = pmf_log2 > -5e8
-    if not np.any(valid):
-        return {"llr_mrf_bits": 0.0, "beta_hat": 0.0, "expected_stops": float(exp_s)}
-    ks = np.where(valid)[0].astype(np.float64)
-    p_valid = np.exp2(pmf_log2[valid])
-    p_valid = p_valid / max(1e-15, float(p_valid.sum()))
+    dw_ptr = (
+        dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
+        if dw_c is not None
+        else ctypes.POINTER(ctypes.c_double)()
+    )
     ln2 = math.log(2.0)
 
     def neg_llr_bits(beta: float) -> float:
-        terms = np.log(np.maximum(p_valid, 1e-300)) - beta * ks
-        mx = float(np.max(terms))
-        log_z_ratio = mx + math.log(float(np.sum(np.exp(terms - mx))))
-        return (beta * obs_stops + log_z_ratio) / ln2
+        if lib is not None:
+            log2_z_ratio = float(
+                lib.tm_tilted_log2_z_di_ms(
+                    ctypes.c_int32(n_cod),
+                    ctypes.c_int32(max_states),
+                    n_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                    syn_codons_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                    syn_probs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+                    dw_ptr,
+                    pair_stop.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+                    single_m0.ctypes.data_as(ctypes.POINTER(ctypes.c_uint8)),
+                    ctypes.c_int32(1 if is_m0 else 0),
+                    ctypes.c_double(float(beta)),
+                )
+            )
+        else:
+            log2_z_ratio = _py_tm_tilted_log2_z_di(
+                n_states_c, syn_codons_c, syn_probs_c, pair_stop, single_m0, is_m0, float(beta), dinuc_w=dw_c
+            )
+        if log2_z_ratio <= -5e8:
+            return 1e9
+        return (float(beta) * float(obs_stops)) / ln2 + log2_z_ratio
 
-    opt = optimize.minimize_scalar(neg_llr_bits, bounds=(0.0, 12.0), method="bounded")
+    # Expand bracket dynamically for strictly convex g(beta) with no artificial beta <= 12 cap
+    lo, hi = 0.0, 2.0
+    v_prev = neg_llr_bits(0.0)
+    v_hi = neg_llr_bits(hi)
+    while v_hi < v_prev and hi < 256.0:
+        lo = hi * 0.25 if hi > 2.0 else 0.0
+        v_prev = v_hi
+        hi *= 2.0
+        v_hi = neg_llr_bits(hi)
+
+    opt = optimize.minimize_scalar(
+        neg_llr_bits, bounds=(lo, hi), method="bounded", options={"xatol": 1e-9}
+    )
     llr = max(0.0, -float(opt.fun))
     return {"llr_mrf_bits": llr, "beta_hat": float(opt.x), "expected_stops": float(exp_s)}
 
@@ -1000,20 +1249,22 @@ def exact_conditioned_shadow(
     is_m0_2 = secondary_frame == "-0"
     dw_c = None if dinuc_w is None else np.ascontiguousarray(dinuc_w, dtype=np.float64).reshape(16)
 
+    n_cod = len(codons)
+    n_states_c, syn_codons_c, syn_probs_c, max_states = _validate_syn_chain(
+        n_cod, n_states, syn_codons, syn_probs
+    )
     lib = _load_cpp_lib() if use_cpp else None
     if lib is not None:
-        n_states_c = np.ascontiguousarray(n_states, dtype=np.int32)
-        syn_codons_c = np.ascontiguousarray(syn_codons, dtype=np.int32)
-        syn_probs_c = np.ascontiguousarray(syn_probs, dtype=np.float64)
         dw_ptr = (
             dw_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double))
             if dw_c is not None
             else ctypes.POINTER(ctypes.c_double)()
         )
         return float(
-            lib.tm_conditioned_shadow_expectation_di(
-                ctypes.c_int32(len(codons)),
+            lib.tm_conditioned_shadow_expectation_di_ms(
+                ctypes.c_int32(n_cod),
                 ctypes.c_int32(target_k),
+                ctypes.c_int32(max_states),
                 n_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_codons_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
                 syn_probs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
@@ -1027,7 +1278,7 @@ def exact_conditioned_shadow(
             )
         )
     return _py_tm_conditioned_shadow(
-        n_states, target_k, syn_codons, syn_probs, ps1, sm0, is_m0_1, ps2, sm0, is_m0_2, dinuc_w=dw_c
+        n_states_c, target_k, syn_codons_c, syn_probs_c, ps1, sm0, is_m0_1, ps2, sm0, is_m0_2, dinuc_w=dw_c
     )
 
 

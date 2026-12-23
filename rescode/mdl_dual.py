@@ -84,9 +84,10 @@ def compute_phylo_weights(
             if n_ok >= 10:
                 p_diff = 1.0 - float(np.sum((r_sub[ok] & 3) == (s_sub[ok] & 3))) / n_ok
             else:
-                p_diff = 1.0 - float(np.sum(row == ref)) / max(1, cov)
+                ok_both = (row >= 0) & (ref >= 0)
+                p_diff = 1.0 - float(np.sum(row[ok_both] == ref[ok_both])) / max(1, int(np.sum(ok_both)))
         else:
-            ok = row >= 0
+            ok = (row >= 0) & (ref >= 0)
             p_diff = 1.0 - float(np.sum(row[ok] == ref[ok])) / max(1, int(np.sum(ok)))
         ref_divs[s] = p_diff
         valid_sp.append(s)
@@ -227,12 +228,12 @@ def evaluate_dual_interval(
     p_out = (out_m + 0.5) / (out_n + 1.0) if out_n > 0 else 0.5
     delta_4d = p_in - p_out
 
-    # Theorem 1 & 2 on reference sequence x_ref with dinucleotide + local-GC3 null
+    # Theorem 1 & 2 on reference sequence x_ref with dinucleotide + local-GC3 null.
+    # Preserve -1 gap sentinels in ref_sub so non-adjacent codons are never stitched across gaps.
     ref_full = seq_codons[0]
     ref_sub = ref_full[c_s:c_e]
-    valid_ref_mask = ref_sub >= 0
-    clean_ref = ref_sub[valid_ref_mask]
-    obs_prim_ref = _count_stops_in_codons(clean_ref, frame_label, code) if len(clean_ref) > 0 else 99
+    n_valid_ref = int(np.sum(ref_sub >= 0))
+    obs_prim_ref = _count_stops_in_codons(ref_sub, frame_label, code) if n_valid_ref > 0 else 99
     if skip_ctmc_if_unsupported and obs_prim_ref > max(1, int(0.02 * L)):
         return {
             "frame": frame_label,
@@ -268,15 +269,10 @@ def evaluate_dual_interval(
         if loc_ex:
             shifted_exons = loc_ex
 
-    # Build local-GC3 synonymous chain across full interval positions (or valid ref codons)
-    if len(clean_ref) == L and L >= 5:
-        syn_chain_ref = build_local_gc3_synonymous_chain(
-            clean_ref, ref_flank_probs, exon_bounds=shifted_exons, window=45, shrink_n=25.0, code=code
-        )
-    else:
-        syn_chain_ref = build_local_gc3_synonymous_chain(
-            clean_ref, ref_flank_probs, exon_bounds=None, window=45, shrink_n=25.0, code=code
-        )
+    # Build local-GC3 synonymous chain across full interval preserving -1 gap boundaries & exon coordinates
+    syn_chain_ref = build_local_gc3_synonymous_chain(
+        ref_sub, ref_flank_probs, exon_bounds=shifted_exons if L >= 5 else None, window=45, shrink_n=25.0, code=code
+    )
 
     obs_stops_by_fr_ref = {}
     static_llr_by_fr = {}
@@ -285,18 +281,18 @@ def evaluate_dual_interval(
 
     frames_first = (frame_label,) if skip_ctmc_if_unsupported else ALT_FRAMES
     for fr in frames_first:
-        obs_fr = _count_stops_in_codons(clean_ref, fr, code) if len(clean_ref) > 0 else 99
+        obs_fr = _count_stops_in_codons(ref_sub, fr, code) if n_valid_ref > 0 else 99
         obs_stops_by_fr_ref[fr] = int(obs_fr)
         st_res = exact_static_stop_llr(
-            clean_ref, ref_flank_probs, fr, obs_stops=obs_fr, code=code, use_cpp=use_cpp,
+            ref_sub, ref_flank_probs, fr, obs_stops=obs_fr, code=code, use_cpp=use_cpp,
             dinuc_w=dinuc_w, syn_chain=syn_chain_ref,
-        ) if len(clean_ref) >= 10 else {"llr_mrf_bits": 0.0, "beta_hat": 0.0, "expected_stops": 0.0}
+        ) if n_valid_ref >= 10 else {"llr_mrf_bits": 0.0, "beta_hat": 0.0, "expected_stops": 0.0}
         static_llr_by_fr[fr] = float(st_res["llr_mrf_bits"])
         exp_stops_by_fr_ref[fr] = float(st_res["expected_stops"])
         if (not skip_ctmc_if_unsupported) and fr != frame_label:
-            if obs_prim_ref <= 5 and len(clean_ref) >= 10:
+            if obs_prim_ref <= 5 and n_valid_ref >= 10:
                 sh = exact_conditioned_shadow(
-                    clean_ref, ref_flank_probs, frame_label, fr, target_k=obs_prim_ref,
+                    ref_sub, ref_flank_probs, frame_label, fr, target_k=obs_prim_ref,
                     code=code, use_cpp=use_cpp, dinuc_w=dinuc_w, syn_chain=syn_chain_ref,
                 )
                 shadow_exp_by_fr[fr] = float(sh if sh >= 0.0 else st_res["expected_stops"])
@@ -306,15 +302,14 @@ def evaluate_dual_interval(
     ell_mrf = static_llr_by_fr[frame_label]
     exp_prim_ref = exp_stops_by_fr_ref[frame_label]
 
-    # Mean stop count across weighted covered species
+    # Mean stop count across weighted covered species (preserving -1 gap sentinels!)
     sp_obs_list = []
     for s in range(n_sp):
         if s > 0 and sp_weights[s] <= 0.05:
             continue
         sub_r = seq_codons[s, c_s:c_e]
-        cl_r = sub_r[sub_r >= 0]
-        if len(cl_r) >= max(12, int(0.65 * L)):
-            sp_obs_list.append(_count_stops_in_codons(cl_r, frame_label, code))
+        if int(np.sum(sub_r >= 0)) >= max(12, int(0.65 * L)):
+            sp_obs_list.append(_count_stops_in_codons(sub_r, frame_label, code))
     mean_obs_prim = float(np.mean(sp_obs_list)) if sp_obs_list else float(obs_prim_ref)
     stop_free_frac = float(np.mean([1.0 if s == 0 else 0.0 for s in sp_obs_list])) if sp_obs_list else (1.0 if obs_prim_ref == 0 else 0.0)
 
@@ -334,9 +329,8 @@ def evaluate_dual_interval(
             e_obs_list = []
             for es_i in range(len(euth_idx)):
                 sub_er = euth_seq[es_i, c_s:c_e]
-                cl_er = sub_er[sub_er >= 0]
-                if len(cl_er) >= max(12, int(0.65 * L)):
-                    e_obs_list.append(_count_stops_in_codons(cl_er, frame_label, code))
+                if int(np.sum(sub_er >= 0)) >= max(12, int(0.65 * L)):
+                    e_obs_list.append(_count_stops_in_codons(sub_er, frame_label, code))
             e_sff = float(np.mean([1.0 if x == 0 else 0.0 for x in e_obs_list])) if e_obs_list else 0.0
             e_mean_obs = float(np.mean(e_obs_list)) if e_obs_list else float(obs_prim_ref)
             e_stop_ok = (obs_prim_ref <= max(1, int(0.02 * L))) and (e_sff >= 0.70) and (e_mean_obs <= 0.45 * max(exp_prim_ref, 0.25))
@@ -674,7 +668,7 @@ def scan_alignment_all_frames(
                             cl_sub, flk_p, str(sr["frame"]), "-0", target_k=obs_prim, code=code, use_cpp=use_cpp, dinuc_w=dw
                         )
                 obs_m0 = float(r.get("ref_obs_stops", 0))
-                if (sh_exp >= 0.0 and obs_m0 >= 0.70 * sh_exp) or int(r["len_aa"]) < int(sr["len_aa"]):
+                if sh_exp >= 0.0 and obs_m0 >= 0.70 * sh_exp:
                     r["is_shadow"] = True
                     r["shadow_of_frame"] = str(sr["frame"])
                     if sh_exp >= 0.0:

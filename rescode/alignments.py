@@ -243,6 +243,30 @@ def _gene_family_key(sseqid: str) -> str:
     return sseqid
 
 
+def _trim_with_gap_sentinels(raw_mat: np.ndarray, keep_cols: np.ndarray) -> Tuple[np.ndarray, List[int]]:
+    """
+    Slice raw_mat along keep_cols while inserting a single -1 sentinel column
+    wherever dropped columns break reference DNA adjacency (keep_cols[k+1] != keep_cols[k] + 1).
+    Prevents non-adjacent codons from being stitched into phantom adjacent pairs.
+    """
+    n_sp = raw_mat.shape[0]
+    out_cols: List[np.ndarray] = []
+    out_pos: List[int] = []
+    prev_c: Optional[int] = None
+    gap_col = np.full((n_sp, 1), -1, dtype=raw_mat.dtype)
+    for c_raw in keep_cols:
+        c = int(c_raw)
+        if prev_c is not None and c != prev_c + 1:
+            out_cols.append(gap_col)
+            out_pos.append(-1)
+        out_cols.append(raw_mat[:, c : c + 1])
+        out_pos.append(c)
+        prev_c = c
+    if not out_cols:
+        return np.empty((n_sp, 0), dtype=raw_mat.dtype), []
+    return np.hstack(out_cols), out_pos
+
+
 def project_diamond_hits_to_family_msas(
     hits_by_gid: Dict[str, List[dict]],
     min_genomes: int = 8,
@@ -314,8 +338,8 @@ def project_diamond_hits_to_family_msas(
         if len(keep_cols) < 100:
             continue
 
-        # Trim to contiguous covered blocks? Better: keep mapping from trimmed col -> original AA pos
-        trimmed = raw_mat[:, keep_cols]
+        # Preserve -1 sentinels wherever dropped columns break reference codon adjacency
+        trimmed, ref_pos = _trim_with_gap_sentinels(raw_mat, keep_cols)
         msas[fkey] = {
             "family": fkey,
             "rep_sseqid": best_sseq,
@@ -332,7 +356,7 @@ def project_diamond_hits_to_family_msas(
                 }
                 for r in rows
             ],
-            "ref_aa_positions": keep_cols.tolist(),
+            "ref_aa_positions": ref_pos,
             "seq_codons": trimmed,
         }
     return msas
@@ -588,13 +612,14 @@ def cluster_sprot_hits_to_family_msas(
             fkey = _gene_family_key(hub)
             if fkey in msas:
                 fkey = f"{fkey}_{len(msas)}"
+            trimmed, ref_pos = _trim_with_gap_sentinels(raw_mat, keep_cols)
             msas[fkey] = {
                 "family": fkey,
                 "rep_sseqid": hub,
                 "n_sprot_merged": n_sids,
                 "rep_slen": int(rows[0][3]["slen"]),
                 "genome_ids": [r[2] for r in rows],
-                "ref_aa_positions": keep_cols.tolist(),
-                "seq_codons": raw_mat[:, keep_cols],
+                "ref_aa_positions": ref_pos,
+                "seq_codons": trimmed,
             }
         return msas

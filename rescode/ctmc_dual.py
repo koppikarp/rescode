@@ -355,6 +355,7 @@ def build_reversible_frame_matrices(
     code: GeneticCode = STD_CODE,
     normalize_rate: bool = False,
     omega_0: Optional[float] = None,
+    col_weights: Optional[np.ndarray] = None,
 ) -> Tuple[np.ndarray, np.ndarray]:
     """
     Vectorized construction of reversible symmetric similarity matrices S_h[N, N]
@@ -471,7 +472,15 @@ def build_reversible_frame_matrices(
         sym_mats[m_idx] = 0.5 * (S + S.T)
 
     if normalize_rate:
-        mean_rate = max(float(np.mean(-np.sum(pis * np.diagonal(sym_mats, axis1=1, axis2=2), axis=1))), 1e-6)
+        per_h_rates = -np.sum(pis * np.diagonal(sym_mats, axis1=1, axis2=2), axis=1)
+        if col_weights is not None:
+            cw = np.asarray(col_weights, dtype=np.float64).reshape(-1)
+            if len(cw) == len(per_h_rates) and float(cw.sum()) > 0.0:
+                mean_rate = max(float(np.sum(cw * per_h_rates) / float(cw.sum())), 1e-6)
+            else:
+                mean_rate = max(float(np.mean(per_h_rates)), 1e-6)
+        else:
+            mean_rate = max(float(np.mean(per_h_rates)), 1e-6)
         sym_mats /= mean_rate
     return sym_mats, pis
 
@@ -526,19 +535,26 @@ def _extract_interval_flanks_and_leaves(
             #Wait: also ensure reference leaf state is invalid if neighbors missing so it skips safely
         leaf_states[0, ~valid_col] = -1
 
-    unique_h, col_h_idx = np.unique(h_vals, return_inverse=True)
-    unique_h = unique_h.astype(np.int32)
-    col_h_idx = col_h_idx.astype(np.int32)
+    # Compute unique_h strictly over valid_col so invalid/gap columns never inject phantom h=0
+    if np.any(valid_col):
+        unique_h, valid_inv = np.unique(h_vals[valid_col], return_inverse=True)
+        unique_h = unique_h.astype(np.int32)
+        col_h_idx = np.zeros(L, dtype=np.int32)
+        col_h_idx[valid_col] = valid_inv.astype(np.int32)
+    else:
+        unique_h = np.array([0], dtype=np.int32)
+        col_h_idx = np.zeros(L, dtype=np.int32)
 
-    # MAR flank-stop-profile compatibility masking (preserves strict MAR missingness across Gamma_cis and Gamma_dual!):
-    # When reference flank h_ref maps any sense codon to an alt-stop (np.any(ref_prof > 0)),
-    # mask non-reference leaf (s, j) to -1 if its own true flanking bases yield a DIFFERENT
-    # alt-stop vector or are missing — critically NEVER inspecting leaf s's target codon state c_s!
+    # Flank-stop-profile compatibility masking (Theorem 3):
+    # Mask non-reference leaf (s, j) to -1 whenever its own flanking bases are missing or yield
+    # a different alt-stop profile than reference flank h_ref (for ALL valid columns, including
+    # when h_ref itself induces zero stops), never inspecting leaf s's target codon state c_s.
     if frame_label != "-0":
         fr_id = FRAME_TO_ID[frame_label]
         sc_arr = code.sense_codons
         is_p1_m2 = frame_label in ("+1", "-2")
-        stop_profs = code.alt_stop_cnt[fr_id]
+        stop_profs = code.alt_stop_cnt[fr_id][:, sc_arr]  # [64, N_sense]
+        compat_lut = np.all(stop_profs[:, None, :] == stop_profs[None, :, :], axis=2)
         for j in range(L):
             if leaf_states[0, j] < 0:
                 continue
@@ -546,23 +562,70 @@ def _extract_interval_flanks_and_leaves(
             if t <= 0 or t + 1 >= n_cod:
                 continue
             href = int(unique_h[col_h_idx[j]])
-            ref_prof = stop_profs[href, sc_arr]
-            if np.any(ref_prof > 0):
-                for s in range(1, n_sp):
-                    if leaf_states[s, j] < 0:
-                        continue
-                    cp, cn = int(seq_codons[s, t - 1]), int(seq_codons[s, t + 1])
-                    if not (0 <= cp < 64 and 0 <= cn < 64):
-                        leaf_states[s, j] = -1
-                        continue
-                    if is_p1_m2:
-                        hs = (((cp >> 2) & 3) << 4) | ((cp & 3) << 2) | ((cn >> 4) & 3)
-                    else:
-                        hs = ((cp & 3) << 4) | (((cn >> 4) & 3) << 2) | ((cn >> 2) & 3)
-                    if not np.array_equal(stop_profs[hs, sc_arr], ref_prof):
-                        leaf_states[s, j] = -1
+            compat_row = compat_lut[href]
+            for s in range(1, n_sp):
+                if leaf_states[s, j] < 0:
+                    continue
+                cp, cn = int(seq_codons[s, t - 1]), int(seq_codons[s, t + 1])
+                if not (0 <= cp < 64 and 0 <= cn < 64):
+                    leaf_states[s, j] = -1
+                    continue
+                if is_p1_m2:
+                    hs = (((cp >> 2) & 3) << 4) | ((cp & 3) << 2) | ((cn >> 4) & 3)
+                else:
+                    hs = ((cp & 3) << 4) | (((cn >> 4) & 3) << 2) | ((cn >> 2) & 3)
+                if not compat_row[hs]:
+                    leaf_states[s, j] = -1
 
     return leaf_states, unique_h, col_h_idx, valid_col
+
+
+_SYM_MATS_CACHE: Dict[Tuple[int, int, Tuple[int, ...]], np.ndarray] = {}
+
+
+def _cache_sym_mats(evals: np.ndarray, sym_mats: np.ndarray) -> None:
+    if len(_SYM_MATS_CACHE) >= 64:
+        _SYM_MATS_CACHE.clear()
+    _SYM_MATS_CACHE[(id(evals), int(evals.ctypes.data), evals.shape)] = np.ascontiguousarray(
+        sym_mats, dtype=np.float64
+    )
+
+
+def _lookup_or_reconstruct_sym(evals: np.ndarray, evecs: np.ndarray) -> np.ndarray:
+    cached = _SYM_MATS_CACHE.get((id(evals), int(evals.ctypes.data), evals.shape))
+    if cached is not None:
+        return cached
+    sym_rec = (evecs * evals[:, None, :]) @ np.swapaxes(evecs, -1, -2)
+    sym_rec = 0.5 * (sym_rec + np.swapaxes(sym_rec, -1, -2))
+    return np.ascontiguousarray(sym_rec, dtype=np.float64)
+
+
+def _build_unif_matrix_py(S: np.ndarray, psq: np.ndarray, ipsq: np.ndarray) -> Tuple[np.ndarray, float]:
+    Q = (ipsq[:, None] * S) * psq[None, :]
+    np.fill_diagonal(Q, 0.0)
+    Q = np.maximum(0.0, Q)
+    row_sums = np.sum(Q, axis=1)
+    max_diag = float(np.max(row_sums)) if len(row_sums) > 0 else 0.0
+    if max_diag <= 0.0:
+        return np.eye(S.shape[0], dtype=np.float64), 0.0
+    alpha = max_diag * 1.000001
+    Pu = Q / alpha
+    np.fill_diagonal(Pu, np.maximum(0.0, 1.0 - row_sums / alpha))
+    return Pu, alpha
+
+
+def _unif_matvec_py(Pu: np.ndarray, alpha: float, t: float, v0: np.ndarray) -> np.ndarray:
+    lam = alpha * t
+    v = v0.copy()
+    w_k = math.exp(-lam)
+    acc = w_k * v
+    for k in range(1, 33):
+        w_k *= lam / float(k)
+        v = Pu @ v
+        acc += w_k * v
+        if k >= 6 and w_k * float(np.max(v)) <= 1e-16 * max(float(np.max(acc)), 1e-300):
+            break
+    return acc
 
 
 def eval_ctmc_conditional_cols(
@@ -593,8 +656,27 @@ def eval_ctmc_conditional_cols(
     N = code.n_sense
     M = len(unique_h)
     lib = _load_cpp_lib() if use_cpp else None
+    leaf_states_c = np.ascontiguousarray(leaf_states, dtype=np.int32)
+    col_h_idx_c = np.ascontiguousarray(col_h_idx, dtype=np.int32)
+    parent_c = np.ascontiguousarray(tree_rerooted["parent"], dtype=np.int32)
+    blen_c = np.ascontiguousarray(tree_rerooted["blen"], dtype=np.float64)
+    post_order_c = np.ascontiguousarray(tree_rerooted["post_order"], dtype=np.int32)
+    node_to_leaf_c = np.ascontiguousarray(tree_rerooted["node_to_leaf"], dtype=np.int32)
+    n_nodes = int(tree_rerooted["n_nodes"])
+    ref_leaf = int(node_to_leaf_c[0]) if n_nodes > 0 else 0
 
+    sym_c: Optional[np.ndarray] = None
     if cached_decomp is None:
+        valid_obs = (
+            leaf_states_c[ref_leaf] >= 0
+            if 0 <= ref_leaf < leaf_states_c.shape[0]
+            else np.zeros(leaf_states_c.shape[1], dtype=bool)
+        )
+        cw = (
+            np.bincount(col_h_idx_c[valid_obs], minlength=M).astype(np.float64)
+            if np.any(valid_obs)
+            else None
+        )
         sym_mats, pis = build_reversible_frame_matrices(
             pi_loc,
             unique_h,
@@ -607,13 +689,14 @@ def eval_ctmc_conditional_cols(
             code=code,
             normalize_rate=normalize_rate,
             omega_0=omega_0,
+            col_weights=cw,
         )
+        sym_c = np.ascontiguousarray(sym_mats, dtype=np.float64)
         pi_sq = np.sqrt(pis)
         inv_pi_sq = 1.0 / np.maximum(pi_sq, 1e-12)
         if lib is not None:
             evals = np.zeros((M, N), dtype=np.float64)
             evecs = np.zeros((M, N, N), dtype=np.float64)
-            sym_c = np.ascontiguousarray(sym_mats, dtype=np.float64)
             lib.ctmc_batch_eigh(
                 ctypes.c_int32(M),
                 ctypes.c_int32(N),
@@ -632,74 +715,94 @@ def eval_ctmc_conditional_cols(
                 w, v = np.linalg.eigh(sym_mats[m])
                 evals[m] = np.minimum(0.0, w)
                 evecs[m] = v
-        cached_decomp = (
-            np.ascontiguousarray(evals, dtype=np.float64),
-            np.ascontiguousarray(evecs, dtype=np.float64),
-            np.ascontiguousarray(pi_sq, dtype=np.float64),
-            np.ascontiguousarray(inv_pi_sq, dtype=np.float64),
-        )
+        evals_c = np.ascontiguousarray(evals, dtype=np.float64)
+        evecs_c = np.ascontiguousarray(evecs, dtype=np.float64)
+        pi_sq_c = np.ascontiguousarray(pi_sq, dtype=np.float64)
+        inv_pi_sq_c = np.ascontiguousarray(inv_pi_sq, dtype=np.float64)
+        _cache_sym_mats(evals_c, sym_c)
+        cached_decomp = (evals_c, evecs_c, pi_sq_c, inv_pi_sq_c)
 
     evals, evecs, pi_sq, inv_pi_sq = cached_decomp
-    n_leaves, n_cols = leaf_states.shape
+    evals = np.ascontiguousarray(evals, dtype=np.float64)
+    evecs = np.ascontiguousarray(evecs, dtype=np.float64)
+    pi_sq = np.ascontiguousarray(pi_sq, dtype=np.float64)
+    inv_pi_sq = np.ascontiguousarray(inv_pi_sq, dtype=np.float64)
+    if sym_c is None:
+        sym_c = _lookup_or_reconstruct_sym(evals, evecs)
+
+    n_leaves, n_cols = leaf_states_c.shape
     out_ll = np.zeros(n_cols, dtype=np.float64)
     rs = np.ascontiguousarray(rate_scales, dtype=np.float64)
     rw = np.ascontiguousarray(rate_weights, dtype=np.float64)
     rw = rw / max(1e-12, float(rw.sum()))
 
     if lib is not None:
-        lib.ctmc_rerooted_cond_loglik(
+        lib.ctmc_rerooted_cond_loglik_unif(
             ctypes.c_int32(N),
             ctypes.c_int32(M),
             evals.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
             evecs.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
             pi_sq.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
             inv_pi_sq.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-            ctypes.c_int32(int(tree_rerooted["n_nodes"])),
-            tree_rerooted["parent"].ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
-            tree_rerooted["blen"].ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-            tree_rerooted["post_order"].ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
-            tree_rerooted["node_to_leaf"].ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            sym_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+            ctypes.c_int32(n_nodes),
+            parent_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            blen_c.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
+            post_order_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            node_to_leaf_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
             ctypes.c_int32(n_leaves),
             ctypes.c_int32(n_cols),
-            np.ascontiguousarray(leaf_states, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
-            np.ascontiguousarray(col_h_idx, dtype=np.int32).ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            leaf_states_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            col_h_idx_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
             ctypes.c_int32(len(rs)),
             rs.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
             rw.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
             out_ll.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
         )
     else:
-        # Pure-NumPy fallback
-        parent = tree_rerooted["parent"]
-        blen = tree_rerooted["blen"]
-        post_order = tree_rerooted["post_order"]
-        n2l = tree_rerooted["node_to_leaf"]
-        n_nodes = int(tree_rerooted["n_nodes"])
+        # Pure-NumPy fallback with matching short-branch uniformization & node_to_leaf[0]
+        if ref_leaf < 0 or ref_leaf >= n_leaves:
+            return out_ll, cached_decomp
+        unif_cache: Dict[int, Tuple[np.ndarray, float]] = {}
         for col in range(n_cols):
-            ref_st = int(leaf_states[0, col])
-            if ref_st < 0:
+            ref_st = int(leaf_states_c[ref_leaf, col])
+            if ref_st < 0 or ref_st >= N:
                 continue
-            hm = int(col_h_idx[col])
+            hm = int(col_h_idx_c[col])
             ev, V, psq, ipsq = evals[hm], evecs[hm], pi_sq[hm], inv_pi_sq[hm]
-            mix = []
+            if hm not in unif_cache:
+                unif_cache[hm] = _build_unif_matrix_py(sym_c[hm], psq, ipsq)
+            Pu, alpha_h = unif_cache[hm]
+            mix: List[Tuple[float, float]] = []
             for r_i in range(len(rs)):
+                w_r = float(rw[r_i])
+                if w_r <= 0.0:
+                    continue
                 rho = float(rs[r_i])
                 L_node = np.ones((n_nodes, N), dtype=np.float64)
                 for u in range(1, n_nodes):
-                    lf = int(n2l[u])
+                    lf = int(node_to_leaf_c[u])
                     if lf >= 0:
-                        st = int(leaf_states[lf, col])
-                        if st >= 0:
+                        st = int(leaf_states_c[lf, col])
+                        if 0 <= st < N:
                             L_node[u, :] = 0.0
                             L_node[u, st] = 1.0
                 scales = np.zeros(n_nodes, dtype=np.float64)
-                for u in post_order:
-                    p = int(parent[u])
+                for u in post_order_c:
+                    p = int(parent_c[u])
                     if p < 0:
                         continue
-                    t = rho * float(blen[u])
-                    proj = (V.T @ (psq * L_node[u])) * np.exp(ev * t)
-                    msg = np.maximum(0.0, (V @ proj) * ipsq)
+                    lf = int(node_to_leaf_c[u])
+                    if lf >= 0:
+                        st = int(leaf_states_c[lf, col])
+                        if st < 0 or st >= N:
+                            continue
+                    t = rho * float(blen_c[u])
+                    if alpha_h > 0.0 and alpha_h * t < 0.05:
+                        msg = _unif_matvec_py(Pu, alpha_h, t, L_node[u])
+                    else:
+                        proj = (V.T @ (psq * L_node[u])) * np.exp(ev * t)
+                        msg = np.maximum(0.0, (V @ proj) * ipsq)
                     if p == 0:
                         val = max(1e-300, float(msg[ref_st]))
                         scales[0] += math.log2(val) + scales[u]
@@ -711,11 +814,13 @@ def eval_ctmc_conditional_cols(
                             L_node[p] /= mx
                             scales[p] += math.log2(mx)
                 rv = float(L_node[0, ref_st])
-                mix.append((math.log2(rv) + float(scales[0])) if rv > 0.0 else -1e9)
-            if len(rs) == 1:
-                out_ll[col] = mix[0]
+                mix.append(((math.log2(rv) + float(scales[0])) if rv > 0.0 else -1e9, w_r))
+            if not mix:
+                out_ll[col] = -1e9
+            elif len(mix) == 1:
+                out_ll[col] = mix[0][0]
             else:
-                vals = np.array([m + math.log2(w) for m, w in zip(mix, rw)], dtype=np.float64)
+                vals = np.array([m + math.log2(w) for m, w in mix], dtype=np.float64)
                 mx = float(np.max(vals))
                 out_ll[col] = mx + math.log2(max(1e-300, float(np.sum(np.exp2(vals - mx)))))
 
@@ -734,7 +839,9 @@ def _compute_godambe_block_stats(col_diff: np.ndarray, valid_mask: np.ndarray, b
         return {"raw_llr_bits": raw_sum, "godambe_scale": 1.0, "eff_llr_bits": max(0.0, raw_sum), "z_block": 0.0}
 
     n_blocks = max(3, n_c // block_size)
-    blocks = np.array([float(np.sum(b)) for b in np.array_split(diffs, n_blocks)], dtype=np.float64)
+    # Mean-center residuals so unequal block sizes (n_c % block_size != 0) do not inject r(K-r)/(K-1) * mu^2 bias
+    centered = diffs - float(np.mean(diffs))
+    blocks = np.array([float(np.sum(b)) for b in np.array_split(centered, n_blocks)], dtype=np.float64)
     se_sum = math.sqrt(max(1e-9, float(n_blocks) * float(np.var(blocks, ddof=1))))
     z_block = raw_sum / se_sum
 
